@@ -350,7 +350,7 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
     rg.drawImage(SPRITES.raka_portrait, 2, 2, 60, 60);
   }
 
-  // 2. Gambar potret lawan bicara / penjaga toko di sisi kanan
+  // 2. Gambar potret lawan bicara / penjaga toko di sisi kanan (otomatis dukung foto PNG maupun pixel art)
   const targetCol = document.getElementById('modal-target-col');
   const targetTag = document.getElementById('modal-target-tag');
   const pg = document.getElementById('modal-portrait').getContext('2d');
@@ -362,7 +362,12 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
     targetTag.textContent = title.split(' ')[0].toUpperCase();
     pg.fillStyle = '#fef3c7';
     pg.fillRect(0, 0, 64, 64);
-    pg.drawImage(portraitSprite, 4, 4, 56, 56);
+    const isPhoto = portraitSprite instanceof HTMLImageElement;
+    if (isPhoto) {
+      pg.drawImage(portraitSprite, 0, 0, 64, 64);
+    } else {
+      pg.drawImage(portraitSprite, 4, 4, 56, 56);
+    }
   } else {
     targetCol.classList.add('hidden');
   }
@@ -400,6 +405,12 @@ function handleInteract() {
         return;
       }
 
+      // Otomatis pilih foto PNG (<id>_photo) jika tersedia, atau fallback ke pixel-art
+      const npcPhoto = SPRITES[`${id}_photo`];
+      const activeNpcPortrait = (npcPhoto && npcPhoto.complete && npcPhoto.naturalWidth > 0)
+        ? npcPhoto
+        : (SPRITES[`${id}_portrait`] || SPRITES[id]);
+
       openModal(npc.name, npc.quote, [
         {
           text: '💬 Sapa & Ngobrol Santai (+Hubungan)',
@@ -434,7 +445,7 @@ function handleInteract() {
             document.getElementById('modal').classList.add('hidden');
           }
         }
-      ], SPRITES[`${id}_portrait`] || SPRITES[id], npc.hearts);
+      ], activeNpcPortrait, npc.hearts);
       return;
     }
   }
