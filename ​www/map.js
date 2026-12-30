@@ -9,9 +9,6 @@ const CROPS_DB = {
   jagung: { name: 'Jagung Manis', seedPrice: 15000, sellPrice: 42000, days: 4, sprite: 'crop_jagung' }
 };
 
-// 0: Rumput, 1: Lahan Kebun, 2: Jalan Tanah/Kota, 3: Sungai,
-// 4: Gubuk Kakek, 5: Kotak Setoran, 6: Warung Neng Sari, 7: Papan Kerja,
-// 8: Pohon Desa, 9: Jembatan Kayu
 const mapGrid = [
   [3,3,3,8,0,0,0,0,0,8,0,2,2,0,8,0,0,0,8,0,0,0,8,0],
   [3,3,0,0,4,4,4,0,5,0,0,2,2,0,6,6,6,0,0,7,7,0,0,0],
@@ -34,29 +31,24 @@ const mapGrid = [
 function drawFarmHouse(ctx, px, py, w, h, isNight) {
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
-
   ctx.fillStyle = '#9a5b25';
   ctx.fillRect(px + 6, py + 34, w - 12, h - 36);
   ctx.fillStyle = '#713f12';
   for (let y = py + 38; y < py + h - 2; y += 8) ctx.fillRect(px + 6, y, w - 12, 2);
-
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 6, py + 34, 5, h - 36);
   ctx.fillRect(px + w - 11, py + 34, 5, h - 36);
-
   ctx.fillStyle = '#422006';
   ctx.fillRect(px + 24, py + 52, 24, 42);
   ctx.fillStyle = '#78350f';
   ctx.fillRect(px + 27, py + 55, 18, 39);
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(px + 40, py + 74, 3, 3);
-
   ctx.fillStyle = '#422006';
   ctx.fillRect(px + 66, py + 52, 34, 24);
   ctx.fillStyle = isNight ? '#fde047' : '#bae6fd';
   ctx.fillRect(px + 69, py + 55, 12, 18);
   ctx.fillRect(px + 85, py + 55, 12, 18);
-
   ctx.fillStyle = '#7c2d12';
   ctx.fillRect(px, py + 12, w, 26);
   ctx.fillStyle = '#b45309';
@@ -69,7 +61,6 @@ function drawFarmHouse(ctx, px, py, w, h, isNight) {
   }
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(px + 8, py + 4, w - 16, 4);
-
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 34, py + 36, 76, 13);
   ctx.fillStyle = '#fef3c7';
@@ -81,39 +72,33 @@ function drawFarmHouse(ctx, px, py, w, h, isNight) {
 function drawWarungSari(ctx, px, py, w, h, isNight) {
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
-
   ctx.fillStyle = '#fef3c7';
   ctx.fillRect(px + 6, py + 32, w - 12, h - 34);
   ctx.fillStyle = '#92400e';
   ctx.fillRect(px + 6, py + 62, w - 12, 32);
-
   ctx.fillStyle = '#b45309';
   ctx.fillRect(px + 10, py + 58, w - 20, 6);
   ctx.fillStyle = '#38bdf8';
   ctx.fillRect(px + 94, py + 46, 12, 12);
   ctx.fillStyle = '#facc15';
   ctx.fillRect(px + 110, py + 48, 10, 10);
-
   const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
   for (let i = 0; i < 5; i++) {
     ctx.fillStyle = colors[i];
     ctx.fillRect(px + 18 + i * 13, py + 40, 8, 11);
   }
-
   ctx.fillStyle = '#991b1b';
   ctx.fillRect(px + 2, py + 6, w - 4, 22);
   for (let x = px + 4; x < px + w - 8; x += 16) {
     ctx.fillStyle = ((x / 16) % 2 === 0) ? '#dc2626' : '#f8fafc';
     ctx.fillRect(x, py + 24, 16, 10);
   }
-
   ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(px + 24, py + 10, 96, 13);
   ctx.fillStyle = '#fde047';
   ctx.font = 'bold 9px monospace';
   ctx.textAlign = 'center';
   ctx.fillText('WARUNG POJOK', px + 72, py + 19);
-
   if (isNight) {
     ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
     ctx.beginPath();
