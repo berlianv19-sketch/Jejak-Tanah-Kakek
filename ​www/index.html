@@ -69,14 +69,21 @@
     <!-- Notifikasi Toast -->
     <div id="toast" class="hidden"></div>
 
-    <!-- Modal Dialog Dinamis -->
+    <!-- Modal Dialog & Transaksi Dua Potret (Raka vs Lawan Bicara/Penjual) -->
     <div id="modal" class="hidden">
       <div class="modal-box">
         <div class="modal-header">
-          <canvas id="modal-portrait" width="48" height="48"></canvas>
+          <div class="portrait-col">
+            <canvas id="modal-raka-portrait" width="64" height="64"></canvas>
+            <span class="portrait-tag">RAKA</span>
+          </div>
           <div class="modal-title-wrap">
             <h3 id="modal-title">Judul</h3>
             <div id="modal-hearts"></div>
+          </div>
+          <div class="portrait-col" id="modal-target-col">
+            <canvas id="modal-portrait" width="64" height="64"></canvas>
+            <span class="portrait-tag" id="modal-target-tag">WARGA</span>
           </div>
         </div>
         <p id="modal-desc">Deskripsi</p>
