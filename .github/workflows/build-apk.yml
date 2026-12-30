@@ -118,8 +118,13 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
-          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* \vert{} sort -V \vert{} tail -n 1)$BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-          $BUILD_TOOLS/apksigner sign --ks ../release.keystore --ks-pass pass:123456 --ks-key-alias raka_key --key-pass pass:123456 --out ../Jejak-Tanah-Kakek-${{ steps.versioning.outputs.tag_name }}.apk app-aligned.apk
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS=$(ls -d "$SDK_ROOT"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          echo "Menggunakan Build Tools: $BUILD_TOOLS"
+
+          "$BUILD_TOOLS/zipalign" -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks ../release.keystore --ks-pass pass:123456 --ks-key-alias raka_key --key-pass pass:123456 --out ../Jejak-Tanah-Kakek-${{ steps.versioning.outputs.tag_name }}.apk app-aligned.apk
 
       - name: Publikasi Otomatis ke GitHub Releases
         uses: softprops/action-gh-release@v2
