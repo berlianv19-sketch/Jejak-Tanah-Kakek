@@ -18,17 +18,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Kumpulkan Semua File Game Otomatis ke Folder www
+      - name: Kumpulkan Semua File & Inject Plugin Otomatis
         run: |
           mkdir -p www
 
-          # Pastikan package.json dan capacitor.config.json ada di root proyek
           FOUND_PKG=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "package.json" | head -n 1)
           FOUND_CAP=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "capacitor.config.json" | head -n 1)
           [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
           [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
 
-          # Salin otomatis semua file web & aset game (.html, .css, .js, gambar, audio, font) dari seluruh repo ke www/
+          # Salin semua file web & aset game ke www/
           find . -type f \
             -not -path '*/.*' \
             -not -path './www/*' \
@@ -41,13 +40,34 @@ jobs:
             \( -iname "*.html" -o -iname "*.css" -o -iname "*.js" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.svg" -o -iname "*.webp" -o -iname "*.mp3" -o -iname "*.wav" -o -iname "*.ogg" -o -iname "*.ttf" -o -iname "*.woff*" \) \
             -exec cp -f {} www/ \;
 
-          echo "=== Daftar File di Folder www/ ==="
-          ls -la www/
-
           if [ ! -f "www/index.html" ]; then
-            echo "ERROR: File index.html tidak ditemukan di repository!"
+            echo "ERROR: File index.html tidak ditemukan!"
             exit 1
           fi
+
+          # Otomatis sisipkan tag <script> untuk semua file .js tambahan (selain sprites.js, map.js, game.js)
+          PLUGIN_TAGS=""
+          for f in $(ls www/*.js 2>/dev/null | sort); do
+            fname=$(basename "$f")
+            if [ "$fname" != "sprites.js" ] && [ "$fname" != "map.js" ] && [ "$fname" != "game.js" ]; then
+              PLUGIN_TAGS="${PLUGIN_TAGS}  <script src=\"${fname}\"></script>\n"
+            fi
+          done
+
+          python3 -c '
+          import sys
+          html_path = "www/index.html"
+          tags = sys.argv[1]
+          with open(html_path, "r", encoding="utf-8") as f:
+              content = f.read()
+          if "<!-- AUTO_PLUGINS -->" in content:
+              content = content.replace("<!-- AUTO_PLUGINS -->", tags)
+          with open(html_path, "w", encoding="utf-8") as f:
+              f.write(content)
+          ' "$PLUGIN_TAGS"
+
+          echo "=== File Terpasang di www/ ==="
+          ls -la www/
 
       - name: Generate Versi Otomatis
         id: versioning
