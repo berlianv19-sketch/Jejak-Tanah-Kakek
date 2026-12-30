@@ -1,5 +1,5 @@
 // ==========================================
-// GLOBAL PLUGIN REGISTRY (KARAKTER & PETA)
+// GLOBAL PLUGIN REGISTRY (OTOMATIS MUAT KARAKTER & PETA BARU)
 // ==========================================
 window.GAME_PLUGINS = window.GAME_PLUGINS || { npcs: {}, maps: {} };
 
@@ -11,7 +11,7 @@ function registerMap(id, config) {
   window.GAME_PLUGINS.maps[id] = config;
 }
 
-// Daftarkan peta desa utama secara default
+// Daftarkan peta utama secara default
 registerMap('desa_kakek', {
   title: 'Desa Warisan Kakek',
   width: MAP_W,
@@ -42,15 +42,22 @@ function drawIntroPreview() {
   pg.fillStyle = '#d99b52';
   pg.fillRect(0, 52, 120, 20);
   pg.fillStyle = '#78350f';
-  pg.fillRect(8, 10, 44, 44);
+  pg.fillRect(6, 8, 52, 52);
   pg.fillStyle = '#bae6fd';
-  pg.fillRect(11, 13, 38, 38);
-  pg.drawImage(SPRITES.raka_portrait, 12, 14, 36, 36);
-  pg.drawImage(SPRITES.tree, 88, 10, 28, 30);
-  pg.drawImage(SPRITES.crop_jagung, 56, 36, 18, 18);
-  pg.drawImage(SPRITES.raka_down_0, 72, 30, 26, 26);
+  pg.fillRect(9, 11, 46, 46);
+  if (typeof drawRakaPortrait === 'function') {
+    drawRakaPortrait(pg, 9, 11, 46, 46);
+  } else if (SPRITES.raka_portrait) {
+    pg.drawImage(SPRITES.raka_portrait, 9, 11, 46, 46);
+  }
+  pg.drawImage(SPRITES.tree, 90, 10, 26, 28);
+  pg.drawImage(SPRITES.crop_jagung, 62, 36, 18, 18);
+  if (SPRITES.raka_down_0) pg.drawImage(SPRITES.raka_down_0, 76, 28, 26, 26);
 }
 drawIntroPreview();
+if (SPRITES.raka_photo) {
+  SPRITES.raka_photo.onload = drawIntroPreview;
+}
 
 let audioCtx = null;
 function playSfx(type) {
@@ -123,7 +130,7 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
 
 if (!state.currentMap) state.currentMap = 'desa_kakek';
 
-// Otomatis muat semua karakter baru dari plugin yang terpasang
+// Otomatis daftarkan semua karakter baru dari file plugin apa pun
 for (const [id, cfg] of Object.entries(window.GAME_PLUGINS.npcs)) {
   if (!state.npcs[id]) {
     state.npcs[id] = Object.assign({
@@ -331,12 +338,34 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
   document.getElementById('modal-desc').textContent = desc;
   document.getElementById('modal-hearts').textContent = hearts > 0 ? '❤️'.repeat(hearts) + '🤍'.repeat(5 - hearts) : '';
 
+  // 1. Selalu gambar foto/potret Raka di sisi kiri pada setiap obrolan & transaksi
+  const rg = document.getElementById('modal-raka-portrait').getContext('2d');
+  rg.imageSmoothingEnabled = false;
+  rg.clearRect(0, 0, 64, 64);
+  rg.fillStyle = '#bae6fd';
+  rg.fillRect(0, 0, 64, 64);
+  if (typeof drawRakaPortrait === 'function') {
+    drawRakaPortrait(rg, 0, 0, 64, 64);
+  } else if (SPRITES.raka_portrait) {
+    rg.drawImage(SPRITES.raka_portrait, 2, 2, 60, 60);
+  }
+
+  // 2. Gambar potret lawan bicara / penjaga toko di sisi kanan
+  const targetCol = document.getElementById('modal-target-col');
+  const targetTag = document.getElementById('modal-target-tag');
   const pg = document.getElementById('modal-portrait').getContext('2d');
   pg.imageSmoothingEnabled = false;
-  pg.clearRect(0, 0, 48, 48);
-  pg.fillStyle = '#bae6fd';
-  pg.fillRect(0, 0, 48, 48);
-  pg.drawImage(portraitSprite || SPRITES.raka_portrait, 2, 2, 44, 44);
+  pg.clearRect(0, 0, 64, 64);
+
+  if (portraitSprite && portraitSprite !== SPRITES.raka_portrait) {
+    targetCol.classList.remove('hidden');
+    targetTag.textContent = title.split(' ')[0].toUpperCase();
+    pg.fillStyle = '#fef3c7';
+    pg.fillRect(0, 0, 64, 64);
+    pg.drawImage(portraitSprite, 4, 4, 56, 56);
+  } else {
+    targetCol.classList.add('hidden');
+  }
 
   const container = document.getElementById('modal-actions');
   container.innerHTML = '';
@@ -359,7 +388,7 @@ function handleInteract() {
   const { x, y } = getTargetTile();
   if (x < 0 || y < 0 || x >= activeMap.width || y >= activeMap.height) return;
 
-  // 1. Cek Interaksi dengan Semua NPC (Bawaan maupun Plugin Baru)
+  // 1. Interaksi dengan Semua NPC (Bawaan maupun Karakter Baru)
   for (let id in state.npcs) {
     const npc = state.npcs[id];
     if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === x && npc.y === y) {
@@ -405,14 +434,14 @@ function handleInteract() {
             document.getElementById('modal').classList.add('hidden');
           }
         }
-      ], SPRITES[id], npc.hearts);
+      ], SPRITES[`${id}_portrait`] || SPRITES[id], npc.hearts);
       return;
     }
   }
 
   const tile = activeMap.grid[y][x];
 
-  // 2. Cek Interaksi Khusus Peta Tambahan (Jika Ada)
+  // 2. Interaksi Peta Tambahan (Jika Ada)
   if (typeof activeMap.onInteract === 'function') {
     if (activeMap.onInteract(tile, x, y, state)) return;
   }
@@ -535,7 +564,7 @@ function draw() {
 
   activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
 
-  // Render Semua NPC yang Ada di Peta Aktif
+  // Render Semua NPC di Peta Aktif
   for (let id in state.npcs) {
     const npc = state.npcs[id];
     if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
