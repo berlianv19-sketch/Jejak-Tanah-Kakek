@@ -24,12 +24,16 @@ jobs:
           FOUND_HTML=$(find . -maxdepth 3 -iname "*index.html*" | head -n 1)
           FOUND_CSS=$(find . -maxdepth 3 -iname "*style.css*" | head -n 1)
           FOUND_JS=$(find . -maxdepth 3 -iname "*game.js*" | head -n 1)
+          FOUND_SPR=$(find . -maxdepth 3 -iname "*sprites.js*" | head -n 1)
+          FOUND_MAP=$(find . -maxdepth 3 -iname "*map.js*" | head -n 1)
           FOUND_PKG=$(find . -maxdepth 2 -iname "*package.json*" | head -n 1)
           FOUND_CAP=$(find . -maxdepth 2 -iname "*capacitor.config.json*" | head -n 1)
 
           [ -n "$FOUND_HTML" ] && [ "$FOUND_HTML" != "./www/index.html" ] && cp "$FOUND_HTML" www/index.html
           [ -n "$FOUND_CSS" ] && [ "$FOUND_CSS" != "./www/style.css" ] && cp "$FOUND_CSS" www/style.css
           [ -n "$FOUND_JS" ] && [ "$FOUND_JS" != "./www/game.js" ] && cp "$FOUND_JS" www/game.js
+          [ -n "$FOUND_SPR" ] && [ "$FOUND_SPR" != "./www/sprites.js" ] && cp "$FOUND_SPR" www/sprites.js
+          [ -n "$FOUND_MAP" ] && [ "$FOUND_MAP" != "./www/map.js" ] && cp "$FOUND_MAP" www/map.js
           [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
           [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
 
