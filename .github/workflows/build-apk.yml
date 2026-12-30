@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # Wajib agar GitHub Actions diizinkan membuat Tag & Release
+  contents: write
 
 jobs:
   build-and-release:
@@ -18,6 +18,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Siapkan Folder www & Validasi File Game
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/
+            [ -f "style.css" ] && cp style.css www/
+            [ -f "game.js" ] && cp game.js www/
+          fi
+          if [ ! -f "www/index.html" ]; then
+            echo "ERROR: File index.html tidak ditemukan di root maupun di folder www/"
+            exit 1
+          fi
+
       - name: Generate Versi Otomatis
         id: versioning
         run: |
@@ -27,7 +40,6 @@ jobs:
           echo "build_num=${BUILD_NUM}" >> $GITHUB_OUTPUT
           echo "version_name=${VERSION_NAME}" >> $GITHUB_OUTPUT
           echo "tag_name=${TAG_NAME}" >> $GITHUB_OUTPUT
-          echo "Versi rilis berikutnya: ${TAG_NAME} (versionCode: ${BUILD_NUM})"
 
       - name: Tampilkan Nomor Versi di Layar Game
         run: |
