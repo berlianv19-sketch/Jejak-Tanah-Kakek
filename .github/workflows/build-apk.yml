@@ -18,16 +18,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Siapkan Folder www & Validasi File Game
+      - name: Rapikan Nama File & Validasi Folder www
         run: |
+          echo "=== Daftar File Terdeteksi ==="
+          find . -maxdepth 3 -not -path '*/.*'
+
           mkdir -p www
-          if [ -f "index.html" ]; then
-            cp index.html www/
-            [ -f "style.css" ] && cp style.css www/
-            [ -f "game.js" ] && cp game.js www/
-          fi
+
+          FOUND_HTML=$(find . -maxdepth 3 -iname "*index.html*" | head -n 1)
+          FOUND_CSS=$(find . -maxdepth 3 -iname "*style.css*" | head -n 1)
+          FOUND_JS=$(find . -maxdepth 3 -iname "*game.js*" | head -n 1)
+          FOUND_PKG=$(find . -maxdepth 2 -iname "*package.json*" | head -n 1)
+          FOUND_CAP=$(find . -maxdepth 2 -iname "*capacitor.config.json*" | head -n 1)
+
+          [ -n "$FOUND_HTML" ] && [ "$FOUND_HTML" != "./www/index.html" ] && cp "$FOUND_HTML" www/index.html
+          [ -n "$FOUND_CSS" ] && [ "$FOUND_CSS" != "./www/style.css" ] && cp "$FOUND_CSS" www/style.css
+          [ -n "$FOUND_JS" ] && [ "$FOUND_JS" != "./www/game.js" ] && cp "$FOUND_JS" www/game.js
+          [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
+          [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
+
           if [ ! -f "www/index.html" ]; then
-            echo "ERROR: File index.html tidak ditemukan di root maupun di folder www/"
+            echo "ERROR: File index.html tetap tidak ditemukan!"
             exit 1
           fi
 
