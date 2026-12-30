@@ -1,227 +1,135 @@
 // ==========================================
-// KARAKTER UTAMA: RAKA (AUTO-PLUGIN)
+// KARAKTER UTAMA: RAKA (FOTO + PIXEL ART)
 // ==========================================
 (function registerRakaCharacter() {
   const RAKA_PAL = {
-    K: '#1e1610', // Outline hitam
-    C: '#eab308', // Caping jerami kuning
-    c: '#ca8a04', // Bayangan caping
-    E: '#18181b', // Rambut hitam
+    K: '#1e1610', // Outline
+    E: '#18181b', // Rambut hitam cepak
+    e: '#3f3f46', // Highlight rambut
     S: '#eab676', // Kulit sawo matang
-    s: '#d49a5a', // Bayangan kulit / hidung
+    s: '#d49a5a', // Bayangan kulit / kumis tipis
     W: '#ffffff', // Kilau mata
-    O: '#f97316', // Kemeja oranye khas Raka
-    o: '#c2410c', // Kerah & lipatan oranye
-    B: '#1d4ed8', // Celana denim biru
-    N: '#78350f', // Sandal kulit / gagang cangkul
-    M: '#94a3b8'  // Mata cangkul besi
+    A: '#94a3b8', // Kerah dalam abu-abu
+    O: '#f97316', // Kemeja oranye
+    o: '#c2410c', // Lipatan & saku kemeja oranye
+    C: '#eab308', // Caping tersampir di punggung
+    c: '#ca8a04', // Bayangan caping
+    B: '#1d4ed8', // Celana biru
+    N: '#78350f', // Sandal & gagang cangkul
+    M: '#cbd5e1'  // Mata cangkul
   };
 
-  // Potret Dialog & Prolog Raka (24x24)
+  // Cadangan Pixel-Art Potret Raka (24x24) sesuai foto asli
   SPRITES.raka_portrait = bakeSprite([
-    '..........KKKK..........',
-    '........KKCCCCKK........',
-    '......KKCCCCCCCCKK......',
-    '....KKCCCCCCCCCCCCKK....',
-    '..KKCCCCCCCCCCCCCCCCKK..',
-    '.KccccccccccccccccccccK.',
-    'KKKKKKKKKKKKKKKKKKKKKKKK',
+    '.......EEEEEEEEEE.......',
+    '.....EEEEEEEEEEEEEE.....',
+    '....EEEEeeEEEEEEEEEE....',
+    '....EEEEEEEEEEEEEEEE....',
     '...KEEEEEEEEEEEEEEEEK...',
     '...KESSSSSSSSSSSSSSEK...',
     '...KSSKKSSSSSSSSKKSSK...',
     '...KSSWKSSSSSSSSKWSSK...',
     '....KSSSSSSSSSSSSSSK....',
     '....KSSSSSSssSSSSSSK....',
-    '.....KSSSSKKKKSSSSK.....',
-    '......KKSSSSSSSSKK......',
-    '....ooKKSSSSSSSSKKoo....',
-    '..oOOOoKSSSSSSSSKoOOOo..',
-    '.KOOOOOoKKKKKKKKoOOOOOK.',
-    '.KOOOOOOoOOOOOOoOOOOOOK.',
+    '....KSSSSssssssSSSSK....',
+    '..CC.KSSSSSSSSSSSSK.CC..',
+    '.CCCC.KKSSSSSSSSKK.CCCC.',
+    'CccccAAAKKSSSSKKAAAccccC',
+    'CcccAAAAooKKKKooAAAAcccC',
+    '.CcAAAAoOOoAAoOOoAAAAcC.',
+    '.KOOOOOoOOooooOOoOOOOOK.',
     'KOOOKOOOOoOOOOoOOOOKOOOK',
-    'KOOOOOOOOOoOOoOOOOOOOOOK',
+    'KOOoooOOOOoOOoOOOOoooOOK',
+    'KOOoooOOOOOKKOOOOOoooOOK',
     'KOOOOOOOOOOKKOOOOOOOOOOK',
+    'KOOOOOOOKOOOOOOKOOOOOOOK',
     'KOOOOOOOKOOOOOOKOOOOOOOK',
     'KKKKKKKKKKKKKKKKKKKKKKKK'
   ], RAKA_PAL);
 
-  // Jalan Menghadap Bawah (2 Frame)
+  // Muat Foto Potret PNG Raka Resolusi Tinggi
+  const rakaPhoto = new Image();
+  rakaPhoto.src = 'raka_portrait.png';
+  SPRITES.raka_photo = rakaPhoto;
+
+  // Helper menggambar potret Raka (prioritas foto PNG, fallback ke pixel art)
+  window.drawRakaPortrait = function (ctx2d, x, y, w, h) {
+    ctx2d.imageSmoothingEnabled = false;
+    if (SPRITES.raka_photo && SPRITES.raka_photo.complete && SPRITES.raka_photo.naturalWidth > 0) {
+      ctx2d.drawImage(SPRITES.raka_photo, x, y, w, h);
+    } else {
+      ctx2d.drawImage(SPRITES.raka_portrait, x, y, w, h);
+    }
+  };
+
+  // Sprite Jalan Menghadap Bawah (2 Frame)
   SPRITES.raka_down_0 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KSSSSSSSSK...',
-    '...KSSKSSKSSK...',
-    '....KSSSSSSK....',
-    '...ooKKKKKKoo...',
-    '..KOOOOOOOOOOK..',
-    '.KSOOOOOOOOOOSK.',
-    '.KSKOOOOOOOOKSK.',
-    '....KBBBBBBK....',
-    '....KBBK.KBBK...',
-    '....KNNK.KNNK...',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...','...KSSSSSSSSK...',
+    '...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAcc..','.ccKOOOOOOOOOKcc',
+    '.KSOOOOOOOOOOOSK','.KSKooOOOOooOKSK','....KBBBBBBK....','....KBBK.KBBK...',
+    '....KNNK.KNNK...','................','................','................'
   ], RAKA_PAL);
 
   SPRITES.raka_down_1 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KSSSSSSSSK...',
-    '...KSSKSSKSSK...',
-    '....KSSSSSSK....',
-    '...ooKKKKKKoo...',
-    '..KOOOOOOOOOOK..',
-    '.KSOOOOOOOOOOSK.',
-    '.KSKOOOOOOOOKSK.',
-    '....KBBBBBBK....',
-    '...KBBK...KBBK..',
-    '...KNNK...KNNK..',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...','...KSSSSSSSSK...',
+    '...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAcc..','.ccKOOOOOOOOOKcc',
+    '.KSOOOOOOOOOOOSK','.KSKooOOOOooOKSK','....KBBBBBBK....','...KBBK...KBBK..',
+    '...KNNK...KNNK..','................','................','................'
   ], RAKA_PAL);
 
-  // Jalan Menghadap Atas (2 Frame)
+  // Sprite Jalan Menghadap Atas
   SPRITES.raka_up_0 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KEEEEEEEEK...',
-    '...KEEEEEEEEK...',
-    '....KEEEEEEK....',
-    '...ooKKKKKKoo...',
-    '..KOOOOOOOOOOK..',
-    '.KSOOOOOOOOOOSK.',
-    '.KSKOOOOOOOOKSK.',
-    '....KBBBBBBK....',
-    '....KBBK.KBBK...',
-    '....KNNK.KNNK...',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...','...KEEEEEEEEK...',
+    '....KEEEEEEK....','...CCKKKKKKCC...','..CCCCCCCCCCCC..','.KCCCCCCCCCCCCK.',
+    '.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..','....KBBBBBBK....','....KBBK.KBBK...',
+    '....KNNK.KNNK...','................','................','................'
   ], RAKA_PAL);
 
   SPRITES.raka_up_1 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KEEEEEEEEK...',
-    '...KEEEEEEEEK...',
-    '....KEEEEEEK....',
-    '...ooKKKKKKoo...',
-    '..KOOOOOOOOOOK..',
-    '.KSOOOOOOOOOOSK.',
-    '.KSKOOOOOOOOKSK.',
-    '....KBBBBBBK....',
-    '...KBBK...KBBK..',
-    '...KNNK...KNNK..',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...','...KEEEEEEEEK...',
+    '....KEEEEEEK....','...CCKKKKKKCC...','..CCCCCCCCCCCC..','.KCCCCCCCCCCCCK.',
+    '.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..','....KBBBBBBK....','...KBBK...KBBK..',
+    '...KNNK...KNNK..','................','................','................'
   ], RAKA_PAL);
 
-  // Jalan Menghadap Kiri (2 Frame)
+  // Sprite Jalan Menghadap Kiri
   SPRITES.raka_left_0 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KSSSSSSSEK...',
-    '...KSKSSSSSEK...',
-    '....KSSSSSSK....',
-    '....oKKKKKKo....',
-    '...KOOOOOOOOK...',
-    '...KOOSSSSOOK...',
-    '...KOOOOOOOOK...',
-    '....KBBBBBBK....',
-    '....KBBK.KBBK...',
-    '....KNNK.KNNK...',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KSSSSSSSEK...','...KSKSSSSSEK...',
+    '....KSSSSSSK....','....AKKKKKCC....','...KOOOOOOCCc...','...KOOSSSSCCc...',
+    '...KOOOOOOKc....','....KBBBBBBK....','....KBBK.KBBK...','....KNNK.KNNK...',
+    '................','................','................','................'
   ], RAKA_PAL);
 
   SPRITES.raka_left_1 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KSSSSSSSEK...',
-    '...KSKSSSSSEK...',
-    '....KSSSSSSK....',
-    '....oKKKKKKo....',
-    '...KOOOOOOOOK...',
-    '...KOOSSSSOOK...',
-    '...KOOOOOOOOK...',
-    '....KBBBBBBK....',
-    '...KBBK...KBBK..',
-    '...KNNK...KNNK..',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KSSSSSSSEK...','...KSKSSSSSEK...',
+    '....KSSSSSSK....','....AKKKKKCC....','...KOOOOOOCCc...','...KOOSSSSCCc...',
+    '...KOOOOOOKc....','....KBBBBBBK....','...KBBK...KBBK..','...KNNK...KNNK..',
+    '................','................','................','................'
   ], RAKA_PAL);
 
-  // Jalan Menghadap Kanan (2 Frame)
+  // Sprite Jalan Menghadap Kanan
   SPRITES.raka_right_0 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KESSSSSSSK...',
-    '...KESSSSSKSK...',
-    '....KSSSSSSK....',
-    '....oKKKKKKo....',
-    '...KOOOOOOOOK...',
-    '...KOOSSSSOOK...',
-    '...KOOOOOOOOK...',
-    '....KBBBBBBK....',
-    '....KBBK.KBBK...',
-    '....KNNK.KNNK...',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KESSSSSSSK...','...KESSSSSKSK...',
+    '....KSSSSSSK....','....CCKKKKKA....','...cCCOOOOOOK...','...cCCSSSSOOK...',
+    '....cKOOOOOOK...','....KBBBBBBK....','....KBBK.KBBK...','....KNNK.KNNK...',
+    '................','................','................','................'
   ], RAKA_PAL);
 
   SPRITES.raka_right_1 = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KESSSSSSSK...',
-    '...KESSSSSKSK...',
-    '....KSSSSSSK....',
-    '....oKKKKKKo....',
-    '...KOOOOOOOOK...',
-    '...KOOSSSSOOK...',
-    '...KOOOOOOOOK...',
-    '....KBBBBBBK....',
-    '...KBBK...KBBK..',
-    '...KNNK...KNNK..',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KESSSSSSSK...','...KESSSSSKSK...',
+    '....KSSSSSSK....','....CCKKKKKA....','...cCCOOOOOOK...','...cCCSSSSOOK...',
+    '....cKOOOOOOK...','....KBBBBBBK....','...KBBK...KBBK..','...KNNK...KNNK..',
+    '................','................','................','................'
   ], RAKA_PAL);
 
-  // Animasi Raka Mencangkul
+  // Sprite Raka Mencangkul
   SPRITES.raka_hoe = bakeSprite([
-    '......KKKK......',
-    '....KKCCCCKK....',
-    '..KKCCCCCCCCKK..',
-    '.KccccccccccccK.',
-    '.KKKKKKKKKKKKKK.',
-    '...KSSSSSSSSK...',
-    '...KSSKSSKSSK...',
-    '....KSSSSSSK....',
-    '...ooKKKKKKoo.KK',
-    '..KOOOOOOOOOOKMK',
-    '.KSOOOOOOOOOSNHK',
-    '..KOOOOOOOOONK..',
-    '....KBBBBBBK....',
-    '...KBBK..KBBK...',
-    '...KNNK..KNNK...',
-    '................'
+    '.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...','...KSSSSSSSSK...',
+    '...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAccKK','.ccKOOOOOOOOOKMK',
+    '.KSOOOOOOOOOONHK','..KOOOOOOOOOONK.','....KBBBBBBK....','...KBBK..KBBK...',
+    '...KNNK..KNNK...','................','................','................'
   ], RAKA_PAL);
 
-  // Metadata Pemain Utama untuk Sistem Plugin
   window.GAME_PLUGINS = window.GAME_PLUGINS || { npcs: {}, maps: {} };
   window.GAME_PLUGINS.player = {
     id: 'raka',
