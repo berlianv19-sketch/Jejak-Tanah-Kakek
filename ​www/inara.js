@@ -1,5 +1,5 @@
 // ==========================================
-// PLUGIN KARAKTER: INARA (CALON ISTRI RAKA)
+// PLUGIN KARAKTER: INARA (FOTO + PIXEL ART)
 // ==========================================
 (function () {
   const INARA_PAL = {
@@ -9,6 +9,7 @@
     W: '#ffffff', D: '#27272a', N: '#92400e', T: '#f5deb3'
   };
 
+  // Cadangan Pixel-Art Potret Inara (24x24)
   SPRITES.inara_portrait = bakeSprite([
     '.......EEEEEEEEEE.......','.....EEEEEEEEEEEEEE.....','....EEEEeeEEEEEEEEEE....',
     '...KEEEEEEEEEEEEEEEEE...','...KESSSSSSSSSSSSSSEK...','..KKGGGGGGKKKKGGGGGGKK..',
@@ -20,6 +21,18 @@
     'KPPPPPPPKPPKKPPKPPPPPPPK','KPPPPPPWWPPKKPPWWPPPPPPK','KKKKKKKKKKKKKKKKKKKKKKKK'
   ], INARA_PAL);
 
+  // Muat Foto Potret Inara (otomatis cek .png lalu .jpg)
+  const inaraPhoto = new Image();
+  inaraPhoto.onerror = function () {
+    if (!inaraPhoto.dataset.triedJpg) {
+      inaraPhoto.dataset.triedJpg = 'true';
+      inaraPhoto.src = 'inara_portrait.jpg';
+    }
+  };
+  inaraPhoto.src = 'inara_portrait.png';
+  SPRITES.inara_photo = inaraPhoto;
+
+  // Sprite Inara di Peta (16x16)
   SPRITES.inara = bakeSprite([
     '.....EEEEEE.....','....EEEEEEEE....','...ESSSSSSSSE...','..KKGGGGGGGGKK..',
     '...KSSSSSSSSK...','....KSSLLSSK....','...ppKKKKKKpp...','..KPPWPPPPWPPK..',
@@ -110,11 +123,16 @@
         });
       }
 
+      // Gunakan foto PNG Inara jika sudah terunggah, atau fallback ke pixel art
+      const activePortrait = (SPRITES.inara_photo && SPRITES.inara_photo.complete && SPRITES.inara_photo.naturalWidth > 0)
+        ? SPRITES.inara_photo
+        : SPRITES.inara_portrait;
+
       return {
         title: inara.married ? 'Inara (Istri Raka)' : 'Inara',
         quote,
         actions,
-        portrait: SPRITES.inara_portrait,
+        portrait: activePortrait,
         hearts: inara.hearts
       };
     }
