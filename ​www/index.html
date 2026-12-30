@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jejak Tanah Kakek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <!-- Layar Prolog Kisah Raka -->
+    <div id="intro-screen">
+      <div class="intro-card">
+        <span class="badge-tag">PROLOG KISAH</span>
+        <h1>Jejak Tanah Kakek</h1>
+        <p id="story-text">
+          Lelah merantau di kerasnya kota dengan tabungan menipis, <strong>Raka</strong> memutuskan pulang setelah menerima amanah untuk merawat kebun tua peninggalan Kakek.<br><br>
+          Bersihkan lahan, tanam benih harapan, dan ambil kerja serabutan di kota demi menyambung hidup!
+        </p>
+        <button id="btn-start-game" class="btn-start">Mulai Kehidupan Baru</button>
+      </div>
+    </div>
+
+    <!-- HUD Atas -->
+    <div id="hud">
+      <div class="hud-group">
+        <span class="player-tag">Raka</span>
+        <span id="hud-day">Hari 1 (Senin)</span>
+        <span id="hud-time">06:00</span>
+      </div>
+      <div class="hud-group">
+        <span id="hud-money">Rp 35.000</span>
+        <div class="stamina-wrap">
+          <span>⚡</span>
+          <div class="stamina-bar"><div id="stamina-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layar Canvas Utama -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Notifikasi Singkat -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Modal Dialog / Toko / Kerja / NPC -->
+    <div id="modal" class="hidden">
+      <div class="modal-box">
+        <h3 id="modal-title">Judul</h3>
+        <p id="modal-desc">Deskripsi</p>
+        <div id="modal-actions"></div>
+        <button id="modal-close" class="btn-close">Tutup</button>
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh Android -->
+    <div id="controls">
+      <div class="dpad">
+        <button class="dpad-btn up" data-dir="up">▲</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn left" data-dir="left">◀</button>
+          <button class="dpad-btn right" data-dir="right">▶</button>
+        </div>
+        <button class="dpad-btn down" data-dir="down">▼</button>
+      </div>
+
+      <div class="action-pad">
+        <div id="active-tool-badge">Alat: Cangkul Kakek</div>
+        <div class="action-buttons">
+          <button id="btn-tool" class="act-btn secondary">Ganti Alat</button>
+          <button id="btn-interact" class="act-btn primary">Aksi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
