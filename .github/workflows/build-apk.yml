@@ -27,7 +27,7 @@ jobs:
           [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
           [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
 
-          # Salin semua file web & aset game ke www/
+          # Salin otomatis semua file web & aset game dari seluruh repo ke www/
           find . -type f \
             -not -path '*/.*' \
             -not -path './www/*' \
@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
 
-          # Otomatis sisipkan tag <script> untuk semua file .js tambahan (selain sprites.js, map.js, game.js)
+          # Otomatis sisipkan tag <script> untuk semua file .js tambahan (karakter baru / peta baru)
           PLUGIN_TAGS=""
           for f in $(ls www/*.js 2>/dev/null | sort); do
             fname=$(basename "$f")
@@ -66,7 +66,7 @@ jobs:
               f.write(content)
           ' "$PLUGIN_TAGS"
 
-          echo "=== File Terpasang di www/ ==="
+          echo "=== Daftar File di Folder www/ ==="
           ls -la www/
 
       - name: Generate Versi Otomatis
@@ -118,8 +118,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
-          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
-          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* \vert{} sort -V \vert{} tail -n 1)$BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
           $BUILD_TOOLS/apksigner sign --ks ../release.keystore --ks-pass pass:123456 --ks-key-alias raka_key --key-pass pass:123456 --out ../Jejak-Tanah-Kakek-${{ steps.versioning.outputs.tag_name }}.apk app-aligned.apk
 
       - name: Publikasi Otomatis ke GitHub Releases
