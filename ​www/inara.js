@@ -1,3 +1,6 @@
+// ==========================================
+// PLUGIN KARAKTER: INARA (CALON ISTRI RAKA)
+// ==========================================
 (function () {
   const INARA_PAL = {
     K: '#1e1610', E: '#18181b', e: '#3f3f46',
@@ -24,7 +27,8 @@
     '....KDDK.KDDK...','....KNNK.KNNK...','................','................'
   ], INARA_PAL);
 
-  registerNPC('inara', {
+  window.GAME_PLUGINS = window.GAME_PLUGINS || { npcs: {}, maps: {} };
+  window.GAME_PLUGINS.npcs['inara'] = {
     defaultState: {
       name: 'Inara',
       tag: 'INARA',
@@ -114,5 +118,5 @@
         hearts: inara.hearts
       };
     }
-  });
+  };
 })();
