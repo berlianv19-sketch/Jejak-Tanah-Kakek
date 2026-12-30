@@ -1,3 +1,26 @@
+// ==========================================
+// GLOBAL PLUGIN REGISTRY (KARAKTER & PETA)
+// ==========================================
+window.GAME_PLUGINS = window.GAME_PLUGINS || { npcs: {}, maps: {} };
+
+function registerNPC(id, config) {
+  window.GAME_PLUGINS.npcs[id] = config;
+}
+
+function registerMap(id, config) {
+  window.GAME_PLUGINS.maps[id] = config;
+}
+
+// Daftarkan peta desa utama secara default
+registerMap('desa_kakek', {
+  title: 'Desa Warisan Kakek',
+  width: MAP_W,
+  height: MAP_H,
+  grid: mapGrid,
+  solidTiles: [3, 4, 5, 6, 7, 8],
+  render: renderWorld
+});
+
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -74,6 +97,7 @@ function playSfx(type) {
 
 let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
   seenIntro: false,
+  currentMap: 'desa_kakek',
   day: 1,
   minutes: 360,
   money: 35000,
@@ -84,23 +108,56 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
   inventory: { bayam_seed: 3, cabai_seed: 0, jagung_seed: 0, harvest: 0, fish: 0 },
   npcs: {
     sari: {
-      name: 'Neng Sari', hearts: 1, talkedToday: false, x: 16, y: 5,
+      name: 'Neng Sari', tag: 'SARI', tagColor: '#fde047', map: 'desa_kakek',
+      hearts: 1, talkedToday: false, x: 16, y: 5,
       quote: '"Eh, Mas Raka ya? Cucunya Mbah Darma! Gagah bener pakai kemeja oranye sama caping begitu."'
     },
     budi: {
-      name: 'Kang Budi', hearts: 1, talkedToday: false, x: 19, y: 10,
+      name: 'Kang Budi', tag: 'BUDI', tagColor: '#fde047', map: 'desa_kakek',
+      hearts: 1, talkedToday: false, x: 19, y: 10,
       quote: '"Kalau tabungan merantau menipis, cek papan lowongan kerja di pinggir jalan kota ya, Rak!"'
     }
   },
   farmPlots: {}
 };
 
-// Pastikan Inara terdaftar meski memakai save lama
-if (typeof ensureInaraInState === 'function') ensureInaraInState(state);
+if (!state.currentMap) state.currentMap = 'desa_kakek';
+
+// Otomatis muat semua karakter baru dari plugin yang terpasang
+for (const [id, cfg] of Object.entries(window.GAME_PLUGINS.npcs)) {
+  if (!state.npcs[id]) {
+    state.npcs[id] = Object.assign({
+      name: id,
+      tag: id.toUpperCase(),
+      tagColor: '#fde047',
+      map: 'desa_kakek',
+      hearts: 1,
+      talkedToday: false,
+      x: 10,
+      y: 5,
+      quote: '"Halo Raka!"'
+    }, cfg.defaultState);
+  }
+}
 
 let visualPlayer = { x: state.player.x, y: state.player.y, walkFrame: 0, actionTimer: 0 };
 let particles = [];
 let floatingTexts = [];
+
+function getActiveMap() {
+  return window.GAME_PLUGINS.maps[state.currentMap] || window.GAME_PLUGINS.maps['desa_kakek'];
+}
+
+function switchMap(mapId, spawnX, spawnY) {
+  if (!window.GAME_PLUGINS.maps[mapId]) return;
+  state.currentMap = mapId;
+  state.player.x = spawnX;
+  state.player.y = spawnY;
+  visualPlayer.x = spawnX;
+  visualPlayer.y = spawnY;
+  document.getElementById('area-pill').textContent = `📍 ${getActiveMap().title}`;
+  saveGame();
+}
 
 function spawnParticles(tx, ty, color, count = 8) {
   for (let i = 0; i < count; i++) {
@@ -152,6 +209,7 @@ function showToast(msg) {
 function updateHUD() {
   const dayName = DAYS[(state.day - 1) % 7];
   document.getElementById('hud-day').textContent = `Hari ${state.day} (${dayName})`;
+  document.getElementById('area-pill').textContent = `📍 ${getActiveMap().title}`;
 
   const hrNum = Math.floor(state.minutes / 60);
   document.getElementById('hud-time').textContent = `${String(hrNum).padStart(2, '0')}:${String(state.minutes % 60).padStart(2, '0')}`;
@@ -194,10 +252,17 @@ function advanceTime(mins) {
 function sleepNextDay(passedOut = false) {
   state.day += 1;
   state.minutes = 360;
-  const isMarried = state.npcs.inara && state.npcs.inara.married;
-  state.maxStamina = isMarried ? 120 : 100;
-  state.stamina = passedOut ? 60 : state.maxStamina;
+  state.maxStamina = 100;
 
+  let morningMessage = '';
+  for (const [id, cfg] of Object.entries(window.GAME_PLUGINS.npcs)) {
+    if (typeof cfg.onNewDay === 'function') {
+      const msg = cfg.onNewDay(state, state.npcs[id]);
+      if (msg) morningMessage = msg;
+    }
+  }
+
+  state.stamina = passedOut ? 60 : state.maxStamina;
   const earned = state.shippingBox;
   state.money += earned;
   state.shippingBox = 0;
@@ -214,8 +279,8 @@ function sleepNextDay(passedOut = false) {
   if (earned > 0) playSfx('coin');
   if (passedOut) {
     showToast(`Raka ketiduran kelelahan! Setoran cair: Rp ${earned.toLocaleString('id-ID')}`);
-  } else if (isMarried) {
-    showToast(`Sarapan buatan Inara (Max ⚡120)! Hasil setor: Rp ${earned.toLocaleString('id-ID')}`);
+  } else if (morningMessage) {
+    showToast(`${morningMessage} | Setor: Rp ${earned.toLocaleString('id-ID')}`);
   } else {
     showToast(`Pagi cerah di lahan Kakek! Hasil setor: Rp ${earned.toLocaleString('id-ID')}`);
   }
@@ -225,6 +290,7 @@ function movePlayer(dir) {
   if (!document.getElementById('modal').classList.contains('hidden')) return;
   if (!introScreen.classList.contains('hidden')) return;
 
+  const activeMap = getActiveMap();
   state.player.dir = dir;
   let nx = state.player.x;
   let ny = state.player.y;
@@ -233,15 +299,21 @@ function movePlayer(dir) {
   if (dir === 'left') nx--;
   if (dir === 'right') nx++;
 
-  if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) return;
-  if ([3, 4, 5, 6, 7, 8].includes(mapGrid[ny][nx])) return;
+  if (nx < 0 || ny < 0 || nx >= activeMap.width || ny >= activeMap.height) return;
+  if (activeMap.solidTiles.includes(activeMap.grid[ny][nx])) return;
+
   for (let id in state.npcs) {
-    if (state.npcs[id].x === nx && state.npcs[id].y === ny) return;
+    const npc = state.npcs[id];
+    if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === nx && npc.y === ny) return;
   }
 
   state.player.x = nx;
   state.player.y = ny;
   visualPlayer.walkFrame = (visualPlayer.walkFrame + 1) % 2;
+
+  if (typeof activeMap.onStep === 'function') {
+    activeMap.onStep(nx, ny, state);
+  }
 }
 
 function getTargetTile() {
@@ -283,15 +355,18 @@ document.getElementById('modal-close').onclick = () => {
 };
 
 function handleInteract() {
+  const activeMap = getActiveMap();
   const { x, y } = getTargetTile();
-  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return;
+  if (x < 0 || y < 0 || x >= activeMap.width || y >= activeMap.height) return;
 
+  // 1. Cek Interaksi dengan Semua NPC (Bawaan maupun Plugin Baru)
   for (let id in state.npcs) {
     const npc = state.npcs[id];
-    if (npc.x === x && npc.y === y) {
+    if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === x && npc.y === y) {
       playSfx('pop');
-      if (id === 'inara' && typeof getInaraDialogData === 'function') {
-        const d = getInaraDialogData(state);
+      const pluginCfg = window.GAME_PLUGINS.npcs[id];
+      if (pluginCfg && typeof pluginCfg.getDialog === 'function') {
+        const d = pluginCfg.getDialog(state, npc);
         openModal(d.title, d.quote, d.actions, d.portrait, d.hearts);
         return;
       }
@@ -335,7 +410,14 @@ function handleInteract() {
     }
   }
 
-  const tile = mapGrid[y][x];
+  const tile = activeMap.grid[y][x];
+
+  // 2. Cek Interaksi Khusus Peta Tambahan (Jika Ada)
+  if (typeof activeMap.onInteract === 'function') {
+    if (activeMap.onInteract(tile, x, y, state)) return;
+  }
+
+  // 3. Interaksi Bangunan & Lahan Desa
   if (tile === 4) {
     openModal('Gubuk Kayu Kakek', 'Tempat Raka beristirahat memulihkan stamina dan mencairkan uang kotak setoran besok pagi.', [
       { text: '🛏️ Tidur Sampai Besok Pagi & Simpan', action: () => { document.getElementById('modal').classList.add('hidden'); sleepNextDay(false); } }
@@ -440,6 +522,7 @@ function getRakaSprite() {
 }
 
 function draw() {
+  const activeMap = getActiveMap();
   visualPlayer.x += (state.player.x - visualPlayer.x) * 0.28;
   visualPlayer.y += (state.player.y - visualPlayer.y) * 0.28;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -450,26 +533,30 @@ function draw() {
   const isNight = hrNum >= 18 || hrNum < 5;
   const waveTick = Math.floor(Date.now() / 320);
 
-  renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
+  activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
 
+  // Render Semua NPC yang Ada di Peta Aktif
   for (let id in state.npcs) {
     const npc = state.npcs[id];
+    if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
+
     const nx = camX + npc.x * TILE;
     const ny = camY + npc.y * TILE;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
     ctx.ellipse(nx + 24, ny + 43, 12, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(SPRITES[id], nx + 4, ny + 2, 40, 42);
+    if (SPRITES[id]) ctx.drawImage(SPRITES[id], nx + 4, ny + 2, 40, 42);
     ctx.fillStyle = 'rgba(30, 16, 6, 0.82)';
     ctx.fillRect(nx + 3, ny - 11, TILE - 6, 12);
-    ctx.fillStyle = id === 'inara' ? '#f9a8d4' : '#fde047';
+    ctx.fillStyle = npc.tagColor || '#fde047';
     ctx.font = 'bold 8px monospace';
     ctx.textAlign = 'center';
-    const tag = id === 'inara' ? (npc.married ? 'INARA♥' : 'INARA') : (id === 'sari' ? 'SARI' : 'BUDI');
-    ctx.fillText(tag, nx + TILE / 2, ny - 2);
+    const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
+    ctx.fillText(label, nx + TILE / 2, ny - 2);
   }
 
+  // Render Raka
   const plX = camX + visualPlayer.x * TILE;
   const plY = camY + visualPlayer.y * TILE;
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
