@@ -18,27 +18,34 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Rapikan Nama File & Validasi Folder www
+      - name: Kumpulkan Semua File Game Otomatis ke Folder www
         run: |
           mkdir -p www
-          FOUND_HTML=$(find . -maxdepth 3 -iname "*index.html*" | head -n 1)
-          FOUND_CSS=$(find . -maxdepth 3 -iname "*style.css*" | head -n 1)
-          FOUND_JS=$(find . -maxdepth 3 -iname "*game.js*" | head -n 1)
-          FOUND_SPR=$(find . -maxdepth 3 -iname "*sprites.js*" | head -n 1)
-          FOUND_MAP=$(find . -maxdepth 3 -iname "*map.js*" | head -n 1)
-          FOUND_PKG=$(find . -maxdepth 2 -iname "*package.json*" | head -n 1)
-          FOUND_CAP=$(find . -maxdepth 2 -iname "*capacitor.config.json*" | head -n 1)
 
-          [ -n "$FOUND_HTML" ] && [ "$FOUND_HTML" != "./www/index.html" ] && cp "$FOUND_HTML" www/index.html
-          [ -n "$FOUND_CSS" ] && [ "$FOUND_CSS" != "./www/style.css" ] && cp "$FOUND_CSS" www/style.css
-          [ -n "$FOUND_JS" ] && [ "$FOUND_JS" != "./www/game.js" ] && cp "$FOUND_JS" www/game.js
-          [ -n "$FOUND_SPR" ] && [ "$FOUND_SPR" != "./www/sprites.js" ] && cp "$FOUND_SPR" www/sprites.js
-          [ -n "$FOUND_MAP" ] && [ "$FOUND_MAP" != "./www/map.js" ] && cp "$FOUND_MAP" www/map.js
+          # Pastikan package.json dan capacitor.config.json ada di root proyek
+          FOUND_PKG=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "package.json" | head -n 1)
+          FOUND_CAP=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "capacitor.config.json" | head -n 1)
           [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
           [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
 
+          # Salin otomatis semua file web & aset game (.html, .css, .js, gambar, audio, font) dari seluruh repo ke www/
+          find . -type f \
+            -not -path '*/.*' \
+            -not -path './www/*' \
+            -not -path './node_modules/*' \
+            -not -path './android/*' \
+            -not -path './ios/*' \
+            ! -iname "package.json" \
+            ! -iname "package-lock.json" \
+            ! -iname "capacitor.config.json" \
+            \( -iname "*.html" -o -iname "*.css" -o -iname "*.js" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.svg" -o -iname "*.webp" -o -iname "*.mp3" -o -iname "*.wav" -o -iname "*.ogg" -o -iname "*.ttf" -o -iname "*.woff*" \) \
+            -exec cp -f {} www/ \;
+
+          echo "=== Daftar File di Folder www/ ==="
+          ls -la www/
+
           if [ ! -f "www/index.html" ]; then
-            echo "ERROR: File index.html tidak ditemukan!"
+            echo "ERROR: File index.html tidak ditemukan di repository!"
             exit 1
           fi
 
