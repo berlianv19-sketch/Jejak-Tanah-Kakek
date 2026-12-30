@@ -31,69 +31,226 @@ function bakeSprite(rows, palette) {
   return c;
 }
 
+function flipSpriteH(spriteCanvas) {
+  const c = document.createElement('canvas');
+  c.width = spriteCanvas.width;
+  c.height = spriteCanvas.height;
+  const g = c.getContext('2d');
+  g.translate(c.width, 0);
+  g.scale(-1, 1);
+  g.drawImage(spriteCanvas, 0, 0);
+  return c;
+}
+
 const PAL = {
   K: '#1e1610', // Outline gelap
-  H: '#eab308', // Caping jerami
+  E: '#27272a', // Rambut hitam
+  e: '#3f3f46', // Highlight rambut
+  H: '#eab308', // Caping jerami terang
   h: '#ca8a04', // Bayangan caping
-  S: '#fed7aa', // Kulit
-  s: '#fdba74', // Bayangan kulit
-  R: '#ef4444', // Kaos merah Raka
-  r: '#b91c1c', // Bayangan kaos
-  B: '#1d4ed8', // Celana biru
-  b: '#1e3a8a', // Sepatu
+  t: '#854d0e', // Tali caping
+  S: '#eab676', // Kulit sawo matang cerah
+  s: '#d49a5a', // Bayangan kulit / kumis tipis
+  O: '#f97316', // Kemeja kerja oranye Raka
+  o: '#c2410c', // Bayangan lipatan/saku kemeja oranye
+  A: '#94a3b8', // Kerah & kaos dalam abu-abu
+  a: '#64748b', // Bayangan kerah abu-abu
+  D: '#334155', // Celana hitam/abu gelap
+  d: '#1e293b', // Bayangan celana
+  N: '#78350f', // Sepatu bot cokelat
+  n: '#451a03', // Sol sepatu
   P: '#f472b6', // Kerudung/baju Neng Sari
   p: '#db2777',
-  W: '#f8fafc', // Putih
+  W: '#f8fafc', // Putih / badge
   G: '#15803d', // Baju Kang Budi
   g: '#166534',
-  O: '#ea580c', // Sarung leher
-  Y: '#fde047', // Kuning cerah
+  R: '#ef4444', // Cabai / aksen merah
+  Y: '#fde047', // Jagung / kuning cerah
   L: '#4ade80', // Daun muda
   l: '#16a34a', // Daun tua
-  M: '#9a3412', // Kayu / tanah
+  M: '#9a3412', // Kayu / gagang cangkul
   m: '#7c2d12',
   C: '#38bdf8', // Air / logam
   c: '#0284c7',
-  Z: '#94a3b8'  // Abu besi
+  Z: '#cbd5e1'  // Mata cangkul besi
 };
 
+// Potret Raka 24x24 untuk Kotak Dialog & Prolog (Sesuai Desain Gambar)
+const RAKA_PORTRAIT = bakeSprite([
+  '........EEEEEEEE........',
+  '......EEEEEEEEEEEE......',
+  '.....EEEEeeEEEEEEEE.....',
+  '.....EEEEEEEEEEEEEE.....',
+  '....KEEEEEEEEEEEEEEK....',
+  '....KESSSSSSSSSSSSEK....',
+  '....KSSKKSSSSSSKKSSK....',
+  '....KSSSSSSSSSSSSSSK....',
+  '....KSSSSSSssSSSSSSK....',
+  '...hhKSSSSssssSSSSKhh...',
+  '..hhhHKSSSSSSSSSSKHHhh..',
+  '.hhhhHHKSSSSSSSSKHHHhhh.',
+  '.hhhHHHHtKKKKKKtHHHHhhh.',
+  '.hhAAAtKKAAAAAAKKtAAAhh.',
+  '.hOOOOOtAAAAAAAAtOOOOOh.',
+  '..KOOOOOtAAAAAAtOOOOOK..',
+  '.KOOOOOOOtKKKKtOOOOOOOK.',
+  '.KOOOWWOOOtKKtOOOOOOOOOK.',
+  '.KOOooooOOOKKOOOooooOOOK.',
+  'KSSoOOOOoOOKKOOoOOOOoOSSK',
+  'KSSoOOOOoOOKKOOoOOOOoOSSK',
+  'KSSOOOOOOOOKKOOOOOOOOOSSK',
+  'KSSOOOOOOOOKKOOOOOOOOOSSK',
+  'KKKKKKKKKKKKKKKKKKKKKKKKK'
+], PAL);
+
+// Sprite Raka Tampak Depan (Berdiri & Jalan)
+const RAKA_DOWN_0 = bakeSprite([
+  '......HHHH......',
+  '....HHHHHHHH....',
+  '..HHHHHHHHHHHH..',
+  '.hhhhhhhhhhhhhh.',
+  '...KKKKKKKKKK...',
+  '...KSSSSSSSSK...',
+  '...KSKSSSSKSK...',
+  '...KSSSSSSSSK...',
+  '....KSSssSSK....',
+  '..AAKKKKKKKKAA..',
+  '.KOOoOAAAAOoOOK.',
+  '.KOOooOOOOooOOK.',
+  '.KSOOOOOOOOOOSK.',
+  '..KDDDDDDDDDDK..',
+  '...KDDK..KDDK...',
+  '...KNNK..KNNK...'
+], PAL);
+
+const RAKA_DOWN_1 = bakeSprite([
+  '......HHHH......',
+  '....HHHHHHHH....',
+  '..HHHHHHHHHHHH..',
+  '.hhhhhhhhhhhhhh.',
+  '...KKKKKKKKKK...',
+  '...KSSSSSSSSK...',
+  '...KSKSSSSKSK...',
+  '...KSSSSSSSSK...',
+  '....KSSssSSK....',
+  '..AAKKKKKKKKAA..',
+  '.KOOoOAAAAOoOOK.',
+  '.KOOooOOOOooOOK.',
+  '.KSOOOOOOOOOOSK.',
+  '..KDDDDDDDDDDK..',
+  '..KDDK....KDDK..',
+  '..KNNK....KNNK..'
+], PAL);
+
+// Sprite Raka Tampak Belakang
+const RAKA_UP_0 = bakeSprite([
+  '......HHHH......',
+  '....HHHHHHHH....',
+  '..HHHHHHHHHHHH..',
+  '.hhhhhhhhhhhhhh.',
+  '...KEEEEEEEEK...',
+  '...KEEEEEEEEK...',
+  '....KEEEEEEK....',
+  '..AAKKKKKKKKAA..',
+  '.KOOOOOOOOOOOOK.',
+  '.KOOoOOOOOOoOOK.',
+  '.KSOOOOOOOOOOSK.',
+  '..KDDDDDDDDDDK..',
+  '...KDDK..KDDK...',
+  '...KNNK..KNNK...',
+  '................',
+  '................'
+], PAL);
+
+const RAKA_UP_1 = bakeSprite([
+  '......HHHH......',
+  '....HHHHHHHH....',
+  '..HHHHHHHHHHHH..',
+  '.hhhhhhhhhhhhhh.',
+  '...KEEEEEEEEK...',
+  '...KEEEEEEEEK...',
+  '....KEEEEEEK....',
+  '..AAKKKKKKKKAA..',
+  '.KOOOOOOOOOOOOK.',
+  '.KOOoOOOOOOoOOK.',
+  '.KSOOOOOOOOOOSK.',
+  '..KDDDDDDDDDDK..',
+  '..KDDK....KDDK..',
+  '..KNNK....KNNK..',
+  '................',
+  '................'
+], PAL);
+
+// Sprite Raka Tampak Samping Kiri & Kanan
+const RAKA_LEFT_0 = bakeSprite([
+  '.....HHHH.......',
+  '...HHHHHHHH.....',
+  '.HHHHHHHHHHHH...',
+  'hhhhhhhhhhhhhh..',
+  '....KKKKKKKK....',
+  '...KSSSSSSSEK...',
+  '...KSKSSSSSEK...',
+  '...KSSSSSSSEK...',
+  '....KSSSSSEK....',
+  '....AAKKKKKK....',
+  '...KOOOWWOOOK...',
+  '...KOOOSSOOOK...',
+  '....KOOSSOOOK...',
+  '....KDDDDDDK....',
+  '.....KDDDDK.....',
+  '.....KNNNNK.....'
+], PAL);
+
+const RAKA_LEFT_1 = bakeSprite([
+  '.....HHHH.......',
+  '...HHHHHHHH.....',
+  '.HHHHHHHHHHHH...',
+  'hhhhhhhhhhhhhh..',
+  '....KKKKKKKK....',
+  '...KSSSSSSSEK...',
+  '...KSKSSSSSEK...',
+  '...KSSSSSSSEK...',
+  '....KSSSSSEK....',
+  '....AAKKKKKK....',
+  '...KOOOWWOOOK...',
+  '...KOOOSSOOOK...',
+  '....KOOSSOOOK...',
+  '....KDDDDDDK....',
+  '...KDDK..KDDK...',
+  '..KNNK....KNNK..'
+], PAL);
+
+// Sprite Raka Mengayun Cangkul
+const RAKA_HOE = bakeSprite([
+  '......HHHH......',
+  '....HHHHHHHH....',
+  '..HHHHHHHHHHHH..',
+  '.hhhhhhhhhhhhhh.',
+  '...KKKKKKKKKK...',
+  '...KSSSSSSSSK...',
+  '...KSKSSSSKSK...',
+  '...KSSSSSSSSK...',
+  '....KSSssSSK....',
+  '..AAKKKKKKKKAA..',
+  '.KOOoOAAAAOoOOK.',
+  '.KOOooOOOOooOOK.',
+  '.KSOOOOOOOOOMMM.',
+  '..KDDDDDDDDDMZZ.',
+  '...KDDK..KDDMZZ.',
+  '...KNNK..KNNK...'
+], PAL);
+
 const SPRITES = {
-  raka_0: bakeSprite([
-    '......HHHH......',
-    '....HHHHHHHH....',
-    '..HHHHHHHHHHHH..',
-    '.hhhhhhhhhhhhhh.',
-    '....KKKKKKKK....',
-    '....KSSSSSSK....',
-    '....KSKSSKSK....',
-    '....KSSSSSSK....',
-    '.....KssssK.....',
-    '...RRRRRRRRRR...',
-    '..KRRRRRRRRRRK..',
-    '..KSrRRRRRRrSK..',
-    '..KSKRRRRRRKSK..',
-    '....BBBBBBBB....',
-    '....BBK..KBB....',
-    '....bbK..Kbb....'
-  ], PAL),
-  raka_1: bakeSprite([
-    '......HHHH......',
-    '....HHHHHHHH....',
-    '..HHHHHHHHHHHH..',
-    '.hhhhhhhhhhhhhh.',
-    '....KKKKKKKK....',
-    '....KSSSSSSK....',
-    '....KSKSSKSK....',
-    '....KSSSSSSK....',
-    '.....KssssK.....',
-    '...RRRRRRRRRR...',
-    '..KRRRRRRRRRRK..',
-    '..KSrRRRRRRrSK..',
-    '..KSKRRRRRRKSK..',
-    '....BBBBBBBB....',
-    '...BBK....KBB...',
-    '..bbK......Kbb..'
-  ], PAL),
+  raka_portrait: RAKA_PORTRAIT,
+  raka_down_0: RAKA_DOWN_0,
+  raka_down_1: RAKA_DOWN_1,
+  raka_up_0: RAKA_UP_0,
+  raka_up_1: RAKA_UP_1,
+  raka_left_0: RAKA_LEFT_0,
+  raka_left_1: RAKA_LEFT_1,
+  raka_right_0: flipSpriteH(RAKA_LEFT_0),
+  raka_right_1: flipSpriteH(RAKA_LEFT_1),
+  raka_hoe: RAKA_HOE,
   sari: bakeSprite([
     '.....PPPPPP.....',
     '....PPPPPPPP....',
@@ -109,12 +266,12 @@ const SPRITES = {
     '....pppppppp....',
     '....pppppppp....',
     '.....KK..KK.....',
-    '.....bb..bb.....',
+    '.....nn..nn.....',
     '................'
   ], PAL),
   budi: bakeSprite([
-    '.....ZZZZZZ.....',
-    '....ZSSSSSSZ....',
+    '.....AAAAAA.....',
+    '....ASSSSSSA....',
     '....KSKSSKSK....',
     '....KSSSSSSK....',
     '.....KssssK.....',
@@ -122,10 +279,10 @@ const SPRITES = {
     '..KGGGGGGGGGGK..',
     '..KSgGGGGGGgSK..',
     '..KSKGGGGGGKSK..',
-    '....BBBBBBBB....',
-    '....BBBBBBBB....',
-    '....BBK..KBB....',
-    '....bbK..Kbb....',
+    '....DDDDDDDD....',
+    '....DDDDDDDD....',
+    '....DDK..KDD....',
+    '....nnK..Knn....',
     '................',
     '................',
     '................'
@@ -294,7 +451,7 @@ const SPRITES = {
   ], PAL)
 };
 
-// Render preview mini di layar prolog
+// Render preview karakter Raka & desa di layar prolog
 function drawIntroPreview() {
   const pc = document.getElementById('introPreviewCanvas');
   if (!pc) return;
@@ -303,12 +460,17 @@ function drawIntroPreview() {
   pg.fillStyle = '#58b957';
   pg.fillRect(0, 0, 120, 72);
   pg.fillStyle = '#d99b52';
-  pg.fillRect(0, 50, 120, 22);
-  pg.drawImage(SPRITES.tree, 8, 12, 32, 32);
-  pg.drawImage(SPRITES.tree, 82, 14, 32, 32);
-  pg.drawImage(SPRITES.crop_jagung, 38, 34, 18, 18);
-  pg.drawImage(SPRITES.crop_cabai, 64, 34, 18, 18);
-  pg.drawImage(SPRITES.raka_0, 48, 28, 24, 24);
+  pg.fillRect(0, 52, 120, 20);
+  // Bingkai potret Raka di kiri
+  pg.fillStyle = '#78350f';
+  pg.fillRect(8, 10, 44, 44);
+  pg.fillStyle = '#bae6fd';
+  pg.fillRect(11, 13, 38, 38);
+  pg.drawImage(SPRITES.raka_portrait, 12, 14, 36, 36);
+  // Sprite Raka berdiri di kanan
+  pg.drawImage(SPRITES.tree, 88, 10, 28, 30);
+  pg.drawImage(SPRITES.crop_jagung, 56, 36, 18, 18);
+  pg.drawImage(SPRITES.raka_down_0, 72, 30, 26, 26);
 }
 drawIntroPreview();
 
@@ -389,7 +551,7 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
       talkedToday: false,
       x: 16,
       y: 5,
-      quote: '"Eh, Mas Raka ya? Cucunya Mbah Darma! Senang lihat lahan kebun Kakek mulai hidup lagi."'
+      quote: '"Eh, Mas Raka ya? Cucunya Mbah Darma! Gagah bener pakai kemeja oranye sama caping begitu."'
     },
     budi: {
       name: 'Kang Budi',
@@ -397,14 +559,13 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
       talkedToday: false,
       x: 19,
       y: 10,
-      quote: '"Kalau bekal merantau mulai menipis, cek papan lowongan kerja di pinggir jalan kota ya, Rak!"'
+      quote: '"Kalau tabungan merantau menipis, cek papan lowongan kerja di pinggir jalan kota ya, Rak!"'
     }
   },
   farmPlots: {}
 };
 
-// Posisi visual halus (interpolasi piksel)
-let visualPlayer = { x: state.player.x, y: state.player.y, walkFrame: 0 };
+let visualPlayer = { x: state.player.x, y: state.player.y, walkFrame: 0, actionTimer: 0 };
 let particles = [];
 let floatingTexts = [];
 
@@ -605,9 +766,9 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
   const pg = pCanvas.getContext('2d');
   pg.imageSmoothingEnabled = false;
   pg.clearRect(0, 0, 48, 48);
-  pg.fillStyle = '#e9c496';
+  pg.fillStyle = '#bae6fd';
   pg.fillRect(0, 0, 48, 48);
-  pg.drawImage(portraitSprite || SPRITES.raka_0, 4, 4, 40, 40);
+  pg.drawImage(portraitSprite || SPRITES.raka_portrait, 2, 2, 44, 44);
 
   const container = document.getElementById('modal-actions');
   container.innerHTML = '';
@@ -696,7 +857,7 @@ function handleInteract() {
           sleepNextDay(false);
         }
       }
-    ], SPRITES.raka_0);
+    ], SPRITES.raka_portrait);
     return;
   }
 
@@ -734,7 +895,7 @@ function handleInteract() {
           }
         }
       ],
-      SPRITES.crop_bayam
+      SPRITES.raka_portrait
     );
     return;
   }
@@ -852,6 +1013,7 @@ function handleInteract() {
       if (state.stamina < 5) return showToast('Tenaga Raka habis!');
       state.stamina -= 5;
       plot.tilled = true;
+      visualPlayer.actionTimer = 14;
       playSfx('hoe');
       spawnParticles(x, y, '#92400e', 8);
       advanceTime(10);
@@ -891,23 +1053,19 @@ function handleInteract() {
 // 5. RENDER ENGINE 2D BERTEKSTUR & ATMOSFER
 // ==========================================
 function drawFarmHouse(px, py, w, h, isNight) {
-  // Bayangan bangunan
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
 
-  // Dinding papan kayu
   ctx.fillStyle = '#9a5b25';
   ctx.fillRect(px + 6, py + 34, w - 12, h - 36);
   ctx.fillStyle = '#713f12';
   for (let y = py + 38; y < py + h - 2; y += 8) {
     ctx.fillRect(px + 6, y, w - 12, 2);
   }
-  // Tiang sudut
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 6, py + 34, 5, h - 36);
   ctx.fillRect(px + w - 11, py + 34, 5, h - 36);
 
-  // Pintu kayu
   ctx.fillStyle = '#422006';
   ctx.fillRect(px + 24, py + 52, 24, 42);
   ctx.fillStyle = '#78350f';
@@ -915,14 +1073,12 @@ function drawFarmHouse(px, py, w, h, isNight) {
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(px + 40, py + 74, 3, 3);
 
-  // Jendela kaca (menyala hangat saat malam)
   ctx.fillStyle = '#422006';
   ctx.fillRect(px + 66, py + 52, 34, 24);
   ctx.fillStyle = isNight ? '#fde047' : '#bae6fd';
   ctx.fillRect(px + 69, py + 55, 12, 18);
   ctx.fillRect(px + 85, py + 55, 12, 18);
 
-  // Atap genteng terakota bertingkat
   ctx.fillStyle = '#7c2d12';
   ctx.fillRect(px, py + 12, w, 26);
   ctx.fillStyle = '#b45309';
@@ -933,11 +1089,9 @@ function drawFarmHouse(px, py, w, h, isNight) {
       ctx.fillRect(px + col + (row % 2) * 4, py + 8 + row * 6, 8, 4);
     }
   }
-  // Bubungan atap
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(px + 8, py + 4, w - 16, 4);
 
-  // Papan nama Gubuk
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 34, py + 36, 76, 13);
   ctx.fillStyle = '#fef3c7';
@@ -950,13 +1104,11 @@ function drawWarungSari(px, py, w, h, isNight) {
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
 
-  // Dinding & etalase warung
   ctx.fillStyle = '#fef3c7';
   ctx.fillRect(px + 6, py + 32, w - 12, h - 34);
   ctx.fillStyle = '#92400e';
   ctx.fillRect(px + 6, py + 62, w - 12, 32);
 
-  // Meja kayu & toples kerupuk
   ctx.fillStyle = '#b45309';
   ctx.fillRect(px + 10, py + 58, w - 20, 6);
   ctx.fillStyle = '#38bdf8';
@@ -964,14 +1116,12 @@ function drawWarungSari(px, py, w, h, isNight) {
   ctx.fillStyle = '#facc15';
   ctx.fillRect(px + 110, py + 48, 10, 10);
 
-  // Sachet jajanan gantung warna-warni
   const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
   for (let i = 0; i < 5; i++) {
     ctx.fillStyle = colors[i];
     ctx.fillRect(px + 18 + i * 13, py + 40, 8, 11);
   }
 
-  // Atap seng & kanopi bergaris ala warung lokal
   ctx.fillStyle = '#991b1b';
   ctx.fillRect(px + 2, py + 6, w - 4, 22);
   for (let x = px + 4; x < px + w - 8; x += 16) {
@@ -979,7 +1129,6 @@ function drawWarungSari(px, py, w, h, isNight) {
     ctx.fillRect(x, py + 24, 16, 10);
   }
 
-  // Spanduk Warung Pojok
   ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(px + 24, py + 10, 96, 13);
   ctx.fillStyle = '#fde047';
@@ -998,21 +1147,17 @@ function drawWarungSari(px, py, w, h, isNight) {
 function drawJobBoard(px, py) {
   ctx.fillStyle = 'rgba(0,0,0,0.2)';
   ctx.fillRect(px + 10, py + 76, 76, 8);
-  // Tiang kayu
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 18, py + 26, 8, 54);
   ctx.fillRect(px + 70, py + 26, 8, 54);
-  // Papan pengumuman
   ctx.fillStyle = '#92400e';
   ctx.fillRect(px + 10, py + 18, 76, 44);
   ctx.fillStyle = '#d97706';
   ctx.fillRect(px + 14, py + 22, 68, 36);
-  // Kertas lowongan tertempel
   ctx.fillStyle = '#fffbeb';
   ctx.fillRect(px + 20, py + 27, 16, 20);
   ctx.fillRect(px + 42, py + 29, 16, 18);
   ctx.fillRect(px + 62, py + 26, 14, 21);
-  // Label
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 20, py + 10, 56, 11);
   ctx.fillStyle = '#fde047';
@@ -1021,8 +1166,17 @@ function drawJobBoard(px, py) {
   ctx.fillText('PAPAN KERJA', px + 48, py + 18);
 }
 
+function getRakaSprite() {
+  if (visualPlayer.actionTimer > 0) {
+    visualPlayer.actionTimer--;
+    return SPRITES.raka_hoe;
+  }
+  const d = state.player.dir;
+  const f = visualPlayer.walkFrame;
+  return SPRITES[`raka_${d}_${f}`] || SPRITES.raka_down_0;
+}
+
 function draw() {
-  // Interpolasi halus posisi pemain
   visualPlayer.x += (state.player.x - visualPlayer.x) * 0.28;
   visualPlayer.y += (state.player.y - visualPlayer.y) * 0.28;
 
@@ -1042,14 +1196,12 @@ function draw() {
       const t = mapGrid[y][x];
 
       if (t === 3) {
-        // Sungai berarus dengan tepi berbusa
         ctx.fillStyle = '#0ea5e9';
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = '#38bdf8';
         const shift = ((waveTick + x + y) % 4) * 10;
         ctx.fillRect(px + shift, py + 14, 14, 3);
         ctx.fillRect(px + ((shift + 20) % 36), py + 32, 12, 3);
-        // Tepi sungai berpasir/rumput jika berbatasan daratan
         if (x + 1 < MAP_W && mapGrid[y][x + 1] !== 3) {
           ctx.fillStyle = '#bae6fd';
           ctx.fillRect(px + TILE - 5, py, 3, TILE);
@@ -1057,7 +1209,6 @@ function draw() {
           ctx.fillRect(px + TILE - 2, py, 2, TILE);
         }
       } else if (t === 9) {
-        // Sungai di bawah jembatan kayu
         ctx.fillStyle = '#0ea5e9';
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = '#78350f';
@@ -1067,7 +1218,6 @@ function draw() {
           ctx.fillRect(bx, py + 8, 6, TILE - 16);
         }
       } else if (t === 2) {
-        // Jalan tanah desa berkerikil
         ctx.fillStyle = '#d99b52';
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = '#c2833c';
@@ -1075,7 +1225,6 @@ function draw() {
         ctx.fillStyle = '#e6b273';
         ctx.fillRect(px + ((x * 19 + y * 3) % 34), py + ((x * 9 + y * 17) % 34), 4, 3);
       } else {
-        // Rumput hijau cerah bertekstur
         ctx.fillStyle = '#58b957';
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = '#47a346';
@@ -1084,7 +1233,6 @@ function draw() {
         ctx.fillStyle = '#7cd47b';
         ctx.fillRect(px + 22, py + 12, 3, 2);
 
-        // Pagar bambu pembatas kebun
         if (t === 1) {
           ctx.fillStyle = '#854d0e';
           ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
@@ -1092,7 +1240,6 @@ function draw() {
           if (plot && plot.tilled) {
             ctx.fillStyle = plot.watered ? '#3b1d0a' : '#6f3b18';
             ctx.fillRect(px + 5, py + 5, TILE - 10, TILE - 10);
-            // Alur tanah cangkulan
             ctx.fillStyle = plot.watered ? '#291205' : '#52290e';
             ctx.fillRect(px + 8, py + 12, TILE - 16, 3);
             ctx.fillRect(px + 8, py + 24, TILE - 16, 3);
@@ -1104,7 +1251,6 @@ function draw() {
               const spr = isReady ? SPRITES[info.sprite] : SPRITES.crop_sprout;
               ctx.drawImage(spr, px + 6, py + 4, 36, 36);
               if (isReady) {
-                // Kilau siap panen
                 ctx.fillStyle = '#fef08a';
                 const sparkleY = (waveTick % 2) * 2;
                 ctx.fillRect(px + 34, py + 8 + sparkleY, 4, 4);
@@ -1166,16 +1312,15 @@ function draw() {
     ctx.fillText(id === 'sari' ? 'SARI' : 'BUDI', nx + TILE / 2, ny - 2);
   }
 
-  // 4. Render Raka
+  // 4. Render Karakter Utama Raka
   const plX = camX + visualPlayer.x * TILE;
   const plY = camY + visualPlayer.y * TILE;
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
-  ctx.ellipse(plX + 24, plY + 43, 12, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(plX + 24, plY + 43, 13, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const rakaSpr = visualPlayer.walkFrame === 0 ? SPRITES.raka_0 : SPRITES.raka_1;
-  ctx.drawImage(rakaSpr, plX + 4, plY + 2, 40, 42);
+  ctx.drawImage(getRakaSprite(), plX + 3, plY + 1, 42, 44);
 
   ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
   ctx.fillRect(plX + 6, plY - 12, TILE - 12, 12);
@@ -1217,10 +1362,10 @@ function draw() {
 
   // 7. Tint Pencahayaan Sore / Malam Hari
   if (hrNum >= 15 && hrNum < 18) {
-    ctx.fillStyle = 'rgba(249, 115, 22, 0.14)'; // Cahaya senja
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   } else if (isNight) {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)'; // Suasana malam desa
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
