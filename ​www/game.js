@@ -95,6 +95,9 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
   farmPlots: {}
 };
 
+// Pastikan Inara terdaftar meski memakai save lama
+if (typeof ensureInaraInState === 'function') ensureInaraInState(state);
+
 let visualPlayer = { x: state.player.x, y: state.player.y, walkFrame: 0, actionTimer: 0 };
 let particles = [];
 let floatingTexts = [];
@@ -143,7 +146,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+  window.toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
 function updateHUD() {
@@ -191,6 +194,8 @@ function advanceTime(mins) {
 function sleepNextDay(passedOut = false) {
   state.day += 1;
   state.minutes = 360;
+  const isMarried = state.npcs.inara && state.npcs.inara.married;
+  state.maxStamina = isMarried ? 120 : 100;
   state.stamina = passedOut ? 60 : state.maxStamina;
 
   const earned = state.shippingBox;
@@ -207,9 +212,13 @@ function sleepNextDay(passedOut = false) {
   saveGame();
   updateHUD();
   if (earned > 0) playSfx('coin');
-  showToast(passedOut
-    ? `Raka ketiduran kelelahan! Setoran cair: Rp ${earned.toLocaleString('id-ID')}`
-    : `Pagi cerah di lahan Kakek! Hasil setor: Rp ${earned.toLocaleString('id-ID')}`);
+  if (passedOut) {
+    showToast(`Raka ketiduran kelelahan! Setoran cair: Rp ${earned.toLocaleString('id-ID')}`);
+  } else if (isMarried) {
+    showToast(`Sarapan buatan Inara (Max ⚡120)! Hasil setor: Rp ${earned.toLocaleString('id-ID')}`);
+  } else {
+    showToast(`Pagi cerah di lahan Kakek! Hasil setor: Rp ${earned.toLocaleString('id-ID')}`);
+  }
 }
 
 function movePlayer(dir) {
@@ -281,6 +290,12 @@ function handleInteract() {
     const npc = state.npcs[id];
     if (npc.x === x && npc.y === y) {
       playSfx('pop');
+      if (id === 'inara' && typeof getInaraDialogData === 'function') {
+        const d = getInaraDialogData(state);
+        openModal(d.title, d.quote, d.actions, d.portrait, d.hearts);
+        return;
+      }
+
       openModal(npc.name, npc.quote, [
         {
           text: '💬 Sapa & Ngobrol Santai (+Hubungan)',
@@ -447,11 +462,12 @@ function draw() {
     ctx.fill();
     ctx.drawImage(SPRITES[id], nx + 4, ny + 2, 40, 42);
     ctx.fillStyle = 'rgba(30, 16, 6, 0.82)';
-    ctx.fillRect(nx + 4, ny - 11, TILE - 8, 12);
-    ctx.fillStyle = '#fde047';
+    ctx.fillRect(nx + 3, ny - 11, TILE - 6, 12);
+    ctx.fillStyle = id === 'inara' ? '#f9a8d4' : '#fde047';
     ctx.font = 'bold 8px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(id === 'sari' ? 'SARI' : 'BUDI', nx + TILE / 2, ny - 2);
+    const tag = id === 'inara' ? (npc.married ? 'INARA♥' : 'INARA') : (id === 'sari' ? 'SARI' : 'BUDI');
+    ctx.fillText(tag, nx + TILE / 2, ny - 2);
   }
 
   const plX = camX + visualPlayer.x * TILE;
