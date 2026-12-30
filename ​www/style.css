@@ -311,20 +311,43 @@ canvas {
 .modal-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
   padding-bottom: 8px;
   border-bottom: 2px dashed #b5834c;
-  text-align: left;
+  text-align: center;
 }
 
+.portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+#modal-raka-portrait,
 #modal-portrait {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   background: #bae6fd;
   border: 3px solid var(--wood-border);
   border-radius: 6px;
-  flex-shrink: 0;
+}
+
+.portrait-tag {
+  background: #8c4a20;
+  color: #fff3d6;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.modal-title-wrap {
+  flex: 1;
+  min-width: 0;
 }
 
 .modal-title-wrap h3 {
