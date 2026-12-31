@@ -45,13 +45,17 @@ jobs:
             exit 1
           fi
 
-          # Otomatis sisipkan tag <script> untuk semua file .js tambahan (karakter baru / peta baru)
+          # Otomatis sisipkan tag <script> hanya untuk plugin tambahan (karakter baru / peta baru)
           PLUGIN_TAGS=""
           for f in $(ls www/*.js 2>/dev/null | sort); do
             fname=$(basename "$f")
-            if [ "$fname" != "sprites.js" ] && [ "$fname" != "map.js" ] && [ "$fname" != "game.js" ]; then
-              PLUGIN_TAGS="${PLUGIN_TAGS}  <script src=\"${fname}\"></script>\n"
-            fi
+            case "$fname" in
+              sprites.js|map.js|core_state.js|core_ui.js|core_actions.js|game.js)
+                ;;
+              *)
+                PLUGIN_TAGS="${PLUGIN_TAGS}  <script src=\"${fname}\"></script>\n"
+                ;;
+            esac
           done
 
           python3 -c '
