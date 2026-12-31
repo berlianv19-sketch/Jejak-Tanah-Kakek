@@ -56,7 +56,6 @@ function handleInteract() {
   const { x, y } = getTargetTile();
   if (x < 0 || y < 0 || x >= activeMap.width || y >= activeMap.height) return;
 
-  // 1. Interaksi dengan Semua NPC (Bawaan maupun Karakter Baru)
   for (let id in state.npcs) {
     const npc = state.npcs[id];
     if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === x && npc.y === y) {
@@ -114,12 +113,10 @@ function handleInteract() {
 
   const tile = activeMap.grid[y][x];
 
-  // 2. Interaksi Peta Tambahan
   if (typeof activeMap.onInteract === 'function') {
     if (activeMap.onInteract(tile, x, y, state)) return;
   }
 
-  // 3. Interaksi Bangunan, Sungai & Kebun
   if (tile === 4) {
     openModal('Gubuk Kayu Kakek', 'Tempat Raka beristirahat memulihkan stamina dan mencairkan uang kotak setoran besok pagi.', [
       { text: '🛏️ Tidur Sampai Besok Pagi & Simpan', action: () => { document.getElementById('modal').classList.add('hidden'); sleepNextDay(false); } }
