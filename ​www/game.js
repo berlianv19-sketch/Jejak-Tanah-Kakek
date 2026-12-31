@@ -98,36 +98,37 @@ function draw() {
       activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
 
-    // Render Semua NPC di Peta Aktif
+    // Render Semua NPC di Peta Aktif (Proporsi Chibi 40x48)
     for (let id in state.npcs) {
       const npc = state.npcs[id];
       if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
 
       const nx = camX + npc.x * TILE;
       const ny = camY + npc.y * TILE;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath();
-      ctx.ellipse(nx + 24, ny + 44, 12, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(nx + 24, ny + 44, 13, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (SPRITES[id]) ctx.drawImage(SPRITES[id], nx + 4, ny + 3, 40, 42);
-      ctx.fillStyle = 'rgba(30, 16, 6, 0.82)';
-      ctx.fillRect(nx + 3, ny - 10, TILE - 6, 12);
+      if (SPRITES[id]) ctx.drawImage(SPRITES[id], nx + 4, ny - 2, 40, 48);
+
+      ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
+      ctx.fillRect(nx + 2, ny - 15, TILE - 4, 12);
       ctx.fillStyle = npc.tagColor || '#fde047';
       ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'center';
       const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
-      ctx.fillText(label, nx + TILE / 2, ny - 1);
+      ctx.fillText(label, nx + TILE / 2, ny - 6);
     }
 
-    // Render Raka (Menapak tanah & tanpa label nama di atas kepala)
+    // Render Raka (Proporsi Chibi 40x48 menapak tanah & tanpa label nama)
     const plX = camX + visualPlayer.x * TILE;
     const plY = camY + visualPlayer.y * TILE;
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(plX + 24, plY + 44, 13, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
     if (getRakaSprite()) {
-      ctx.drawImage(getRakaSprite(), plX + 3, plY + 2, 42, 44);
+      ctx.drawImage(getRakaSprite(), plX + 4, plY - 2, 40, 48);
     }
 
     // Kotak target arah hadap
