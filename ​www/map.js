@@ -207,7 +207,6 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
       const t = interiorGrid[y][x];
 
       if (t === 8) {
-        // Dinding interior bergaya referensi Citampi
         ctx.fillStyle = x < 6 ? '#6f4e37' : '#9ca3af';
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = '#3f2a1d';
@@ -220,20 +219,17 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
     }
   }
 
-  // Jendela & Sinar Cahaya (God-Rays) Ruang Tamu
   const winX = camX + 2 * TILE;
   const winY = camY + 8;
   ctx.fillStyle = '#451a03';
   ctx.fillRect(winX - 4, winY - 4, TILE * 2 + 8, 38);
   ctx.fillStyle = isNight ? '#1e293b' : '#bae6fd';
   ctx.fillRect(winX, winY, TILE * 2, 30);
-  // Tirai cokelat kiri & kanan
   ctx.fillStyle = '#b45309';
   ctx.fillRect(winX, winY, 12, 32);
   ctx.fillRect(winX + TILE * 2 - 12, winY, 12, 32);
   if (!isNight) GFX.drawWindowLight(ctx, winX + 10, winY + 30, TILE * 2 - 20, 120);
 
-  // Karpet Biru Bermotif Wajik (Persis Referensi)
   const rugX = camX + 2 * TILE;
   const rugY = camY + 2 * TILE + 12;
   ctx.fillStyle = '#2dd4bf';
@@ -248,7 +244,6 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
     }
   }
 
-  // Kasur / Sofa Istirahat Kiri (Tile 4)
   const bedX = camX + 1 * TILE + 4;
   const bedY = camY + 1 * TILE + 4;
   ctx.fillStyle = '#78350f';
@@ -259,7 +254,6 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
   ctx.fillRect(bedX + 5, bedY + 6, TILE - 18, 14);
   GFX.drawInteractPin(ctx, bedX + 20, bedY + 2);
 
-  // Kulkas Silver 2 Pintu (Tile 5)
   const frX = camX + 5 * TILE + 4;
   const frY = camY + 1 * TILE - 8;
   ctx.fillStyle = '#94a3b8';
@@ -273,7 +267,6 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
   ctx.fillRect(frX + 6, frY + 44, 3, 16);
   GFX.drawInteractPin(ctx, frX + 20, frY - 2);
 
-  // Kabinet Dapur, Wastafel (Tile 7) & Kompor (Tile 9)
   for (let kx = 6; kx <= 12; kx++) {
     const cx = camX + kx * TILE;
     const cy = camY + 1 * TILE;
@@ -284,14 +277,12 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
     ctx.strokeRect(cx, cy, TILE, TILE);
 
     if (kx === 9) {
-      // Wastafel Biru
       ctx.fillStyle = '#38bdf8';
       ctx.fillRect(cx + 6, cy + 6, TILE - 12, 22);
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(cx + 21, cy + 2, 6, 8);
       GFX.drawInteractPin(ctx, cx + 24, cy - 2);
     } else if (kx === 11) {
-      // Kompor Gas Stainless
       ctx.fillStyle = '#334155';
       ctx.fillRect(cx + 4, cy + 4, TILE - 8, TILE - 8);
       ctx.fillStyle = '#0f172a';
@@ -303,7 +294,6 @@ function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
     }
   }
 
-  // Keset Merah Pintu Keluar (Tile 2 di x=2, y=6)
   const matX = camX + 2 * TILE + 6;
   const matY = camY + 6 * TILE + 12;
   ctx.fillStyle = '#dc2626';
