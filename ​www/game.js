@@ -1,5 +1,5 @@
 // ==========================================
-// MODUL 4: MESIN RENDER UTAMA & KONTROL SENTUH
+// MODUL 4: MESIN RENDER UTAMA & KONTROL SENTUH (LANDSCAPE)
 // ==========================================
 syncPluginNPCs();
 
@@ -12,7 +12,13 @@ function resizeCanvas() {
   ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
 resizeCanvas();
+
+// Kunci orientasi ke Landscape jika didukung WebView
+if (screen.orientation && typeof screen.orientation.lock === 'function') {
+  screen.orientation.lock('landscape').catch(() => {});
+}
 
 const introScreen = document.getElementById('intro-screen');
 if (state.seenIntro) introScreen.classList.add('hidden');
@@ -24,6 +30,9 @@ if (SPRITES.raka_photo) {
 document.getElementById('btn-start-game').onclick = () => {
   state.seenIntro = true;
   introScreen.classList.add('hidden');
+  if (screen.orientation && typeof screen.orientation.lock === 'function') {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
   playSfx('pop');
   saveGame();
   showToast('Selamat datang kembali di kampung halaman, Raka!');
