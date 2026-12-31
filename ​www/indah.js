@@ -1,10 +1,10 @@
 // ==========================================
-// PLUGIN KARAKTER: INDAH (FOTO + PIXEL ART)
+// PLUGIN KARAKTER: INDAH (CHIBI 2.5D + FOTO)
 // ==========================================
 (function () {
   const INDAH_PAL = {
-    K: '#1e1610', H: '#18181b', h: '#3f3f46',
-    G: '#27272a', S: '#eab676', s: '#d49a5a',
+    K: '#231712', H: '#18181b', h: '#52525b',
+    G: '#27272a', S: '#f1c28b', s: '#d49a5a',
     W: '#ffffff', C: '#9c7c73', c: '#7c5e56',
     B: '#7dd3fc', D: '#1e293b', N: '#78350f'
   };
@@ -30,11 +30,13 @@
   indahPhoto.src = 'indah_portrait.png';
   SPRITES.indah_photo = indahPhoto;
 
+  // Chibi 16x20 Indah
   SPRITES.indah = bakeSprite([
-    '................','.....HHHHHH.....','....HHHHHHHH....','...KHSSSSSSHK...',
-    '..KGGSSKKSSGGK..','...KHSSSSSSHK...','....KHHssHHK....','...ccHHHHHHcc...',
-    '..KCCCHBBBCCCK..','.KSCCCHWBWCCCSK.','.KSKCCCHHHCCKSK.','....KCCCCCCK....',
-    '....KDDDDDDK....','....KDDK.KDDK...','....KNNK.KNNK...','...KKNNK.KNNKK..'
+    '....KKKKKKKK....','...KHHHHHHHHK...','..KHhhHHHHHHHH..','.KHHSSSSSSSSHHK.',
+    '.KHGWSSKKSSWGHK.','.KHHSSSSSSSSHHK.','..KHHSSssSSHHK..','...KKKKKKKKKK...',
+    '...ccHHHHHHcc...','..KCCCHBBBCCCK..','.KSCCCHWBWCCCSK.','.KSKCCCHHHCCKSK.',
+    '..KKKCCCCCCKKK..','....KDDDDDDK....','....KDDK.KDDK...','....KDDK.KDDK...',
+    '....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..','................'
   ], INDAH_PAL);
 
   registerNPC('indah', {
@@ -42,12 +44,12 @@
       name: 'Indah',
       tag: 'INDAH',
       tagColor: '#d8b4fe',
-      map: 'desa_kakek',
+      map: 'selecta_coban',
       hearts: 1,
       talkedToday: false,
-      x: 9,
-      y: 10,
-      quote: '"Halo Raka! Senang lihat lahan Kakek mulai terawat lagi. Aku suka jalan-jalan dekat air terjun di hulu sungai."'
+      x: 7,
+      y: 6,
+      quote: '"Halo Raka! Aku sering bersantai menikmati sejuknya Air Terjun Coban Rais di sini."'
     },
     getDialog(gameState, indah) {
       let quote = indah.quote;
