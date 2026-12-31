@@ -106,7 +106,7 @@ function updatePlayer(dt) {
   }
   let len = Math.hypot(ix, iy);
   gait.moving = false;
-  if (!len || uiOpen()) return;
+  if (!len || uiOpen()) { gait.dist = 0; return; }
   if (len > 1) { ix /= len; iy /= len; len = 1; }
 
   // arah hadap, dengan sedikit toleransi saat diagonal
@@ -210,7 +210,9 @@ function updateWalkers(dt) {
 function animFrame(anim, dir, moving, dist) {
   if (!moving) return anim.idle[dir];
   const seq = anim.walk[dir];
-  return seq[Math.floor(dist / (seq.length > 2 ? 0.3 : 0.4)) % seq.length];
+  // satu putaran (dua langkah) tiap CYCLE petak, jadi kaki seirama dengan jaraknya
+  const CYCLE = 1.1;
+  return seq[Math.floor(dist / CYCLE * seq.length) % seq.length];
 }
 
 function getRakaSprite() {
@@ -223,16 +225,15 @@ function getRakaSprite() {
   return SPRITES[`raka_${state.player.dir}_${step}`] || SPRITES.raka_down_0;
 }
 
-// Digambar dengan kaki di dasar petak; sedikit naik-turun saat melangkah
-function drawActor(img, x, y, moving, dist) {
+// Digambar dengan kaki di dasar petak (naik-turun badan sudah ada di gambarnya)
+function drawActor(img, x, y) {
   if (!img) return;
-  const bob = moving ? Math.abs(Math.sin(dist * Math.PI / 0.4)) * 2 : 0;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath();
   ctx.ellipse(x + 24, y + 44, 13, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.imageSmoothingEnabled = img.width > 60;
-  ctx.drawImage(img, x - 1, y - 14 - bob, 50, 60);
+  ctx.drawImage(img, x - 1, y - 14, 50, 60);
   ctx.imageSmoothingEnabled = false;
 }
 
@@ -317,7 +318,7 @@ function draw() {
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     actors.sort((a, b) => a.y - b.y);
 
-    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz, a.moving, a.dist);
+    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz);
 
     for (const { npc, x, y } of actors) {
       if (!npc) continue;
