@@ -74,7 +74,6 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
   document.getElementById('modal-desc').textContent = desc;
   document.getElementById('modal-hearts').textContent = hearts > 0 ? '❤️'.repeat(hearts) + '🤍'.repeat(5 - hearts) : '';
 
-  // Potret Raka di sisi kiri
   const rg = document.getElementById('modal-raka-portrait').getContext('2d');
   rg.imageSmoothingEnabled = false;
   rg.clearRect(0, 0, 64, 64);
@@ -86,7 +85,6 @@ function openModal(title, desc, buttons, portraitSprite = null, hearts = 0) {
     rg.drawImage(SPRITES.raka_portrait, 2, 2, 60, 60);
   }
 
-  // Potret lawan bicara / toko di sisi kanan
   const targetCol = document.getElementById('modal-target-col');
   const targetTag = document.getElementById('modal-target-tag');
   const pg = document.getElementById('modal-portrait').getContext('2d');
