@@ -27,7 +27,6 @@ jobs:
           [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
           [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
 
-          # Salin otomatis semua file web & aset game dari seluruh repo ke www/
           find . -type f \
             -not -path '*/.*' \
             -not -path './www/*' \
@@ -45,7 +44,6 @@ jobs:
             exit 1
           fi
 
-          # Otomatis sisipkan tag <script> hanya untuk plugin tambahan (karakter baru / peta baru)
           PLUGIN_TAGS=""
           for f in $(ls www/*.js 2>/dev/null | sort); do
             fname=$(basename "$f")
@@ -104,6 +102,8 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          # Kunci orientasi aplikasi Android ke Landscape
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Update versionCode & versionName di build.gradle
         run: |
