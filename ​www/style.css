@@ -19,17 +19,20 @@
 }
 
 body, html {
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
   background: #1b261d;
   overflow: hidden;
   color: #fff;
 }
 
 #game-container {
-  position: relative;
+  position: fixed;
+  inset: 0;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
 }
 
 canvas {
@@ -43,7 +46,7 @@ canvas {
   height: 100%;
 }
 
-/* Layar Prolog (Landscape Compact) */
+/* Layar Prolog (Landscape Fullscreen) */
 #intro-screen {
   position: absolute;
   inset: 0;
@@ -62,7 +65,7 @@ canvas {
   border-radius: 10px;
   max-width: 560px;
   width: 100%;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
   padding: 14px 20px;
   text-align: center;
@@ -148,12 +151,12 @@ canvas {
   box-shadow: 0 1px 0 #1b5e29;
 }
 
-/* HUD Atas (Landscape Horizontal) */
+/* HUD Atas (Landscape + Safe Area Notch) */
 #hud {
   position: absolute;
-  top: 8px;
-  left: 14px;
-  right: 14px;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -266,7 +269,7 @@ canvas {
 /* Toast */
 #toast {
   position: absolute;
-  top: 56px;
+  top: max(56px, calc(env(safe-area-inset-top) + 48px));
   left: 50%;
   transform: translateX(-50%);
   background: var(--wood-dark);
@@ -306,7 +309,7 @@ canvas {
   border-radius: 10px;
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   padding: 12px 16px;
   color: var(--wood-dark);
@@ -418,12 +421,12 @@ canvas {
   box-shadow: none;
 }
 
-/* Kontrol Sentuh Landscape (Ergonomis Ibu Jari Kiri & Kanan) */
+/* Kontrol Sentuh Landscape + Safe Area */
 #controls {
   position: absolute;
-  bottom: 12px;
-  left: 18px;
-  right: 18px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
