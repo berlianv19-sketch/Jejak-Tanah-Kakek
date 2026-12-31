@@ -18,95 +18,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Kumpulkan Semua File & Susun Urutan Script Otomatis
-        run: |
-          mkdir -p www
-
-          FOUND_PKG=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "package.json" | head -n 1)
-          FOUND_CAP=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules/*' -iname "capacitor.config.json" | head -n 1)
-          [ -n "$FOUND_PKG" ] && [ "$FOUND_PKG" != "./package.json" ] && cp "$FOUND_PKG" package.json
-          [ -n "$FOUND_CAP" ] && [ "$FOUND_CAP" != "./capacitor.config.json" ] && cp "$FOUND_CAP" capacitor.config.json
-
-          find . -type f \
-            -not -path '*/.*' \
-            -not -path './www/*' \
-            -not -path './node_modules/*' \
-            -not -path './android/*' \
-            -not -path './ios/*' \
-            ! -iname "package.json" \
-            ! -iname "package-lock.json" \
-            ! -iname "capacitor.config.json" \
-            \( -iname "*.html" -o -iname "*.css" -o -iname "*.js" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.svg" -o -iname "*.webp" -o -iname "*.mp3" -o -iname "*.wav" -o -iname "*.ogg" -o -iname "*.ttf" -o -iname "*.woff*" \) \
-            -exec cp -f {} www/ \;
-
-          if [ ! -f "www/index.html" ]; then
-            echo "ERROR: File index.html tidak ditemukan!"
-            exit 1
-          fi
-
-          python3 - << 'EOF'
-          import os, re
-
-          html_path = "www/index.html"
-          with open(html_path, "r", encoding="utf-8") as f:
-              content = f.read()
-
-          # Bersihkan literal \n yang sempat tersisa di HTML
-          content = content.replace("\\n", "\n")
-
-          core_order = ["sprites.js", "map.js", "core_state.js", "core_ui.js", "core_actions.js"]
-          all_js = sorted([f for f in os.listdir("www") if f.endswith(".js")])
-
-          ordered_scripts = []
-          for core in core_order:
-              if core in all_js:
-                  ordered_scripts.append(core)
-
-          for js in all_js:
-              if js not in core_order and js != "game.js":
-                  ordered_scripts.append(js)
-
-          if "game.js" in all_js:
-              ordered_scripts.append("game.js")
-
-          script_block = "\n".join([f'  <script src="{s}"></script>' for s in ordered_scripts])
-
-          # Hapus tag script .js lama di dalam body agar tidak dobel atau salah urutan
-          content = re.sub(r'[ \t]*<script\s+src="[^"]+\.js"\s*></script>\s*', '', content)
-          content = content.replace("<!-- AUTO_PLUGINS -->", "")
-
-          if "</body>" in content:
-              content = content.replace("</body>", f"{script_block}\n</body>")
-          else:
-              content += f"\n{script_block}\n"
-
-          with open(html_path, "w", encoding="utf-8") as f:
-              f.write(content)
-
-          print("Urutan script terpasang:", ordered_scripts)
-          EOF
-
-          echo "=== Daftar File di Folder www/ ==="
-          ls -la www/
-
       - name: Generate Versi Otomatis
         id: versioning
         run: |
           BUILD_NUM=${{ github.run_number }}
-          VERSION_NAME="1.0.${BUILD_NUM}"
-          TAG_NAME="v${VERSION_NAME}"
+          VERSION_NAME="1.2.${BUILD_NUM}"
           echo "build_num=${BUILD_NUM}" >> $GITHUB_OUTPUT
           echo "version_name=${VERSION_NAME}" >> $GITHUB_OUTPUT
-          echo "tag_name=${TAG_NAME}" >> $GITHUB_OUTPUT
-
-      - name: Tampilkan Nomor Versi di Layar Game
-        run: |
-          sed -i "s/__APP_VERSION__/${{ steps.versioning.outputs.tag_name }}/g" www/index.html
+          echo "tag_name=v${VERSION_NAME}" >> $GITHUB_OUTPUT
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Build Web (src ke www)
+        run: |
+          npm version ${{ steps.versioning.outputs.version_name }} --no-git-tag-version --allow-same-version
+          npm run build
 
       - name: Setup Java JDK 17
         uses: actions/setup-java@v4
@@ -116,17 +45,16 @@ jobs:
 
       - name: Install Dependensi & Generate Proyek Android
         run: |
-          npm version ${{ steps.versioning.outputs.version_name }} --no-git-tag-version
           npm install
-          npx cap add android
+          [ -d android ] || npx cap add android
           npx cap sync android
 
           # Kunci orientasi ke Landscape
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
+          node scripts/android-landscape.js
 
           # Aktifkan Fullscreen Immersive & Cutout Layar Penuh untuk semua HP/Tablet
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
-          if [ -n "$MAIN_ACT" ]; then
+          if [ -n "$MAIN_ACT" ] && ! grep -q hideSystemUI "$MAIN_ACT"; then
             python3 - "$MAIN_ACT" << 'EOF'
           import sys
           path = sys.argv[1]
@@ -177,9 +105,14 @@ jobs:
       - name: Compile & Sign Release APK via Secret
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
             echo "ERROR: Secret KEYSTORE_BASE64 belum diisi di Settings > Secrets!"
+            exit 1
+          fi
+          if [ -z "$KS_PASS" ]; then
+            echo "ERROR: Secret KEYSTORE_PASSWORD belum diisi di Settings > Secrets!"
             exit 1
           fi
           echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > release.keystore
@@ -192,7 +125,7 @@ jobs:
           echo "Menggunakan Build Tools: $BUILD_TOOLS"
 
           "$BUILD_TOOLS/zipalign" -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks ../release.keystore --ks-pass pass:123456 --ks-key-alias raka_key --key-pass pass:123456 --out ../Jejak-Tanah-Kakek-${{ steps.versioning.outputs.tag_name }}.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks ../release.keystore --ks-pass env:KS_PASS --ks-key-alias raka_key --key-pass env:KS_PASS --out ../Jejak-Tanah-Kakek-${{ steps.versioning.outputs.tag_name }}.apk app-aligned.apk
 
       - name: Publikasi Otomatis ke GitHub Releases
         uses: softprops/action-gh-release@v2
