@@ -1,10 +1,10 @@
 // ==========================================
-// PLUGIN KARAKTER: INARA (FOTO + PIXEL ART)
+// PLUGIN KARAKTER: INARA (CHIBI 2.5D + FOTO)
 // ==========================================
 (function () {
   const INARA_PAL = {
-    K: '#1e1610', E: '#18181b', e: '#3f3f46',
-    G: '#09090b', g: '#52525b', S: '#eab676', s: '#d49a5a',
+    K: '#231712', E: '#18181b', e: '#52525b',
+    G: '#09090b', g: '#52525b', S: '#f1c28b', s: '#d49a5a',
     L: '#e11d48', Y: '#facc15', P: '#f9a8d4', p: '#f472b6',
     W: '#ffffff', D: '#27272a', N: '#92400e', T: '#f5deb3'
   };
@@ -30,11 +30,13 @@
   inaraPhoto.src = 'inara_portrait.png';
   SPRITES.inara_photo = inaraPhoto;
 
+  // Chibi 16x20 Inara (Kacamata + Rambut panjang berhighlight)
   SPRITES.inara = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...ESSSSSSSSE...',
-    '..KKGGGGGGGGKK..','...KSSSSSSSSK...','....KSSLLSSK....','...ppKKKKKKpp...',
-    '..KPPWPPPPWPPK..','.KSPPPPPPPPPPSK.','.KSKPPWPPWPPKSK.','.TT.KDDDDDDK....',
-    '.TT.KDDDDDDK....','....KDDK.KDDK...','....KNNK.KNNK...','...KKNNK.KNNKK..'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','.KEESSSSSSSSEEK.',
+    '.KEKKGGGGGGKKEK.','.KEKGGGGGGGGKEK.','.KESSSSSSSSSSEK.','..KESSsLLsSSEK..',
+    '...KKKKKKKKKK...','...ppKKKKKKpp...','..KPPWPPPPWPPK..','.KSPPPPPPPPPPSK.',
+    '.KSKPPWPPWPPKSK.','.TT.KDDDDDDK....','.TT.KDDDDDDK....','....KDDK.KDDK...',
+    '....KDDK.KDDK...','....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..'
   ], INARA_PAL);
 
   registerNPC('inara', {
@@ -107,12 +109,13 @@
             if (gameState.money >= 100000) {
               gameState.money -= 100000;
               inara.married = true;
-              inara.x = 7;
-              inara.y = 3;
+              inara.map = 'interior_kakek';
+              inara.x = 8;
+              inara.y = 4;
               playSfx('coin');
               spawnParticles(inara.x, inara.y, '#f472b6', 18);
               spawnFloatingText(inara.x, inara.y, '💍 MENIKAH!', '#fde047');
-              showToast('Selamat! Inara resmi menjadi istri Raka dan pindah ke Gubuk Kakek!');
+              showToast('Selamat! Inara resmi menjadi istri Raka dan menunggu di dapur rumah Kakek!');
               document.getElementById('modal').classList.add('hidden');
             } else showToast('Kumpulkan tabungan Rp 100.000 dulu untuk mahar pernikahan!');
           }
