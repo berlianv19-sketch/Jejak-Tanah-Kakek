@@ -1,10 +1,10 @@
 // ==========================================
-// KARAKTER UTAMA: RAKA (FOTO + PIXEL ART)
+// KARAKTER UTAMA: RAKA (CHIBI 2.5D + FOTO)
 // ==========================================
 (function registerRakaCharacter() {
   const RAKA_PAL = {
-    K: '#1e1610', E: '#18181b', e: '#3f3f46',
-    S: '#eab676', s: '#d49a5a', W: '#ffffff',
+    K: '#231712', E: '#18181b', e: '#52525b',
+    S: '#f1c28b', s: '#d49a5a', W: '#ffffff',
     A: '#94a3b8', O: '#f97316', o: '#c2410c',
     C: '#eab308', c: '#ca8a04', B: '#1d4ed8',
     N: '#78350f', M: '#cbd5e1'
@@ -40,66 +40,76 @@
     }
   };
 
+  // Sprite Chibi 16x20 (Kepala besar ekspresif + highlight rambut)
   SPRITES.raka_down_0 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...',
-    '...KSSSSSSSSK...','...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAcc..',
-    '.ccKOOOOOOOOOKcc','.KSOOOOOOOOOOOSK','.KSKooOOOOooOKSK','....KBBBBBBK....',
-    '....KBBK.KBBK...','....KBBK.KBBK...','....KNNK.KNNK...','...KKNNK.KNNKK..'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KEEEEEEEEEEEK.',
+    '..KESSSSSSSSSSK.','..KSWKSSSSSWKSK.','..KSSSSSSSSSSSK.','...KSSsssssSSK..',
+    '....KKKKKKKKK...','..ccAAKKKKAAcc..','.ccKOOOOOOOOOKcc','.KSOOOOOOOOOOOSK',
+    '.KSKooOOOOooOKSK','..KKKBBBBBBKKK..','....KBBBBBBK....','....KBBK.KBBK...',
+    '....KBBK.KBBK...','....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..'
   ], RAKA_PAL);
 
   SPRITES.raka_down_1 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...',
-    '...KSSSSSSSSK...','...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAcc..',
-    '.ccKOOOOOOOOOKcc','.KSOOOOOOOOOOOSK','.KSKooOOOOooOKSK','....KBBBBBBK....',
-    '...KBBK...KBBK..','...KBBK...KBBK..','...KNNK...KNNK..','..KKNNK...KNNKK.'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KEEEEEEEEEEEK.',
+    '..KESSSSSSSSSSK.','..KSWKSSSSSWKSK.','..KSSSSSSSSSSSK.','...KSSsssssSSK..',
+    '....KKKKKKKKK...','..ccAAKKKKAAcc..','.ccKOOOOOOOOOKcc','.KSOOOOOOOOOOOSK',
+    '.KSKooOOOOooOKSK','..KKKBBBBBBKKK..','....KBBBBBBK....','...KBBK...KBBK..',
+    '...KBBK...KBBK..','...KNNK...KNNK..','..KKNNK...KNNKK.','..KKKKKKKKKKKKK.'
   ], RAKA_PAL);
 
   SPRITES.raka_up_0 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...',
-    '...KEEEEEEEEK...','....KEEEEEEK....','...CCKKKKKKCC...','..CCCCCCCCCCCC..',
-    '.KCCCCCCCCCCCCK.','.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..','....KBBBBBBK....',
-    '....KBBK.KBBK...','....KBBK.KBBK...','....KNNK.KNNK...','...KKNNK.KNNKK..'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KEEEEEEEEEEEK.',
+    '..KEEEEEEEEEEEK.','..KEEEEEEEEEEEK.','...KEEEEEEEEK...','....KKKKKKKK....',
+    '..CCCCCCCCCCCC..','.KCCCCCCCCCCCCK.','.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..',
+    '...KBBBBBBBBK...','....KBBBBBBK....','....KBBK.KBBK...','....KBBK.KBBK...',
+    '....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..','................'
   ], RAKA_PAL);
 
   SPRITES.raka_up_1 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...',
-    '...KEEEEEEEEK...','....KEEEEEEK....','...CCKKKKKKCC...','..CCCCCCCCCCCC..',
-    '.KCCCCCCCCCCCCK.','.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..','....KBBBBBBK....',
-    '...KBBK...KBBK..','...KBBK...KBBK..','...KNNK...KNNK..','..KKNNK...KNNKK.'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KEEEEEEEEEEEK.',
+    '..KEEEEEEEEEEEK.','..KEEEEEEEEEEEK.','...KEEEEEEEEK...','....KKKKKKKK....',
+    '..CCCCCCCCCCCC..','.KCCCCCCCCCCCCK.','.KSOOOOOOOOOOSK.','..KOOOOOOOOOOK..',
+    '...KBBBBBBBBK...','....KBBBBBBK....','...KBBK...KBBK..','...KBBK...KBBK..',
+    '...KNNK...KNNK..','..KKNNK...KNNKK.','..KKKKKKKKKKKKK.','................'
   ], RAKA_PAL);
 
   SPRITES.raka_left_0 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KSSSSSSSEK...',
-    '...KSKSSSSSEK...','....KSSSSSSK....','....AKKKKKCC....','...KOOOOOOCCc...',
-    '...KOOSSSSCCc...','...KOOOOOOKc....','....KBBBBBBK....','....KBBK.KBBK...',
-    '....KBBK.KBBK...','....KNNK.KNNK...','...KKNNK.KNNKK..','................'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KSSSSSSSSSEK..',
+    '..KWKSSSSSSSEK..','..KSSSSSSSSSEK..','...KSSssssEEK...','....KKKKKKKK....',
+    '....AKKKKKCC....','...KOOOOOOCCc...','...KOOSSSSCCc...','...KOOOOOOKc....',
+    '....KBBBBBBK....','....KBBBBBBK....','....KBBK.KBBK...','....KBBK.KBBK...',
+    '....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..','................'
   ], RAKA_PAL);
 
   SPRITES.raka_left_1 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KSSSSSSSEK...',
-    '...KSKSSSSSEK...','....KSSSSSSK....','....AKKKKKCC....','...KOOOOOOCCc...',
-    '...KOOSSSSCCc...','...KOOOOOOKc....','....KBBBBBBK....','...KBBK...KBBK..',
-    '...KBBK...KBBK..','...KNNK...KNNK..','..KKNNK...KNNKK.','................'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KSSSSSSSSSEK..',
+    '..KWKSSSSSSSEK..','..KSSSSSSSSSEK..','...KSSssssEEK...','....KKKKKKKK....',
+    '....AKKKKKCC....','...KOOOOOOCCc...','...KOOSSSSCCc...','...KOOOOOOKc....',
+    '....KBBBBBBK....','....KBBBBBBK....','...KBBK...KBBK..','...KBBK...KBBK..',
+    '...KNNK...KNNK..','..KKNNK...KNNKK.','..KKKKKKKKKKKKK.','................'
   ], RAKA_PAL);
 
   SPRITES.raka_right_0 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KESSSSSSSK...',
-    '...KESSSSSKSK...','....KSSSSSSK....','....CCKKKKKA....','...cCCOOOOOOK...',
-    '...cCCSSSSOOK...','....cKOOOOOOK...','....KBBBBBBK....','....KBBK.KBBK...',
-    '....KBBK.KBBK...','....KNNK.KNNK...','...KKNNK.KNNKK..','................'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..EEEEEEEEeeEK..','..KESSSSSSSSSK..',
+    '..KESSSSSSSKWK..','..KESSSSSSSSSK..','...KEEssssSSK...','....KKKKKKKK....',
+    '....CCKKKKKA....','...cCCOOOOOOK...','...cCCSSSSOOK...','....cKOOOOOOK...',
+    '....KBBBBBBK....','....KBBBBBBK....','....KBBK.KBBK...','....KBBK.KBBK...',
+    '....KNNK.KNNK...','...KKNNK.KNNKK..','...KKKKKKKKKKK..','................'
   ], RAKA_PAL);
 
   SPRITES.raka_right_1 = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KESSSSSSSK...',
-    '...KESSSSSKSK...','....KSSSSSSK....','....CCKKKKKA....','...cCCOOOOOOK...',
-    '...cCCSSSSOOK...','....cKOOOOOOK...','....KBBBBBBK....','...KBBK...KBBK..',
-    '...KBBK...KBBK..','...KNNK...KNNK..','..KKNNK...KNNKK.','................'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..EEEEEEEEeeEK..','..KESSSSSSSSSK..',
+    '..KESSSSSSSKWK..','..KESSSSSSSSSK..','...KEEssssSSK...','....KKKKKKKK....',
+    '....CCKKKKKA....','...cCCOOOOOOK...','...cCCSSSSOOK...','....cKOOOOOOK...',
+    '....KBBBBBBK....','....KBBBBBBK....','...KBBK...KBBK..','...KBBK...KBBK..',
+    '...KNNK...KNNK..','..KKNNK...KNNKK.','..KKKKKKKKKKKKK.','................'
   ], RAKA_PAL);
 
   SPRITES.raka_hoe = bakeSprite([
-    '................','.....EEEEEE.....','....EEEEEEEE....','...KEEEEEEEEK...',
-    '...KSSSSSSSSK...','...KSSKSSKSSK...','....KSSssSSK....','..ccAAKKKKAAccKK',
-    '.ccKOOOOOOOOOKMK','.KSOOOOOOOOOONHK','..KOOOOOOOOOONK.','....KBBBBBBK....',
-    '...KBBK..KBBK...','...KBBK..KBBK...','...KNNK..KNNK...','..KKNNK..KNNKK..'
+    '....KKKKKKKK....','...KEEEEEEEEK...','..KEeeEEEEEEEE..','..KEEEEEEEEEEEK.',
+    '..KESSSSSSSSSSK.','..KSWKSSSSSWKSK.','..KSSSSSSSSSSSK.','...KSSsssssSSK..',
+    '....KKKKKKKKK...','..ccAAKKKKAAccKK','.ccKOOOOOOOOOKMK','.KSOOOOOOOOOONHK',
+    '..KOOOOOOOOOONK.','...KBBBBBBBBK...','....KBBBBBBK....','...KBBK..KBBK...',
+    '...KBBK..KBBK...','...KNNK..KNNK...','..KKNNK..KNNKK..','..KKKKKKKKKKKK..'
   ], RAKA_PAL);
 })();
