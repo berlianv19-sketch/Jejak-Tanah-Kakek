@@ -8,22 +8,24 @@
 </head>
 <body>
   <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
     <!-- Layar Prolog -->
     <div id="intro-screen">
       <div class="intro-card">
         <div class="intro-header">
-          <span class="badge-tag">PROLOG KISAH</span>
-          <span class="ver-tag">__APP_VERSION__</span>
+          <span class="badge-tag">SIMULASI KEHIDUPAN DESA</span>
+          <span class="ver-tag" id="app-version">__APP_VERSION__</span>
         </div>
-        <h1>Jejak Tanah Kakek</h1>
+        <h1>JEJAK TANAH KAKEK</h1>
         <div class="intro-art-preview">
-          <canvas id="introPreviewCanvas" width="120" height="72"></canvas>
+          <canvas id="introPreviewCanvas" width="150" height="86"></canvas>
         </div>
-        <p id="story-text">
-          Lelah merantau di kerasnya kota dengan tabungan menipis, <strong>Raka</strong> pulang ke kampung halaman untuk merawat lahan tua warisan Kakek.<br><br>
-          Olah kebun, ambil kerja serabutan di kota, dan bangun kembali keakraban bersama warga sekitar!
+        <p>
+          Lelah dengan hiruk-pikuk kota, Raka pulang ke Desa Warisan Kakek di kaki pegunungan Batu.
+          Olah lahan warisan, memancing di sungai, jalin kedekatan dengan warga, dan bangun kehidupan baru!
         </p>
-        <button id="btn-start-game" class="btn-start">MULAI KEHIDUPAN BARU</button>
+        <button id="btn-start-game" class="btn-start">▶ MULAI PETUALANGAN RAKA</button>
       </div>
     </div>
 
@@ -36,11 +38,11 @@
             <span id="hud-day">Hari 1 (Sen)</span>
           </div>
           <div class="panel-row sub-row">
-            <span id="hud-phase">☀️ Pagi</span>
+            <span id="hud-period">☀️ Pagi</span>
             <span id="hud-time">06:00</span>
           </div>
         </div>
-        <div id="area-pill" class="sub-pill">📍 Desa Warisan Kakek</div>
+        <div class="sub-pill" id="hud-location">📍 Desa Warisan Kakek (Batu)</div>
       </div>
 
       <div class="hud-col hud-right">
@@ -57,72 +59,63 @@
             <span id="stamina-text">100</span>
           </div>
         </div>
-        <div id="inventory-pill" class="sub-pill">
-          🌾 <span id="inv-harvest">0</span> &nbsp; 🐟 <span id="inv-fish">0</span>
+        <div class="sub-pill">
+          🌾 <span id="hud-harvest">0</span> &nbsp; 🐟 <span id="hud-fish">0</span>
         </div>
       </div>
     </div>
 
-    <!-- Kanvas Dunia Game -->
-    <canvas id="gameCanvas"></canvas>
-
     <!-- Notifikasi Toast -->
     <div id="toast" class="hidden"></div>
 
-    <!-- Modal Dialog & Transaksi Dua Potret -->
+    <!-- Modal Dialog & Interaksi -->
     <div id="modal" class="hidden">
       <div class="modal-box">
         <div class="modal-header">
           <div class="portrait-col">
-            <canvas id="modal-raka-portrait" width="64" height="64"></canvas>
+            <canvas id="modal-raka-portrait" width="52" height="52"></canvas>
             <span class="portrait-tag">RAKA</span>
           </div>
           <div class="modal-title-wrap">
             <h3 id="modal-title">Judul</h3>
             <div id="modal-hearts"></div>
           </div>
-          <div class="portrait-col" id="modal-target-col">
-            <canvas id="modal-portrait" width="64" height="64"></canvas>
-            <span class="portrait-tag" id="modal-target-tag">WARGA</span>
+          <div class="portrait-col" id="modal-npc-col">
+            <canvas id="modal-portrait" width="52" height="52"></canvas>
+            <span class="portrait-tag" id="modal-npc-tag">WARGA</span>
           </div>
         </div>
-        <p id="modal-desc">Deskripsi</p>
+        <p id="modal-text">Isi pesan</p>
         <div id="modal-actions"></div>
         <button id="modal-close" class="btn-close">TUTUP</button>
       </div>
     </div>
 
-    <!-- Kontrol Sentuh Bawah -->
+    <!-- Kontrol Sentuh -->
     <div id="controls">
       <div class="dpad">
-        <button class="dpad-btn up" data-dir="up">▲</button>
+        <button class="dpad-btn" data-dir="up">▲</button>
         <div class="dpad-mid">
-          <button class="dpad-btn left" data-dir="left">◀</button>
+          <button class="dpad-btn" data-dir="left">◀</button>
           <div class="dpad-center"></div>
-          <button class="dpad-btn right" data-dir="right">▶</button>
+          <button class="dpad-btn" data-dir="right">▶</button>
         </div>
-        <button class="dpad-btn down" data-dir="down">▼</button>
+        <button class="dpad-btn" data-dir="down">▼</button>
       </div>
 
       <div class="action-pad">
         <div id="active-tool-badge">
-          <canvas id="tool-icon-canvas" width="20" height="20"></canvas>
-          <span id="active-tool-text">Cangkul Kakek</span>
+          <canvas id="tool-icon" width="22" height="22"></canvas>
+          <span id="tool-name">Cangkul Kakek</span>
         </div>
         <div class="action-buttons">
-          <button id="btn-tool" class="act-btn secondary">GANTI<br>ALAT</button>
+          <button id="btn-tool" class="act-btn secondary">GANTI<br />ALAT</button>
           <button id="btn-interact" class="act-btn primary">AKSI</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="sprites.js"></script>
-  <script src="map.js"></script>
-  <script src="core_state.js"></script>
-  <script src="core_ui.js"></script>
-  <script src="core_actions.js"></script>
   <!-- AUTO_PLUGINS -->
-  <script src="game.js"></script>
 </body>
 </html>
