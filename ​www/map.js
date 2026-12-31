@@ -9,13 +9,14 @@ const CROPS_DB = {
   jagung: { name: 'Jagung Manis', seedPrice: 15000, sellPrice: 42000, days: 4, sprite: 'crop_jagung' }
 };
 
+// Kode Tile: 0=Rumput, 1=Kebun, 2=Jalan Tanah, 3=Sungai, 4=Gubuk, 5=Setor, 6=Warung, 7=Papan Kerja, 8=Pohon, 9=Jembatan
 const mapGrid = [
   [3,3,3,8,0,0,0,0,0,8,0,2,2,0,8,0,0,0,8,0,0,0,8,0],
   [3,3,0,0,4,4,4,0,5,0,0,2,2,0,6,6,6,0,0,7,7,0,0,0],
   [3,3,0,0,4,4,4,0,0,0,0,2,2,0,6,6,6,0,0,7,7,0,0,0],
   [3,3,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,8],
-  [3,3,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,0,0,0],
-  [3,3,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,2,0,0,0],
+  [3,3,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2],
+  [3,3,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,2,2,2,2],
   [3,3,0,1,1,1,1,1,1,0,0,2,2,0,0,0,0,0,0,0,2,0,8,0],
   [3,3,0,1,1,1,1,1,1,0,0,2,2,0,0,0,0,0,0,0,2,0,0,0],
   [3,3,0,1,1,1,1,1,1,0,0,2,2,0,0,0,0,0,0,0,2,0,0,0],
@@ -27,6 +28,21 @@ const mapGrid = [
   [3,3,3,3,3,3,3,0,0,0,0,2,2,0,0,0,0,8,0,0,0,0,0,0],
   [3,3,3,3,3,3,3,8,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0]
 ];
+
+function drawPortalSign(ctx, px, py, line1, line2, bgColor = '#78350f') {
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(px + 20, py + 24, 8, 22);
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(px + 2, py + 6, 44, 22);
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(px + 2, py + 6, 44, 22);
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = 'bold 7px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(line1, px + 24, py + 15);
+  ctx.fillText(line2, px + 24, py + 24);
+}
 
 function drawFarmHouse(ctx, px, py, w, h, isNight) {
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
@@ -228,4 +244,9 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
       if (t === 7 && x === 19 && y === 1) drawJobBoard(ctx, px, py);
     }
   }
+
+  // Papan Penunjuk Arah Antar-Wilayah Kota Batu
+  drawPortalSign(ctx, camX + 10 * TILE, camY + 0 * TILE, '▲ SELECTA', 'COBAN RAIS', '#15803d');
+  drawPortalSign(ctx, camX + 23 * TILE, camY + 3 * TILE, '▶ ALUN-ALUN', 'KOTA BATU', '#1d4ed8');
+  drawPortalSign(ctx, camX + 10 * TILE, camY + 15 * TILE, '▼ JATIM PARK', '& BNS MALAM', '#7e22ce');
 }
