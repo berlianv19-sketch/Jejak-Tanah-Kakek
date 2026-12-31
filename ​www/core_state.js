@@ -13,13 +13,31 @@ function registerMap(id, config) {
 
 // Daftarkan peta utama secara default
 registerMap('desa_kakek', {
-  title: 'Desa Warisan Kakek',
+  title: 'Desa Warisan Kakek (Batu)',
   width: MAP_W,
   height: MAP_H,
   grid: mapGrid,
   solidTiles: [3, 4, 5, 6, 7, 8],
-  render: renderWorld
+  render: renderWorld,
+  onStep(nx, ny) {
+    // Gerbang Utara -> Lembah Selecta & Air Terjun Coban Rais
+    if (ny === 0 && (nx === 11 || nx === 12)) {
+      switchMap('selecta_coban', nx, 14);
+      showToast('Tiba di Lembah Selecta & Air Terjun Coban Rais!');
+    }
+    // Gerbang Timur -> Alun-Alun Kota Wisata Batu
+    if (nx === 23 && (ny === 4 || ny === 5)) {
+      switchMap('alun_alun_batu', 1, ny + 2);
+      showToast('Tiba di Alun-Alun Kota Wisata Batu!');
+    }
+    // Gerbang Selatan -> Kawasan Jatim Park & BNS
+    if (ny === 15 && (nx === 11 || nx === 12)) {
+      switchMap('jatim_park_bns', nx, 1);
+      showToast('Tiba di Kawasan Jatim Park & BNS!');
+    }
+  }
 });
+
 
 let audioCtx = null;
 function playSfx(type) {
