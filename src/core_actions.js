@@ -19,6 +19,8 @@ function isTileBlocked(tx, ty) {
   const tile = activeMap.grid[ty][tx];
   if (activeMap.solidTiles && activeMap.solidTiles.includes(tile)) return true;
 
+  if (window.isDecorAt && window.isDecorAt(state.currentMap, tx, ty)) return true;
+
   for (const id in state.npcs) {
     const npc = state.npcs[id];
     if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === tx && npc.y === ty) {
@@ -31,6 +33,8 @@ function isTileBlocked(tx, ty) {
 function movePlayer(dir) {
   const modal = document.getElementById('modal');
   const intro = document.getElementById('intro-screen');
+  const worldmap = document.getElementById('worldmap');
+  if (worldmap && !worldmap.classList.contains('hidden')) return;
   if ((modal && !modal.classList.contains('hidden')) || (intro && !intro.classList.contains('hidden'))) {
     return;
   }
@@ -249,6 +253,8 @@ function handleInteract() {
 }
 
 function performInteract() {
+  const worldmap = document.getElementById('worldmap');
+  if (worldmap && !worldmap.classList.contains('hidden')) return;
   const modal = document.getElementById('modal');
   if (modal && !modal.classList.contains('hidden')) {
     modal.classList.add('hidden');

@@ -56,23 +56,16 @@
         const t = gridUtara[y][x];
 
         if (t === 3) {
-          ctx.fillStyle = '#0284c7';
-          ctx.fillRect(px, py, TILE, TILE);
-          ctx.fillStyle = '#7dd3fc';
-          ctx.fillRect(px + ((waveTick + x) % 3) * 12, py + 18, 16, 3);
+          GFX.drawWater(ctx, px, py, x, y, waveTick);
         } else if (t === 9) {
           ctx.fillStyle = '#0284c7';
           ctx.fillRect(px, py, TILE, TILE);
           ctx.fillStyle = '#78350f';
           ctx.fillRect(px, py + 6, TILE, TILE - 12);
         } else if (t === 2) {
-          ctx.fillStyle = '#c2833c';
-          ctx.fillRect(px, py, TILE, TILE);
-          ctx.fillStyle = '#92400e';
-          ctx.fillRect(px + 10, py + 14, 6, 4);
+          GFX.drawDirtPath(ctx, px, py, TILE, x, y);
         } else {
-          ctx.fillStyle = '#3f9b42';
-          ctx.fillRect(px, py, TILE, TILE);
+          GFX.drawGrassTile(ctx, px, py, TILE, x, y);
           if (t === 1) {
             // Kebun Bunga & Apel Selecta
             ctx.fillStyle = '#166534';

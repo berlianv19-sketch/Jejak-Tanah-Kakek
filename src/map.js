@@ -86,17 +86,10 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
       const t = mapGrid[y][x];
 
       if (t === 3) {
-        ctx.fillStyle = '#0ea5e9';
-        ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = '#38bdf8';
-        const shift = ((waveTick + x + y) % 4) * 10;
-        ctx.fillRect(px + shift, py + 14, 14, 3);
-        ctx.fillRect(px + ((shift + 20) % 36), py + 32, 12, 3);
+        GFX.drawWater(ctx, px, py, x, y, waveTick);
         if (x + 1 < MAP_W && mapGrid[y][x + 1] !== 3) {
-          ctx.fillStyle = '#bae6fd';
-          ctx.fillRect(px + TILE - 5, py, 3, TILE);
-          ctx.fillStyle = '#eab308';
-          ctx.fillRect(px + TILE - 2, py, 2, TILE);
+          ctx.fillStyle = '#d9c08a';
+          ctx.fillRect(px + TILE - 6, py, 6, TILE);
         }
       } else if (t === 9) {
         ctx.fillStyle = '#0ea5e9';
@@ -111,8 +104,7 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
         GFX.drawGrassTile(ctx, px, py, TILE, x, y);
 
         if (t === 1) {
-          ctx.fillStyle = '#854d0e';
-          ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+          GFX.drawSoil(ctx, px, py, x, y);
           const plot = farmPlots[`${x},${y}`];
           if (plot && plot.tilled) {
             ctx.fillStyle = plot.watered ? '#3b1d0a' : '#6f3b18';

@@ -238,15 +238,18 @@ document.querySelectorAll('.dpad-btn').forEach(btn => {
   btn.addEventListener('mouseleave', stopMove);
 });
 
-const btnTool = document.getElementById('btn-tool');
-if (btnTool) {
-  btnTool.onclick = () => {
-    enterFullScreen();
-    currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
+document.querySelectorAll('.slot').forEach(slot => {
+  slot.onclick = () => {
+    const i = Number(slot.dataset.tool);
+    if (i === currentToolIndex && TOOLS[i].id === 'seed') {
+      const order = Object.keys(CROPS_DB);
+      state.selectedSeed = order[(order.indexOf(state.selectedSeed) + 1) % order.length];
+    }
+    currentToolIndex = i;
     playSfx('pop');
     updateHUD();
   };
-}
+});
 
 const btnInteract = document.getElementById('btn-interact');
 if (btnInteract) {

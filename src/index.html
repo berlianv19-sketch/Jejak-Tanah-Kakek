@@ -32,36 +32,21 @@
     <!-- HUD Atas -->
     <div id="hud">
       <div class="hud-col">
-        <div class="wood-panel">
-          <div class="panel-row">
-            <span class="name-badge">RAKA</span>
-            <span id="hud-day">Hari 1 (Sen)</span>
-          </div>
-          <div class="panel-row sub-row">
-            <span id="hud-period">☀️ Pagi</span>
-            <span id="hud-time">06:00</span>
-          </div>
-        </div>
-        <div class="sub-pill" id="hud-location">📍 Desa Warisan Kakek (Batu)</div>
-      </div>
-
-      <div class="hud-col hud-right">
-        <div class="wood-panel">
-          <div class="panel-row money-row">
-            <span class="coin-icon">●</span>
-            <span id="hud-money">Rp 35.000</span>
-          </div>
+        <div class="wood-panel stat-panel">
+          <div class="panel-row"><span class="name-badge">RAKA</span><span id="hud-day">Hari 1 (Sen)</span></div>
+          <div class="panel-row sub-row"><span id="hud-period">☀️ Pagi</span><span id="hud-time">06:00</span></div>
+          <div class="panel-row money-row"><span class="coin-icon">●</span><span id="hud-money">Rp 35.000</span></div>
           <div class="stamina-row">
             <span class="bolt-icon">⚡</span>
-            <div class="stamina-track">
-              <div id="stamina-fill"></div>
-            </div>
+            <div class="stamina-track"><div id="stamina-fill"></div></div>
             <span id="stamina-text">100</span>
           </div>
         </div>
-        <div class="sub-pill">
-          🌾 <span id="hud-harvest">0</span> &nbsp; 🐟 <span id="hud-fish">0</span>
-        </div>
+        <div class="sub-pill">🌾 <span id="hud-harvest">0</span> &nbsp; 🐟 <span id="hud-fish">0</span></div>
+      </div>
+      <div class="hud-col hud-right">
+        <button id="btn-map" class="round-btn">🗺️</button>
+        <div class="sub-pill" id="hud-location">📍 Desa Warisan Kakek (Batu)</div>
       </div>
     </div>
 
@@ -91,6 +76,15 @@
       </div>
     </div>
 
+    <!-- Peta Dunia -->
+    <div id="worldmap" class="hidden">
+      <div class="map-box">
+        <div class="map-title">Peta Desa &amp; Kota Batu <button id="worldmap-close">✕</button></div>
+        <canvas id="worldmap-canvas" width="680" height="340"></canvas>
+        <div class="map-note">Ketuk tujuan. Ongkos kereta Rp 5.000, 30 menit.</div>
+      </div>
+    </div>
+
     <!-- Kontrol Sentuh -->
     <div id="controls">
       <div class="dpad">
@@ -103,15 +97,15 @@
         <button class="dpad-btn" data-dir="down">▼</button>
       </div>
 
+      <div id="hotbar">
+        <button class="slot" data-tool="0"><canvas width="16" height="16" data-sprite="tool_hoe"></canvas><span></span></button>
+        <button class="slot" data-tool="1"><canvas width="16" height="16" data-sprite="tool_seed"></canvas><span></span></button>
+        <button class="slot" data-tool="2"><canvas width="16" height="16" data-sprite="tool_water"></canvas><span></span></button>
+        <button class="slot" data-tool="3"><canvas width="16" height="16" data-sprite="tool_hand"></canvas><span></span></button>
+      </div>
+
       <div class="action-pad">
-        <div id="active-tool-badge">
-          <canvas id="tool-icon" width="22" height="22"></canvas>
-          <span id="tool-name">Cangkul Kakek</span>
-        </div>
-        <div class="action-buttons">
-          <button id="btn-tool" class="act-btn secondary">GANTI<br />ALAT</button>
-          <button id="btn-interact" class="act-btn primary">AKSI</button>
-        </div>
+        <button id="btn-interact" class="act-btn primary">AKSI</button>
       </div>
     </div>
   </div>

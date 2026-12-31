@@ -22,38 +22,60 @@
   ];
 
   function drawFerrisWheel(ctx, px, py, waveTick) {
-    const cx = px + TILE * 2.5;
-    const cy = py + TILE * 2;
-    ctx.fillStyle = '#0ea5e9';
-    ctx.fillRect(px + 8, py + 8, TILE * 5 - 16, TILE * 4 - 16);
+    const w = TILE * 5, h = TILE * 4;
+    const cx = px + w / 2, cy = py + 84, R = 70;
+    // Kolam bertepi batu
+    ctx.fillStyle = '#6b665f';
+    ctx.fillRect(px, py, w, h);
+    ctx.fillStyle = '#d8cec0';
+    ctx.fillRect(px + 3, py + 3, w - 6, h - 6);
+    ctx.fillStyle = '#2f8fd0';
+    ctx.fillRect(px + 12, py + 12, w - 24, h - 24);
+    ctx.fillStyle = '#7cc6ee';
+    for (let i = 0; i < 14; i++) ctx.fillRect(px + 18 + ((i * 53 + waveTick * 4) % (w - 52)), py + 18 + (i * 37) % (h - 44), 14, 3);
+    // Pulau & tiang penyangga
+    ctx.fillStyle = '#4d9e3f';
+    ctx.fillRect(px + 44, py + h - 48, w - 88, 30);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx - 40, py + h - 34);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 40, py + h - 34);
+    ctx.stroke();
+    // Roda, jari-jari & kabin
+    const spin = Date.now() / 2600;
+    const colors = ['#ef4444', '#22c55e', '#3b82f6', '#f97316', '#ec4899', '#a855f7', '#eab308', '#14b8a6'];
     ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx - 34, py + TILE * 4 - 10);
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + 34, py + TILE * 4 - 10);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
-    ctx.stroke();
-    const colors = ['#ef4444', '#22c55e', '#3b82f6', '#f97316', '#ec4899', '#a855f7'];
-    for (let i = 0; i < 6; i++) {
-      const ang = (i * Math.PI / 3) + (waveTick * 0.15);
-      const gx = cx + Math.cos(ang) * 46;
-      const gy = cy + Math.sin(ang) * 46;
-      ctx.fillStyle = colors[i];
-      ctx.fillRect(gx - 6, gy - 6, 12, 12);
+    for (let i = 0; i < 8; i++) {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(spin + i * Math.PI / 4) * R, cy + Math.sin(spin + i * Math.PI / 4) * R);
     }
+    ctx.stroke();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 5;
+    [R, R - 12].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+    for (let i = 0; i < 8; i++) {
+      const gx = Math.round(cx + Math.cos(spin + i * Math.PI / 4) * R);
+      const gy = Math.round(cy + Math.sin(spin + i * Math.PI / 4) * R);
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(gx - 10, gy - 2, 20, 18);
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(gx - 8, gy, 16, 14);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(gx - 6, gy + 2, 12, 5);
+    }
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(cx - 5, cy - 5, 10, 10);
     ctx.fillStyle = '#1e3a8a';
-    ctx.fillRect(cx - 64, py + TILE * 4 - 18, 128, 14);
+    ctx.fillRect(cx - 64, py + h - 22, 128, 16);
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 8px monospace';
+    ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('ALUN-ALUN KOTA BATU', cx, py + TILE * 4 - 8);
+    ctx.fillText('ALUN-ALUN KOTA BATU', cx, py + h - 11);
   }
 
   function renderKota(ctx, camX, camY, farmPlots, isNight, waveTick) {
@@ -73,6 +95,16 @@
         } else {
           GFX.drawCityPaving(ctx, px, py, TILE, x, y);
         }
+
+      }
+    }
+
+    // Lintasan kedua: objek digambar setelah seluruh lantai, supaya tidak tertimpa
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 24; x++) {
+        const px = camX + x * TILE;
+        const py = camY + y * TILE;
+        const t = gridKota[y][x];
 
         if (t === 8) {
           ctx.fillStyle = 'rgba(0,0,0,0.24)';

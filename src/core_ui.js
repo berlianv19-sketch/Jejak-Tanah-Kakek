@@ -61,28 +61,18 @@ function updateHUD() {
   const hudFish = document.getElementById('hud-fish');
   if (hudFish) hudFish.textContent = `${state.inventory.fish || 0}`;
 
-  // Update Nama & Ikon Alat Aktif tanpa pernah undefined
-  const toolList = (typeof TOOLS !== 'undefined' && Array.isArray(TOOLS) && TOOLS.length > 0)
-    ? TOOLS
-    : [{ id: 'hoe', name: 'Cangkul Kakek', sprite: 'tool_hoe' }];
-  const safeIdx = (typeof currentToolIndex === 'number' && toolList[currentToolIndex]) ? currentToolIndex : 0;
-  const activeTool = toolList[safeIdx];
-
-  const toolNameEl = document.getElementById('tool-name');
-  if (toolNameEl) {
-    toolNameEl.textContent = activeTool.name || 'Cangkul Kakek';
-  } else {
-    const badgeEl = document.getElementById('active-tool-badge');
-    if (badgeEl) badgeEl.textContent = activeTool.name || 'Cangkul Kakek';
-  }
-
-  const toolCanvas = document.getElementById('tool-icon');
-  if (toolCanvas && typeof SPRITES !== 'undefined' && SPRITES[activeTool.sprite]) {
-    const tctx = toolCanvas.getContext('2d');
-    tctx.imageSmoothingEnabled = false;
-    tctx.clearRect(0, 0, toolCanvas.width, toolCanvas.height);
-    tctx.drawImage(SPRITES[activeTool.sprite], 1, 1, 20, 20);
-  }
+  // Bar alat di bawah layar
+  document.querySelectorAll('.slot').forEach(slot => {
+    const i = Number(slot.dataset.tool);
+    slot.classList.toggle('active', i === currentToolIndex);
+    const c = slot.querySelector('canvas');
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 16, 16);
+    g.drawImage(SPRITES[c.dataset.sprite], 0, 0);
+    slot.querySelector('span').textContent = TOOLS[i].id === 'seed'
+      ? `${CROPS_DB[state.selectedSeed].name.split(' ')[0]} ${state.inventory.seeds[state.selectedSeed]}`
+      : ['Cangkul', 'Benih', 'Siram', 'Tangan'][i];
+  });
 }
 
 // Foto digambar halus, pixel art tetap tajam
