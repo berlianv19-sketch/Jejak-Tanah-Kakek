@@ -62,13 +62,178 @@ if (btnModalClose) {
   };
 }
 
+// ==========================================
+// GERAK BEBAS (tidak per petak) & ANIMASI JALAN
+// ==========================================
+const WALK_SPEED = 3.6; // petak per detik
+const input = { x: 0, y: 0, keys: new Set() };
+const gait = { dist: 0, moving: false };
+
+function uiOpen() {
+  return ['modal', 'intro-screen', 'worldmap'].some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  });
+}
+
+// Petak yang disentuh telapak kaki di posisi (x, y)
+function footTiles(x, y) {
+  const out = [];
+  for (const dx of [-0.28, 0.28]) {
+    for (const dy of [-0.18, 0.22]) out.push([Math.round(x + dx), Math.round(y + dy)]);
+  }
+  return out;
+}
+
+function canStand(x, y) {
+  const now = footTiles(visualPlayer.x, visualPlayer.y).map(String);
+  // petak yang sudah diinjak boleh, supaya tidak pernah nyangkut
+  return footTiles(x, y).every(t => now.includes(String(t)) || !isTileBlocked(t[0], t[1]));
+}
+
+function updatePlayer(dt) {
+  // pindah peta / teleport mengubah state.player secara langsung
+  if (Math.round(visualPlayer.x) !== state.player.x || Math.round(visualPlayer.y) !== state.player.y) {
+    visualPlayer.x = state.player.x;
+    visualPlayer.y = state.player.y;
+  }
+
+  let ix = input.x, iy = input.y;
+  const k = input.keys;
+  if (k.size) {
+    ix = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0);
+    iy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
+  }
+  let len = Math.hypot(ix, iy);
+  gait.moving = false;
+  if (!len || uiOpen()) return;
+  if (len > 1) { ix /= len; iy /= len; len = 1; }
+
+  // arah hadap, dengan sedikit toleransi saat diagonal
+  const horizontal = state.player.dir === 'left' || state.player.dir === 'right';
+  if (Math.abs(ix) > Math.abs(iy) * (horizontal ? 0.8 : 1.25)) state.player.dir = ix > 0 ? 'right' : 'left';
+  else state.player.dir = iy > 0 ? 'down' : 'up';
+
+  const step = WALK_SPEED * dt;
+  const ox = visualPlayer.x, oy = visualPlayer.y;
+  if (ix && canStand(visualPlayer.x + ix * step, visualPlayer.y)) visualPlayer.x += ix * step;
+  if (iy && canStand(visualPlayer.x, visualPlayer.y + iy * step)) visualPlayer.y += iy * step;
+
+  // tersangkut di sudut: geser pelan ke tengah jalur
+  if (visualPlayer.x === ox && visualPlayer.y === oy) {
+    const horiz = Math.abs(ix) > Math.abs(iy);
+    const lane = horiz ? Math.round(oy) - oy : Math.round(ox) - ox;
+    const slide = Math.sign(lane) * Math.min(step, Math.abs(lane));
+    const nx = horiz ? ox : ox + slide, ny = horiz ? oy + slide : oy;
+    const ahead = horiz ? [Math.round(ox) + Math.sign(ix), Math.round(oy)] : [Math.round(ox), Math.round(oy) + Math.sign(iy)];
+    if (slide && !isTileBlocked(ahead[0], ahead[1]) && canStand(nx, ny)) {
+      visualPlayer.x = nx;
+      visualPlayer.y = ny;
+    }
+  }
+
+  const moved = Math.hypot(visualPlayer.x - ox, visualPlayer.y - oy);
+  gait.moving = moved > 0.001;
+  gait.dist += moved;
+
+  const tx = Math.round(visualPlayer.x), ty = Math.round(visualPlayer.y);
+  if (tx !== state.player.x || ty !== state.player.y) {
+    state.player.x = tx;
+    state.player.y = ty;
+    const map = getActiveMap();
+    if (map && typeof map.onStep === 'function') map.onStep(tx, ty);
+  }
+}
+
+// ---------- Warga yang berjalan-jalan ----------
+const WANDERERS = ['inara', 'indah'];
+const walkers = {};
+
+function walker(id) {
+  const npc = state.npcs[id];
+  let w = walkers[id];
+  if (!w || w.map !== npc.map || Math.hypot(w.x - npc.x, w.y - npc.y) > 1.5) {
+    w = walkers[id] = { map: npc.map, x: npc.x, y: npc.y, dir: 'down', wait: 1 + Math.random() * 2, dist: 0, moving: false, waveUntil: 0 };
+  }
+  return w;
+}
+
+function updateWalkers(dt) {
+  for (const id of WANDERERS) {
+    const npc = state.npcs[id];
+    if (!npc || npc.map !== state.currentMap) continue;
+    const w = walker(id);
+    const dx = npc.x - w.x, dy = npc.y - w.y;
+    const d = Math.hypot(dx, dy);
+    w.moving = false;
+    if (uiOpen()) continue;
+
+    if (d > 0.01) {
+      const step = Math.min(d, 1.3 * dt);
+      w.x += dx / d * step;
+      w.y += dy / d * step;
+      w.dist += step;
+      w.moving = true;
+      continue;
+    }
+
+    // berhenti dan menoleh bila Raka dekat
+    const px = visualPlayer.x - w.x, py = visualPlayer.y - w.y;
+    if (Math.hypot(px, py) < 1.9) {
+      w.dir = Math.abs(px) > Math.abs(py) ? (px > 0 ? 'right' : 'left') : (py > 0 ? 'down' : 'up');
+      w.wait = 1.5;
+      continue;
+    }
+
+    w.wait -= dt;
+    if (w.wait > 0 || npc.married) continue;
+    const home = NPCS_REGISTRY[id].defaultState;
+    const map = getActiveMap();
+    const options = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']].filter(([ox, oy]) => {
+      const x = npc.x + ox, y = npc.y + oy;
+      return Math.abs(x - home.x) <= 2 && Math.abs(y - home.y) <= 2
+        && !isTileBlocked(x, y) && map.grid[y][x] === map.grid[home.y][home.x]
+        && Math.hypot(visualPlayer.x - x, visualPlayer.y - y) > 1.2;
+    });
+    if (!options.length) { w.wait = 2; continue; }
+    // cenderung melanjutkan arah yang sama agar jalannya wajar
+    const same = options.find(o => o[2] === w.dir);
+    const [ox, oy, dir] = same && Math.random() < 0.6 ? same : options[Math.floor(Math.random() * options.length)];
+    npc.x += ox;
+    npc.y += oy;
+    w.dir = dir;
+    w.wait = Math.random() < 0.55 ? 0 : 1.5 + Math.random() * 3;
+  }
+}
+
+// ---------- Pilih gambar sesuai gerakan ----------
+function animFrame(anim, dir, moving, dist) {
+  if (!moving) return anim.idle[dir];
+  const seq = anim.walk[dir];
+  return seq[Math.floor(dist / (seq.length > 2 ? 0.3 : 0.4)) % seq.length];
+}
+
 function getRakaSprite() {
-  if (typeof SPRITES === 'undefined') return null;
   if (visualPlayer.actionTimer > 0) {
     visualPlayer.actionTimer -= frameStep;
     return SPRITES.raka_hoe || SPRITES.raka_down_0;
   }
-  return SPRITES[`raka_${state.player.dir}_${visualPlayer.walkFrame}`] || SPRITES.raka_down_0;
+  if (window.ANIM && ANIM.raka) return animFrame(ANIM.raka, state.player.dir, gait.moving, gait.dist);
+  const step = gait.moving ? Math.floor(gait.dist / 0.4) % 2 : 0;
+  return SPRITES[`raka_${state.player.dir}_${step}`] || SPRITES.raka_down_0;
+}
+
+// Digambar dengan kaki di dasar petak; sedikit naik-turun saat melangkah
+function drawActor(img, x, y, moving, dist) {
+  if (!img) return;
+  const bob = moving ? Math.abs(Math.sin(dist * Math.PI / 0.4)) * 2 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x + 24, y + 44, 13, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.imageSmoothingEnabled = img.width > 60;
+  ctx.drawImage(img, x - 1, y - 14 - bob, 50, 60);
+  ctx.imageSmoothingEnabled = false;
 }
 
 let lastFrame = performance.now();
@@ -100,8 +265,9 @@ function draw() {
     const worldPxW = mapW * tileSz;
     const worldPxH = mapH * tileSz;
 
-    visualPlayer.x += (state.player.x - visualPlayer.x) * (1 - Math.pow(0.72, frameStep));
-    visualPlayer.y += (state.player.y - visualPlayer.y) * (1 - Math.pow(0.72, frameStep));
+    const dt = frameStep / 60;
+    updatePlayer(dt);
+    updateWalkers(dt);
 
     const fitScale = Math.max(1, canvas.width / worldPxW, canvas.height / worldPxH);
     const viewW = canvas.width / fitScale;
@@ -130,48 +296,40 @@ function draw() {
       renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
 
-    // Render Semua NPC di Peta Aktif
+    // Kotak target arah hadap (di bawah karakter)
+    const target = getTargetTile();
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
+
+    // Raka & warga, yang lebih bawah digambar di depan
+    const actors = [];
     for (const id in state.npcs) {
       const npc = state.npcs[id];
       if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
-
-      const nx = camX + npc.x * tileSz;
-      const ny = camY + npc.y * tileSz;
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.beginPath();
-      ctx.ellipse(nx + 24, ny + 44, 13, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      if (typeof SPRITES !== 'undefined' && SPRITES[id]) {
-        ctx.drawImage(SPRITES[id], nx + 4, ny - 2, 40, 48);
+      const w = WANDERERS.includes(id) ? walker(id) : null;
+      let img = SPRITES[id];
+      if (w && window.ANIM && ANIM[id]) {
+        img = Date.now() < w.waveUntil ? ANIM[id].wave : animFrame(ANIM[id], w.dir, w.moving, w.dist);
       }
+      actors.push({ npc, img, x: w ? w.x : npc.x, y: w ? w.y : npc.y, moving: !!(w && w.moving), dist: w ? w.dist : 0 });
+    }
+    actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
+    actors.sort((a, b) => a.y - b.y);
 
+    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz, a.moving, a.dist);
+
+    for (const { npc, x, y } of actors) {
+      if (!npc) continue;
+      const nx = camX + x * tileSz;
+      const ny = camY + y * tileSz;
       ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
-      ctx.fillRect(nx + 2, ny - 15, tileSz - 4, 12);
+      ctx.fillRect(nx + 2, ny - 28, tileSz - 4, 12);
       ctx.fillStyle = npc.tagColor || '#fde047';
       ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'center';
       const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
-      ctx.fillText(label, nx + tileSz / 2, ny - 6);
-    }
-
-    // Render Raka
-    const plX = camX + visualPlayer.x * tileSz;
-    const plY = camY + visualPlayer.y * tileSz;
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-    ctx.beginPath();
-    ctx.ellipse(plX + 24, plY + 44, 13, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const rakaImg = getRakaSprite();
-    if (rakaImg) {
-      ctx.drawImage(rakaImg, plX + 4, plY - 2, 40, 48);
-    }
-
-    // Kotak target arah hadap
-    if (typeof getTargetTile === 'function') {
-      const target = getTargetTile();
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
+      ctx.fillText(label, nx + tileSz / 2, ny - 19);
     }
 
     // Partikel & Teks Melayang
@@ -217,26 +375,68 @@ function draw() {
   requestAnimationFrame(draw);
 }
 
-// Kontrol Sentuh & Keyboard
-let holdInterval = null;
-document.querySelectorAll('.dpad-btn').forEach(btn => {
-  const startMove = e => {
-    e.preventDefault();
-    enterFullScreen();
-    if (typeof movePlayer === 'function') movePlayer(btn.dataset.dir);
-    clearInterval(holdInterval);
-    holdInterval = setInterval(() => {
-      if (typeof movePlayer === 'function') movePlayer(btn.dataset.dir);
-    }, 165);
-  };
-  const stopMove = () => clearInterval(holdInterval);
-  btn.addEventListener('touchstart', startMove);
-  btn.addEventListener('touchend', stopMove);
-  btn.addEventListener('touchcancel', stopMove);
-  btn.addEventListener('mousedown', startMove);
-  btn.addEventListener('mouseup', stopMove);
-  btn.addEventListener('mouseleave', stopMove);
+// Kontrol Sentuh: tombol arah bekerja seperti joystick (bisa serong)
+const dpad = document.querySelector('.dpad');
+const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
+let dpadPointer = null;
+
+function steer(e) {
+  const r = dpad.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2);
+  const dy = e.clientY - (r.top + r.height / 2);
+  const len = Math.hypot(dx, dy);
+  input.x = len > 9 ? dx / len : 0;
+  input.y = len > 9 ? dy / len : 0;
+  // hampir lurus dianggap lurus
+  if (Math.abs(input.x) < 0.38) { input.x = 0; input.y = Math.sign(input.y); }
+  if (Math.abs(input.y) < 0.38) { input.y = 0; input.x = Math.sign(input.x); }
+  const on = { left: input.x < 0, right: input.x > 0, up: input.y < 0, down: input.y > 0 };
+  dpadButtons.forEach(b => b.classList.toggle('pressed', on[b.dataset.dir]));
+}
+
+function releaseStick() {
+  dpadPointer = null;
+  input.x = input.y = 0;
+  input.keys.clear();
+  dpadButtons.forEach(b => b.classList.remove('pressed'));
+}
+
+dpad.style.touchAction = 'none';
+dpad.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  enterFullScreen();
+  dpadPointer = e.pointerId;
+  dpad.setPointerCapture(e.pointerId);
+  steer(e);
 });
+dpad.addEventListener('pointermove', e => { if (e.pointerId === dpadPointer) steer(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
+  dpad.addEventListener(type, e => { if (e.pointerId === dpadPointer) releaseStick(); }));
+window.addEventListener('blur', releaseStick);
+document.addEventListener('visibilitychange', releaseStick);
+
+// Aksi: warga di depan Raka bisa disapa walau posisinya tidak pas satu petak
+function pressAction() {
+  if (!uiOpen()) {
+    const face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
+    let best = null, bestDist = 1.45;
+    for (const id in state.npcs) {
+      const npc = state.npcs[id];
+      if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
+      const w = walkers[id];
+      const dx = (w ? w.x : npc.x) - visualPlayer.x, dy = (w ? w.y : npc.y) - visualPlayer.y;
+      const d = Math.hypot(dx, dy);
+      if (d < bestDist && dx * face[0] + dy * face[1] > 0.3) { best = id; bestDist = d; }
+    }
+    if (best) {
+      interactWithNPC(best);
+      const w = walkers[best];
+      if (w) w.waveUntil = Date.now() + 2500;
+      return checkFaint();
+    }
+  }
+  handleInteract();
+}
 
 document.querySelectorAll('.slot').forEach(slot => {
   slot.onclick = () => {
@@ -255,16 +455,15 @@ const btnInteract = document.getElementById('btn-interact');
 if (btnInteract) {
   btnInteract.onclick = () => {
     enterFullScreen();
-    if (typeof handleInteract === 'function') handleInteract();
+    pressAction();
   };
 }
 
+const KEY_DIR = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+window.addEventListener('keyup', e => input.keys.delete(KEY_DIR[e.key]));
 window.addEventListener('keydown', e => {
-  if (e.key === 'ArrowUp' || e.key === 'w') movePlayer('up');
-  if (e.key === 'ArrowDown' || e.key === 's') movePlayer('down');
-  if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer('left');
-  if (e.key === 'ArrowRight' || e.key === 'd') movePlayer('right');
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); handleInteract(); }
+  if (KEY_DIR[e.key]) input.keys.add(KEY_DIR[e.key]);
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pressAction(); }
   if (e.key === 'q') {
     currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
     updateHUD();

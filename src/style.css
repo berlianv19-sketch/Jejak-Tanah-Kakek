@@ -553,3 +553,5 @@ canvas {
 .map-title button { position: absolute; right: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: #dc2626; color: #fff; border: 2px solid #fff; font-weight: 900; }
 #worldmap-canvas { width: 100%; height: auto; border: 3px solid var(--wood-border); }
 .map-note { font-size: 10px; font-weight: 700; text-align: center; }
+
+.dpad-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #42210b; background: #fde68a; }
