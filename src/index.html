@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jejak Tanah Kakek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Layar Prolog -->
+    <div id="intro-screen">
+      <div class="intro-card">
+        <div class="intro-header">
+          <span class="badge-tag">SIMULASI KEHIDUPAN DESA</span>
+          <span class="ver-tag" id="app-version">__APP_VERSION__</span>
+        </div>
+        <h1>JEJAK TANAH KAKEK</h1>
+        <div class="intro-art-preview">
+          <canvas id="introPreviewCanvas" width="150" height="86"></canvas>
+        </div>
+        <p>
+          Lelah dengan hiruk-pikuk kota, Raka pulang ke Desa Warisan Kakek di kaki pegunungan Batu.
+          Olah lahan warisan, memancing di sungai, jalin kedekatan dengan warga, dan bangun kehidupan baru!
+        </p>
+        <button id="btn-start-game" class="btn-start">▶ MULAI PETUALANGAN RAKA</button>
+      </div>
+    </div>
+
+    <!-- HUD Atas -->
+    <div id="hud">
+      <div class="hud-col">
+        <div class="wood-panel">
+          <div class="panel-row">
+            <span class="name-badge">RAKA</span>
+            <span id="hud-day">Hari 1 (Sen)</span>
+          </div>
+          <div class="panel-row sub-row">
+            <span id="hud-period">☀️ Pagi</span>
+            <span id="hud-time">06:00</span>
+          </div>
+        </div>
+        <div class="sub-pill" id="hud-location">📍 Desa Warisan Kakek (Batu)</div>
+      </div>
+
+      <div class="hud-col hud-right">
+        <div class="wood-panel">
+          <div class="panel-row money-row">
+            <span class="coin-icon">●</span>
+            <span id="hud-money">Rp 35.000</span>
+          </div>
+          <div class="stamina-row">
+            <span class="bolt-icon">⚡</span>
+            <div class="stamina-track">
+              <div id="stamina-fill"></div>
+            </div>
+            <span id="stamina-text">100</span>
+          </div>
+        </div>
+        <div class="sub-pill">
+          🌾 <span id="hud-harvest">0</span> &nbsp; 🐟 <span id="hud-fish">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Modal Dialog & Interaksi -->
+    <div id="modal" class="hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="portrait-col">
+            <canvas id="modal-raka-portrait" width="156" height="156"></canvas>
+            <span class="portrait-tag">RAKA</span>
+          </div>
+          <div class="modal-title-wrap">
+            <h3 id="modal-title">Judul</h3>
+            <div id="modal-hearts"></div>
+          </div>
+          <div class="portrait-col" id="modal-npc-col">
+            <canvas id="modal-portrait" width="156" height="156"></canvas>
+            <span class="portrait-tag" id="modal-npc-tag">WARGA</span>
+          </div>
+        </div>
+        <p id="modal-text">Isi pesan</p>
+        <div id="modal-actions"></div>
+        <button id="modal-close" class="btn-close">TUTUP</button>
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh -->
+    <div id="controls">
+      <div class="dpad">
+        <button class="dpad-btn" data-dir="up">▲</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn" data-dir="left">◀</button>
+          <div class="dpad-center"></div>
+          <button class="dpad-btn" data-dir="right">▶</button>
+        </div>
+        <button class="dpad-btn" data-dir="down">▼</button>
+      </div>
+
+      <div class="action-pad">
+        <div id="active-tool-badge">
+          <canvas id="tool-icon" width="22" height="22"></canvas>
+          <span id="tool-name">Cangkul Kakek</span>
+        </div>
+        <div class="action-buttons">
+          <button id="btn-tool" class="act-btn secondary">GANTI<br />ALAT</button>
+          <button id="btn-interact" class="act-btn primary">AKSI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO_PLUGINS -->
+</body>
+</html>

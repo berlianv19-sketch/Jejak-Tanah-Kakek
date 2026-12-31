@@ -1,1 +1,404 @@
+// ==========================================
+// MODUL 3: PERGERAKAN PEMAIN, BERTANI, MEMANCING & INTERAKSI
+// ==========================================
+function getTargetTile() {
+  let tx = state.player.x;
+  let ty = state.player.y;
+  if (state.player.dir === 'up') ty -= 1;
+  if (state.player.dir === 'down') ty += 1;
+  if (state.player.dir === 'left') tx -= 1;
+  if (state.player.dir === 'right') tx += 1;
+  return { x: tx, y: ty };
+}
 
+function isTileBlocked(tx, ty) {
+  const activeMap = getActiveMap();
+  if (!activeMap) return true;
+  if (tx < 0 || ty < 0 || tx >= activeMap.width || ty >= activeMap.height) return true;
+
+  const tile = activeMap.grid[ty][tx];
+  if (activeMap.solidTiles && activeMap.solidTiles.includes(tile)) return true;
+
+  for (const id in state.npcs) {
+    const npc = state.npcs[id];
+    if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === tx && npc.y === ty) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function movePlayer(dir) {
+  const modal = document.getElementById('modal');
+  const intro = document.getElementById('intro-screen');
+  if ((modal && !modal.classList.contains('hidden')) || (intro && !intro.classList.contains('hidden'))) {
+    return;
+  }
+
+  state.player.dir = dir;
+  visualPlayer.walkFrame = visualPlayer.walkFrame === 0 ? 1 : 0;
+
+  const next = getTargetTile();
+  if (!isTileBlocked(next.x, next.y)) {
+    state.player.x = next.x;
+    state.player.y = next.y;
+
+    const activeMap = getActiveMap();
+    if (activeMap && typeof activeMap.onStep === 'function') {
+      activeMap.onStep(next.x, next.y);
+    }
+  }
+}
+
+function consumeStamina(cost) {
+  if (state.stamina < cost) {
+    showToast('Stamina Raka habis! Istirahat di Gubuk Kakek atau jajan dulu.');
+    return false;
+  }
+  state.stamina -= cost;
+  updateHUD();
+  return true;
+}
+
+// Dipanggil setelah aksi selesai, supaya aksi terakhir tidak hangus
+function checkFaint() {
+  if (state.stamina <= 0) sleepNextDay(true);
+}
+
+function giveGift(npc, color) {
+  if (npc.giftedToday) return showToast(`${npc.name} sudah menerima hadiah hari ini.`);
+  const item = takeOneItem();
+  if (!item) return showToast('Belum ada hasil panen atau ikan di tas Raka.');
+  npc.giftedToday = true;
+  npc.hearts = Math.min(5, npc.hearts + 1);
+  playSfx('coin');
+  spawnFloatingText(npc.x, npc.y, '+❤️ Suka!', color);
+  showToast(`${npc.name} senang menerima ${item}! (${npc.hearts}/5 ❤️)`);
+}
+
+// Kerja harian: tiap pekerjaan hanya sekali per hari
+function doJob(id, cost, minutes, pay) {
+  if (state.daily.jobs[id]) return showToast('Pekerjaan ini sudah diambil hari ini.');
+  if (state.stamina < cost) return showToast('Raka terlalu lelah untuk bekerja!');
+  state.daily.jobs[id] = true;
+  state.stamina -= cost;
+  state.money += pay;
+  spawnFloatingText(state.player.x, state.player.y, `+Rp ${pay.toLocaleString('id-ID')}`);
+  showToast(`Kerja selesai! Upah Rp ${pay.toLocaleString('id-ID')}.`);
+  playSfx('coin');
+  advanceTime(minutes);
+}
+
+function fish(x, y) {
+  if (!consumeStamina(10)) return;
+  visualPlayer.actionTimer = 14;
+  playSfx('water');
+  if (Math.random() < 0.72) {
+    state.inventory.fish += 1;
+    spawnParticles(x, y, '#38bdf8', 12);
+    spawnFloatingText(x, y, '+1 Ikan Segar!', '#38bdf8');
+    showToast('Dapat 1 ikan segar!');
+  } else {
+    spawnFloatingText(x, y, 'Belum dapat...', '#cbd5e1');
+    showToast('Ikannya lepas! Coba pancing lagi.');
+  }
+  advanceTime(30);
+}
+
+function buy(price, message, apply) {
+  if (state.money < price) return showToast('Uang Raka tidak cukup!');
+  state.money -= price;
+  apply();
+  playSfx('coin');
+  showToast(message);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+function openShippingBox(x, y) {
+  const inv = state.inventory;
+  const o = state.order;
+  const rp = n => `Rp ${n.toLocaleString('id-ID')}`;
+  const cropValue = Object.keys(ITEMS).reduce((t, k) => t + inv.crops[k] * ITEMS[k].price, 0);
+  const have = o.id === 'ikan' ? inv.fish : inv.crops[o.id];
+  const orderName = o.id === 'ikan' ? 'Ikan' : ITEMS[o.id].name;
+  const list = Object.keys(ITEMS).map(k => `${ITEMS[k].name} ${inv.crops[k]}`).join(' | ');
+  const deposit = (value, clear) => {
+    if (value <= 0) return showToast('Tidak ada yang bisa disetor.');
+    state.shippingBox += value;
+    clear();
+    playSfx('coin');
+    spawnFloatingText(x, y, `+${rp(value)}`);
+    showToast('Masuk kotak setoran! Cair besok pagi.');
+  };
+  openModal('Kotak Setoran Koperasi Desa',
+    `${list} | Ikan ${inv.fish}\nCair besok: ${rp(state.shippingBox)}\nPesanan hari ini: ${o.qty} ${orderName} = ${rp(o.reward)}${o.done ? ' (selesai ✔)' : ''}`,
+    [
+      { text: `🥬 Setor Semua Panen (+${rp(cropValue)})`, action: () => {
+        deposit(cropValue, () => { for (const k in inv.crops) inv.crops[k] = 0; });
+        closeModal();
+      } },
+      { text: `🐟 Setor Semua Ikan (+${rp(inv.fish * FISH_PRICE)})`, action: () => {
+        deposit(inv.fish * FISH_PRICE, () => { inv.fish = 0; });
+        closeModal();
+      } },
+      { text: `📋 Kirim Pesanan (${have}/${o.qty} ${orderName})`, action: () => {
+        if (o.done) showToast('Pesanan hari ini sudah dikirim.');
+        else if (have < o.qty) showToast('Barang pesanan belum cukup.');
+        else {
+          if (o.id === 'ikan') inv.fish -= o.qty; else inv.crops[o.id] -= o.qty;
+          state.money += o.reward;
+          o.done = true;
+          playSfx('coin');
+          showToast(`Pesanan terkirim! +${rp(o.reward)}`);
+        }
+        closeModal();
+      } }
+    ], SPRITES.budi);
+}
+
+function openShop() {
+  const s = state.inventory.seeds;
+  const seed = (id, icon) => ({
+    text: `${icon} Benih ${CROPS_DB[id].name} (Rp ${CROPS_DB[id].seedPrice.toLocaleString('id-ID')})`,
+    action: () => {
+      buy(CROPS_DB[id].seedPrice, `Membeli 1 benih ${CROPS_DB[id].name}.`, () => { s[id]++; state.selectedSeed = id; });
+      closeModal();
+    }
+  });
+  const upgrade = (key, label, price) => ({
+    text: state.upgrades[key] ? `✔ ${label} dimiliki` : `${label} (Rp ${price.toLocaleString('id-ID')})`,
+    action: () => {
+      if (!state.upgrades[key]) buy(price, `${label.split(':')[0]} dibeli!`, () => { state.upgrades[key] = true; });
+      closeModal();
+    }
+  });
+  openModal('Warung Pojok Desa',
+    `Stok benih: Bayam ${s.bayam} | Cabai ${s.cabai} | Jagung ${s.jagung}`,
+    [
+      seed('bayam', '🌱'), seed('cabai', '🌶️'), seed('jagung', '🌽'),
+      { text: '☕ Kopi & Gorengan (+55 ⚡ | Rp 8.000)', action: () => {
+        buy(8000, 'Mantap! Stamina pulih +55!', () => { state.stamina = Math.min(state.maxStamina, state.stamina + 55); });
+        closeModal();
+      } },
+      upgrade('hoe', '⛏️ Cangkul Besi: hemat stamina', 150000),
+      upgrade('can', '🚿 Gembor Besar: siram 3 petak', 120000)
+    ], SPRITES.sari);
+}
+
+// Petak yang kena siram: 1, atau 3 berjajar dengan Gembor Besar
+function wateringTargets(x, y) {
+  const keys = [`${x},${y}`];
+  if (state.upgrades.can) {
+    const vertical = state.player.dir === 'up' || state.player.dir === 'down';
+    keys.push(vertical ? `${x - 1},${y}` : `${x},${y - 1}`, vertical ? `${x + 1},${y}` : `${x},${y + 1}`);
+  }
+  return keys.map(k => state.farmPlots[k]).filter(p => p && p.tilled && !p.watered);
+}
+
+function interactWithNPC(id) {
+  const npc = state.npcs[id];
+  if (!npc) return;
+
+  // Cek apakah NPC berasal dari plugin (Inara / Indah)
+  if (NPCS_REGISTRY[id] && typeof NPCS_REGISTRY[id].getDialog === 'function') {
+    const dlg = NPCS_REGISTRY[id].getDialog(state, npc);
+    openModal(dlg.title, dlg.quote, dlg.actions, dlg.portrait, dlg.hearts);
+    return;
+  }
+
+  // Dialog Warga Bawaan (Neng Sari & Kang Budi)
+  let quote = npc.quote;
+  if (npc.hearts >= 5) {
+    quote = `"Wah, Raka sudah jadi kebanggaan ${npc.name} dan seluruh warga desa sekarang!"`;
+  } else if (npc.hearts >= 3) {
+    quote = `"Senang melihat kebun Kakek kembali hidup di tanganmu, Raka!"`;
+  }
+
+  const actions = [
+    {
+      text: '💬 Sapa & Ngobrol Akrab (+❤️)',
+      action: () => {
+        if (!npc.talkedToday) {
+          npc.talkedToday = true;
+          npc.hearts = Math.min(5, npc.hearts + 1);
+          playSfx('pop');
+          spawnFloatingText(npc.x, npc.y, '+❤️ Akrab', '#f472b6');
+          showToast(`Keakraban dengan ${npc.name} meningkat (${npc.hearts}/5 ❤️)!`);
+          advanceTime(15);
+        } else {
+          showToast(`Sudah mengobrol dengan ${npc.name} hari ini.`);
+        }
+        closeModal();
+      }
+    },
+    {
+      text: `🎁 Beri Hasil Panen / Ikan (Stok: ${cropTotal() + state.inventory.fish})`,
+      action: () => { giveGift(npc, '#fde047'); closeModal(); }
+    }
+  ];
+
+  openModal(npc.name, quote, actions, SPRITES[id], npc.hearts);
+}
+
+function handleInteract() {
+  performInteract();
+  checkFaint();
+}
+
+function performInteract() {
+  const modal = document.getElementById('modal');
+  if (modal && !modal.classList.contains('hidden')) {
+    modal.classList.add('hidden');
+    return;
+  }
+
+  const activeMap = getActiveMap();
+  if (!activeMap) return;
+
+  const target = getTargetTile();
+  if (target.x < 0 || target.y < 0 || target.x >= activeMap.width || target.y >= activeMap.height) return;
+
+  // 1. Cek Interaksi dengan NPC di depan Raka
+  for (const id in state.npcs) {
+    const npc = state.npcs[id];
+    if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === target.x && npc.y === target.y) {
+      interactWithNPC(id);
+      return;
+    }
+  }
+
+  const tile = activeMap.grid[target.y][target.x];
+
+  // 2. Cek Interaksi Khusus Peta Aktif (Interior Rumah, Alun-Alun, Wisata, dll)
+  if (typeof activeMap.onInteract === 'function') {
+    const handled = activeMap.onInteract(tile, target.x, target.y, state);
+    if (handled) {
+      saveGame();
+      updateHUD();
+      return;
+    }
+  }
+
+  // 3. Interaksi Khusus Desa Warisan Kakek
+  if (state.currentMap === 'desa_kakek') {
+    // Pintu Gubuk Kakek -> Masuk ke Interior Rumah 2.5D
+    if (tile === 4) {
+      playSfx('pop');
+      switchMap('interior_kakek', 2, 5);
+      showToast('Masuk ke dalam Gubuk Kakek.');
+      return;
+    }
+
+    if (tile === 5) return openShippingBox(target.x, target.y);
+    if (tile === 6) return openShop();
+
+    if (tile === 7) {
+      const job = (id, text, cost, minutes, pay) => ({
+        text, action: () => { doJob(id, cost, minutes, pay); closeModal(); }
+      });
+      openModal('Papan Kerja Harian Desa', 'Tiap pekerjaan bisa diambil sekali sehari:', [
+        job('angkut', '📦 Angkut Hasil Kebun (-25 ⚡, 2 Jam, +Rp 30.000)', 25, 120, 30000),
+        job('irigasi', '🧹 Bersihkan Irigasi (-35 ⚡, 3 Jam, +Rp 48.000)', 35, 180, 48000)
+      ], SPRITES.budi);
+      return;
+    }
+
+    if (tile === 3) {
+      fish(target.x, target.y);
+      saveGame();
+      updateHUD();
+      return;
+    }
+
+    // Lahan Pertanian Kakek (Tile 1)
+    if (tile === 1) {
+      const key = `${target.x},${target.y}`;
+      let plot = state.farmPlots[key];
+      const tool = TOOLS[currentToolIndex].id;
+
+      // Panen jika tanaman sudah matang (bisa dengan alat apa saja)
+      if (plot && plot.crop) {
+        const cropInfo = CROPS_DB[plot.crop];
+        if (cropInfo && plot.age >= cropInfo.days) {
+          state.inventory.crops[plot.crop] += 1;
+          delete state.farmPlots[key];
+          visualPlayer.actionTimer = 12;
+          playSfx('coin');
+          spawnParticles(target.x, target.y, '#fde047', 14);
+          spawnFloatingText(target.x, target.y, `+1 ${cropInfo.name}!`, '#4ade80');
+          showToast(`Panen berhasil! +1 ${cropInfo.name} masuk tas.`);
+          saveGame();
+          updateHUD();
+          return;
+        }
+      }
+
+      if (tool === 'hoe') {
+        if (plot && plot.tilled) {
+          showToast('Tanah ini sudah dicangkul gembur.');
+          return;
+        }
+        if (!consumeStamina(state.upgrades.hoe ? 3 : 6)) return;
+        state.farmPlots[key] = { tilled: true, watered: state.weather === 'hujan', crop: null, age: 0 };
+        visualPlayer.actionTimer = 14;
+        advanceTime(15);
+        playSfx('hoe');
+        spawnParticles(target.x, target.y, '#b45309', 10);
+        showToast('Tanah berhasil dicangkul!');
+      } else if (tool === 'seed') {
+        if (!plot || !plot.tilled) {
+          showToast('Cangkul tanahnya terlebih dahulu sebelum menanam benih!');
+          return;
+        }
+        if (plot.crop) {
+          showToast('Petak ini sudah ditanami.');
+          return;
+        }
+        const seedOrder = ['bayam', 'cabai', 'jagung'];
+        let seedType = state.selectedSeed;
+        if ((state.inventory.seeds[seedType] || 0) <= 0) {
+          seedType = seedOrder.find(s => (state.inventory.seeds[s] || 0) > 0);
+        }
+        if (!seedType) {
+          showToast('Benih habis! Beli benih dulu di Warung Pojok.');
+          return;
+        }
+        if (!consumeStamina(4)) return;
+        state.inventory.seeds[seedType]--;
+        state.selectedSeed = seedType;
+        plot.crop = seedType;
+        plot.age = 0;
+        visualPlayer.actionTimer = 10;
+        advanceTime(10);
+        playSfx('pop');
+        spawnParticles(target.x, target.y, '#4ade80', 10);
+        showToast(`Menanam ${CROPS_DB[seedType].name}. Jangan lupa disiram!`);
+      } else if (tool === 'water') {
+        if (!plot || !plot.tilled) {
+          showToast('Tidak ada petak tanah cangkulan di depan Raka.');
+          return;
+        }
+        const targets = wateringTargets(target.x, target.y);
+        if (!targets.length) {
+          showToast('Petak tanah ini sudah basah disiram hari ini.');
+          return;
+        }
+        if (!consumeStamina(4)) return;
+        targets.forEach(p => { p.watered = true; });
+        visualPlayer.actionTimer = 12;
+        advanceTime(10);
+        playSfx('water');
+        spawnParticles(target.x, target.y, '#38bdf8', 12);
+        showToast('Tanah disiram! Tanaman akan tumbuh besok pagi.');
+      } else {
+        showToast('Gunakan Cangkul, Benih, atau Ember Siram untuk mengolah lahan.');
+      }
+
+      saveGame();
+      updateHUD();
+    }
+  }
+}
