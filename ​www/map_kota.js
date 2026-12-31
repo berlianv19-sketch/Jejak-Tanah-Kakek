@@ -1,8 +1,7 @@
 // ==========================================
-// WILAYAH 3: ALUN-ALUN KOTA WISATA BATU
+// WILAYAH 3: ALUN-ALUN KOTA WISATA BATU (2.5D)
 // ==========================================
 (function () {
-  // 0=Paving Alun-Alun, 2=Jalan Aspal Kota, 3=Air Mancur, 6=Kios Susu/Ketan, 7=Bursa Kerja Kota, 8=Pohon Kota
   const gridKota = [
     [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],
     [8,0,0,0,6,6,6,0,0,0,0,0,0,0,0,6,6,6,0,0,0,0,0,8],
@@ -25,10 +24,8 @@
   function drawFerrisWheel(ctx, px, py, waveTick) {
     const cx = px + TILE * 2.5;
     const cy = py + TILE * 2;
-    // Kolam Air Mancur
     ctx.fillStyle = '#0ea5e9';
     ctx.fillRect(px + 8, py + 8, TILE * 5 - 16, TILE * 4 - 16);
-    // Penyangga Bianglala Alun-Alun Batu
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -37,7 +34,7 @@
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + 34, py + TILE * 4 - 10);
     ctx.stroke();
-    // Roda Bianglala Berputar
+
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -67,7 +64,6 @@
         const t = gridKota[y][x];
 
         if (t === 2) {
-          // Jalan Aspal Kota + Marka Putih
           ctx.fillStyle = '#334155';
           ctx.fillRect(px, py, TILE, TILE);
           if (y === 10 || y === 5) {
@@ -75,23 +71,38 @@
             ctx.fillRect(px + 10, py + TILE - 3, 24, 3);
           }
         } else {
-          // Paving Keramik Alun-Alun
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#e2e8f0' : '#cbd5e1';
-          ctx.fillRect(px, py, TILE, TILE);
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px, py, TILE, TILE);
+          GFX.drawCityPaving(ctx, px, py, TILE, x, y);
         }
 
-        if (t === 8) ctx.drawImage(SPRITES.tree, px, py - 8, 48, 52);
-        if (t === 6 && (x === 4 || x === 15) && y === 1) {
-          drawWarungSari(ctx, px, py, TILE * 3, TILE * 2, isNight);
-          ctx.fillStyle = '#1e3a8a';
-          ctx.fillRect(px + 20, py + 10, 104, 13);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText(x === 4 ? 'POS KETAN LEGENDA' : 'SUSU MURNI KUD', px + 72, py + 19);
+        if (t === 8) {
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          ctx.beginPath();
+          ctx.ellipse(px + 24, py + 42, 15, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.drawImage(SPRITES.tree, px, py - 8, 48, 52);
+        }
+        if (t === 6 && x === 4 && y === 1) {
+          GFX.drawBuilding25D(ctx, px, py, TILE * 3, TILE * 2, {
+            wallColor: '#fef3c7',
+            roofColor: '#dc2626',
+            signText: 'KETAN LEGENDA',
+            signColor: '#991b1b',
+            showEntranceMarker: true,
+            isNight
+          });
+          GFX.drawCafeSet(ctx, px + 24, py + TILE * 2 + 14, '#dc2626', '#991b1b');
+          GFX.drawCafeSet(ctx, px + 118, py + TILE * 2 + 14, '#dc2626', '#991b1b');
+        }
+        if (t === 6 && x === 15 && y === 1) {
+          GFX.drawBuilding25D(ctx, px, py, TILE * 3, TILE * 2, {
+            wallColor: '#e0f2fe',
+            roofColor: '#0284c7',
+            signText: 'SUSU MURNI KUD',
+            signColor: '#1e3a8a',
+            showEntranceMarker: true,
+            isNight
+          });
+          GFX.drawCafeSet(ctx, px + 24, py + TILE * 2 + 14, '#2563eb', '#1e3a8a');
         }
         if (t === 7 && x === 20 && y === 4) drawJobBoard(ctx, px, py);
       }
