@@ -226,14 +226,20 @@ function getRakaSprite() {
 }
 
 // Digambar dengan kaki di dasar petak (naik-turun badan sudah ada di gambarnya)
-function drawActor(img, x, y) {
+// skala: di dalam rumah karakter dibuat lebih besar, telapak kaki tetap di tempat
+function drawActor(img, x, y, scale = 1) {
   if (!img) return;
+  ctx.save();
+  ctx.translate(x + 24, y + 44);
+  ctx.scale(scale, scale);
+  ctx.translate(-x - 24, -y - 44);
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath();
   ctx.ellipse(x + 24, y + 44, 13, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.imageSmoothingEnabled = img.width > 60;
   ctx.drawImage(img, x - 1, y - 14, 50, 60);
+  ctx.restore();
   ctx.imageSmoothingEnabled = false;
 }
 
@@ -318,12 +324,13 @@ function draw() {
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     actors.sort((a, b) => a.y - b.y);
 
-    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz);
+    const scale = (activeMap && activeMap.actorScale) || 1;
+    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz, scale);
 
     for (const { npc, x, y } of actors) {
       if (!npc) continue;
       const nx = camX + x * tileSz;
-      const ny = camY + y * tileSz;
+      const ny = camY + y * tileSz - (scale - 1) * 58;
       ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
       ctx.fillRect(nx + 2, ny - 28, tileSz - 4, 12);
       ctx.fillStyle = npc.tagColor || '#fde047';
