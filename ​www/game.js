@@ -1,7 +1,9 @@
 // ==========================================
 // MODUL 4: MESIN RENDER UTAMA, FULLSCREEN & KAMERA ANTI-BLANK
 // ==========================================
-syncPluginNPCs();
+if (typeof syncPluginNPCs === 'function') {
+  syncPluginNPCs();
+}
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -33,52 +35,60 @@ function enterFullScreen() {
 enterFullScreen();
 
 const introScreen = document.getElementById('intro-screen');
-if (state.seenIntro) introScreen.classList.add('hidden');
-drawIntroPreview();
-if (SPRITES.raka_photo) {
-  SPRITES.raka_photo.onload = drawIntroPreview;
+if (introScreen && state.seenIntro) introScreen.classList.add('hidden');
+if (typeof drawIntroPreview === 'function') drawIntroPreview();
+if (typeof SPRITES !== 'undefined' && SPRITES.raka_photo) {
+  SPRITES.raka_photo.onload = () => {
+    if (typeof drawIntroPreview === 'function') drawIntroPreview();
+  };
 }
 
-document.getElementById('btn-start-game').onclick = () => {
-  state.seenIntro = true;
-  introScreen.classList.add('hidden');
-  enterFullScreen();
-  playSfx('pop');
-  saveGame();
-  showToast('Selamat datang kembali di kampung halaman, Raka!');
-};
+const btnStart = document.getElementById('btn-start-game');
+if (btnStart) {
+  btnStart.onclick = () => {
+    state.seenIntro = true;
+    if (introScreen) introScreen.classList.add('hidden');
+    enterFullScreen();
+    playSfx('pop');
+    saveGame();
+    showToast('Selamat datang kembali di kampung halaman, Raka!');
+  };
+}
 
-document.getElementById('modal-close').onclick = () => {
-  document.getElementById('modal').classList.add('hidden');
-};
+const btnModalClose = document.getElementById('modal-close');
+if (btnModalClose) {
+  btnModalClose.onclick = () => {
+    document.getElementById('modal').classList.add('hidden');
+  };
+}
 
 function getRakaSprite() {
+  if (typeof SPRITES === 'undefined') return null;
   if (visualPlayer.actionTimer > 0) {
     visualPlayer.actionTimer--;
-    return SPRITES.raka_hoe;
+    return SPRITES.raka_hoe || SPRITES.raka_down_0;
   }
   return SPRITES[`raka_${state.player.dir}_${visualPlayer.walkFrame}`] || SPRITES.raka_down_0;
 }
 
 function draw() {
   try {
-    const activeMap = getActiveMap();
-    const mapW = activeMap ? activeMap.width : MAP_W;
-    const mapH = activeMap ? activeMap.height : MAP_H;
-    const worldPxW = mapW * TILE;
-    const worldPxH = mapH * TILE;
+    const activeMap = typeof getActiveMap === 'function' ? getActiveMap() : null;
+    const mapW = activeMap ? activeMap.width : (typeof MAP_W !== 'undefined' ? MAP_W : 24);
+    const mapH = activeMap ? activeMap.height : (typeof MAP_H !== 'undefined' ? MAP_H : 16);
+    const tileSz = typeof TILE !== 'undefined' ? TILE : 48;
+    const worldPxW = mapW * tileSz;
+    const worldPxH = mapH * tileSz;
 
     visualPlayer.x += (state.player.x - visualPlayer.x) * 0.28;
     visualPlayer.y += (state.player.y - visualPlayer.y) * 0.28;
 
-    // Skala otomatis agar peta selalu penuh layar pada semua rasio HP/Tablet
     const fitScale = Math.max(1, canvas.width / worldPxW, canvas.height / worldPxH);
     const viewW = canvas.width / fitScale;
     const viewH = canvas.height / fitScale;
 
-    // Kunci kamera di dalam batas peta agar tidak pernah muncul area hitam di tepi
-    const rawCamX = viewW / 2 - visualPlayer.x * TILE - TILE / 2;
-    const rawCamY = viewH / 2 - visualPlayer.y * TILE - TILE / 2;
+    const rawCamX = viewW / 2 - visualPlayer.x * tileSz - tileSz / 2;
+    const rawCamY = viewH / 2 - visualPlayer.y * tileSz - tileSz / 2;
     const minCamX = Math.min(0, viewW - worldPxW);
     const minCamY = Math.min(0, viewH - worldPxH);
     const camX = Math.round(Math.max(minCamX, Math.min(0, rawCamX)));
@@ -90,52 +100,59 @@ function draw() {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = state.currentMap === 'alun_alun_batu' ? '#cbd5e1' : '#58b957';
+    ctx.fillStyle = state.currentMap === 'alun_alun_batu' ? '#b59c84' : '#58b957';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(fitScale, fitScale);
 
     if (activeMap && typeof activeMap.render === 'function') {
       activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
+    } else if (typeof renderWorld === 'function') {
+      renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
 
-    // Render Semua NPC di Peta Aktif (Proporsi Chibi 40x48)
-    for (let id in state.npcs) {
+    // Render Semua NPC di Peta Aktif
+    for (const id in state.npcs) {
       const npc = state.npcs[id];
       if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
 
-      const nx = camX + npc.x * TILE;
-      const ny = camY + npc.y * TILE;
+      const nx = camX + npc.x * tileSz;
+      const ny = camY + npc.y * tileSz;
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath();
       ctx.ellipse(nx + 24, ny + 44, 13, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (SPRITES[id]) ctx.drawImage(SPRITES[id], nx + 4, ny - 2, 40, 48);
+      if (typeof SPRITES !== 'undefined' && SPRITES[id]) {
+        ctx.drawImage(SPRITES[id], nx + 4, ny - 2, 40, 48);
+      }
 
       ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
-      ctx.fillRect(nx + 2, ny - 15, TILE - 4, 12);
+      ctx.fillRect(nx + 2, ny - 15, tileSz - 4, 12);
       ctx.fillStyle = npc.tagColor || '#fde047';
       ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'center';
       const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
-      ctx.fillText(label, nx + TILE / 2, ny - 6);
+      ctx.fillText(label, nx + tileSz / 2, ny - 6);
     }
 
-    // Render Raka (Proporsi Chibi 40x48 menapak tanah & tanpa label nama)
-    const plX = camX + visualPlayer.x * TILE;
-    const plY = camY + visualPlayer.y * TILE;
+    // Render Raka
+    const plX = camX + visualPlayer.x * tileSz;
+    const plY = camY + visualPlayer.y * tileSz;
     ctx.fillStyle = 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(plX + 24, plY + 44, 13, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (getRakaSprite()) {
-      ctx.drawImage(getRakaSprite(), plX + 4, plY - 2, 40, 48);
+    const rakaImg = getRakaSprite();
+    if (rakaImg) {
+      ctx.drawImage(rakaImg, plX + 4, plY - 2, 40, 48);
     }
 
     // Kotak target arah hadap
-    const target = getTargetTile();
-    ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(camX + target.x * TILE + 3, camY + target.y * TILE + 3, TILE - 6, TILE - 6);
+    if (typeof getTargetTile === 'function') {
+      const target = getTargetTile();
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
+    }
 
     // Partikel & Teks Melayang
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -160,7 +177,6 @@ function draw() {
 
     ctx.restore();
 
-    // Pencahayaan Sore & Malam Penuh Seluruh Layar
     if (hrNum >= 15 && hrNum < 18) {
       ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -185,9 +201,11 @@ document.querySelectorAll('.dpad-btn').forEach(btn => {
   const startMove = e => {
     e.preventDefault();
     enterFullScreen();
-    movePlayer(btn.dataset.dir);
+    if (typeof movePlayer === 'function') movePlayer(btn.dataset.dir);
     clearInterval(holdInterval);
-    holdInterval = setInterval(() => movePlayer(btn.dataset.dir), 165);
+    holdInterval = setInterval(() => {
+      if (typeof movePlayer === 'function') movePlayer(btn.dataset.dir);
+    }, 165);
   };
   const stopMove = () => clearInterval(holdInterval);
   btn.addEventListener('touchstart', startMove);
@@ -198,16 +216,23 @@ document.querySelectorAll('.dpad-btn').forEach(btn => {
   btn.addEventListener('mouseleave', stopMove);
 });
 
-document.getElementById('btn-tool').onclick = () => {
-  enterFullScreen();
-  currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
-  playSfx('pop');
-  updateHUD();
-};
-document.getElementById('btn-interact').onclick = () => {
-  enterFullScreen();
-  handleInteract();
-};
+const btnTool = document.getElementById('btn-tool');
+if (btnTool) {
+  btnTool.onclick = () => {
+    enterFullScreen();
+    currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
+    playSfx('pop');
+    updateHUD();
+  };
+}
+
+const btnInteract = document.getElementById('btn-interact');
+if (btnInteract) {
+  btnInteract.onclick = () => {
+    enterFullScreen();
+    if (typeof handleInteract === 'function') handleInteract();
+  };
+}
 
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === 'w') movePlayer('up');
@@ -215,8 +240,11 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer('left');
   if (e.key === 'ArrowRight' || e.key === 'd') movePlayer('right');
   if (e.key === ' ' || e.key === 'Enter') handleInteract();
-  if (e.key === 'q') { currentToolIndex = (currentToolIndex + 1) % TOOLS.length; updateHUD(); }
+  if (e.key === 'q') {
+    currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
+    updateHUD();
+  }
 });
 
-updateHUD();
+if (typeof updateHUD === 'function') updateHUD();
 draw();
