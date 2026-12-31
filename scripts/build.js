@@ -6,9 +6,10 @@ const src = path.join(root, 'src');
 const out = path.join(root, 'www');
 const { version } = require(path.join(root, 'package.json'));
 
-// Urutan penting: file di bawah bergantung pada file di atasnya
-const ORDER = ['sprites', 'map', 'core_state', 'core_ui', 'core_actions', 'raka',
-  'inara', 'indah', 'map_utara', 'map_kota', 'map_wisata', 'game'];
+// Urutan penting: inti dulu, lalu plugin baru (otomatis), game.js terakhir
+const CORE = ['sprites', 'map', 'core_state', 'core_ui', 'core_actions', 'raka'];
+const all = fs.readdirSync(src).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+const ORDER = [...CORE, ...all.filter(n => !CORE.includes(n) && n !== 'game').sort(), 'game'];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(src, out, { recursive: true });
