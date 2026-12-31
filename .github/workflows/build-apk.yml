@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Kumpulkan Semua File & Inject Plugin Otomatis
+      - name: Kumpulkan Semua File & Susun Urutan Script Otomatis
         run: |
           mkdir -p www
 
@@ -44,29 +44,47 @@ jobs:
             exit 1
           fi
 
-          PLUGIN_TAGS=""
-          for f in $(ls www/*.js 2>/dev/null | sort); do
-            fname=$(basename "$f")
-            case "$fname" in
-              sprites.js|map.js|core_state.js|core_ui.js|core_actions.js|game.js)
-                ;;
-              *)
-                PLUGIN_TAGS="${PLUGIN_TAGS}  <script src=\"${fname}\"></script>\n"
-                ;;
-            esac
-          done
+          python3 - << 'EOF'
+          import os, re
 
-          python3 -c '
-          import sys
           html_path = "www/index.html"
-          tags = sys.argv[1]
           with open(html_path, "r", encoding="utf-8") as f:
               content = f.read()
-          if "<!-- AUTO_PLUGINS -->" in content:
-              content = content.replace("<!-- AUTO_PLUGINS -->", tags)
+
+          # Bersihkan literal \n yang sempat tersisa di HTML
+          content = content.replace("\\n", "\n")
+
+          core_order = ["sprites.js", "map.js", "core_state.js", "core_ui.js", "core_actions.js"]
+          all_js = sorted([f for f in os.listdir("www") if f.endswith(".js")])
+
+          ordered_scripts = []
+          for core in core_order:
+              if core in all_js:
+                  ordered_scripts.append(core)
+
+          for js in all_js:
+              if js not in core_order and js != "game.js":
+                  ordered_scripts.append(js)
+
+          if "game.js" in all_js:
+              ordered_scripts.append("game.js")
+
+          script_block = "\n".join([f'  <script src="{s}"></script>' for s in ordered_scripts])
+
+          # Hapus tag script .js lama di dalam body agar tidak dobel atau salah urutan
+          content = re.sub(r'[ \t]*<script\s+src="[^"]+\.js"\s*></script>\s*', '', content)
+          content = content.replace("<!-- AUTO_PLUGINS -->", "")
+
+          if "</body>" in content:
+              content = content.replace("</body>", f"{script_block}\n</body>")
+          else:
+              content += f"\n{script_block}\n"
+
           with open(html_path, "w", encoding="utf-8") as f:
               f.write(content)
-          ' "$PLUGIN_TAGS"
+
+          print("Urutan script terpasang:", ordered_scripts)
+          EOF
 
           echo "=== Daftar File di Folder www/ ==="
           ls -la www/
@@ -109,7 +127,7 @@ jobs:
           # Aktifkan Fullscreen Immersive & Cutout Layar Penuh untuk semua HP/Tablet
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           if [ -n "$MAIN_ACT" ]; then
-            python3 -c '
+            python3 - "$MAIN_ACT" << 'EOF'
           import sys
           path = sys.argv[1]
           with open(path, "r") as f:
@@ -148,7 +166,7 @@ jobs:
           code = code[:idx] + inject_method + "\n}"
           with open(path, "w") as f:
               f.write(code)
-          ' "$MAIN_ACT"
+          EOF
           fi
 
       - name: Update versionCode & versionName di build.gradle
