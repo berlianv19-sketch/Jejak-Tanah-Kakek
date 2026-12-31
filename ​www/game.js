@@ -1,5 +1,5 @@
 // ==========================================
-// MODUL 4: MESIN RENDER UTAMA & KONTROL SENTUH (LANDSCAPE)
+// MODUL 4: MESIN RENDER UTAMA, FULLSCREEN & KAMERA ANTI-BLANK
 // ==========================================
 syncPluginNPCs();
 
@@ -7,18 +7,30 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  const vv = window.visualViewport;
+  canvas.width = Math.round(vv ? vv.width : window.innerWidth);
+  canvas.height = Math.round(vv ? vv.height : window.innerHeight);
   ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', resizeCanvas);
-window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvas);
+}
 resizeCanvas();
 
-// Kunci orientasi ke Landscape jika didukung WebView
-if (screen.orientation && typeof screen.orientation.lock === 'function') {
-  screen.orientation.lock('landscape').catch(() => {});
+function enterFullScreen() {
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    }
+    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
 }
+enterFullScreen();
 
 const introScreen = document.getElementById('intro-screen');
 if (state.seenIntro) introScreen.classList.add('hidden');
@@ -30,9 +42,7 @@ if (SPRITES.raka_photo) {
 document.getElementById('btn-start-game').onclick = () => {
   state.seenIntro = true;
   introScreen.classList.add('hidden');
-  if (screen.orientation && typeof screen.orientation.lock === 'function') {
-    screen.orientation.lock('landscape').catch(() => {});
-  }
+  enterFullScreen();
   playSfx('pop');
   saveGame();
   showToast('Selamat datang kembali di kampung halaman, Raka!');
@@ -53,15 +63,36 @@ function getRakaSprite() {
 function draw() {
   try {
     const activeMap = getActiveMap();
+    const mapW = activeMap ? activeMap.width : MAP_W;
+    const mapH = activeMap ? activeMap.height : MAP_H;
+    const worldPxW = mapW * TILE;
+    const worldPxH = mapH * TILE;
+
     visualPlayer.x += (state.player.x - visualPlayer.x) * 0.28;
     visualPlayer.y += (state.player.y - visualPlayer.y) * 0.28;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const camX = Math.floor(canvas.width / 2 - visualPlayer.x * TILE - TILE / 2);
-    const camY = Math.floor(canvas.height / 2 - visualPlayer.y * TILE - TILE / 2);
+    // Skala otomatis agar peta selalu penuh layar pada semua rasio HP/Tablet
+    const fitScale = Math.max(1, canvas.width / worldPxW, canvas.height / worldPxH);
+    const viewW = canvas.width / fitScale;
+    const viewH = canvas.height / fitScale;
+
+    // Kunci kamera di dalam batas peta agar tidak pernah muncul area hitam di tepi
+    const rawCamX = viewW / 2 - visualPlayer.x * TILE - TILE / 2;
+    const rawCamY = viewH / 2 - visualPlayer.y * TILE - TILE / 2;
+    const minCamX = Math.min(0, viewW - worldPxW);
+    const minCamY = Math.min(0, viewH - worldPxH);
+    const camX = Math.round(Math.max(minCamX, Math.min(0, rawCamX)));
+    const camY = Math.round(Math.max(minCamY, Math.min(0, rawCamY)));
+
     const hrNum = Math.floor(state.minutes / 60);
     const isNight = hrNum >= 18 || hrNum < 5;
     const waveTick = Math.floor(Date.now() / 320);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = state.currentMap === 'alun_alun_batu' ? '#cbd5e1' : '#58b957';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(fitScale, fitScale);
 
     if (activeMap && typeof activeMap.render === 'function') {
       activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
@@ -126,7 +157,9 @@ function draw() {
       if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
 
-    // Pencahayaan Sore & Malam
+    ctx.restore();
+
+    // Pencahayaan Sore & Malam Penuh Seluruh Layar
     if (hrNum >= 15 && hrNum < 18) {
       ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -150,6 +183,7 @@ let holdInterval = null;
 document.querySelectorAll('.dpad-btn').forEach(btn => {
   const startMove = e => {
     e.preventDefault();
+    enterFullScreen();
     movePlayer(btn.dataset.dir);
     clearInterval(holdInterval);
     holdInterval = setInterval(() => movePlayer(btn.dataset.dir), 165);
@@ -164,11 +198,15 @@ document.querySelectorAll('.dpad-btn').forEach(btn => {
 });
 
 document.getElementById('btn-tool').onclick = () => {
+  enterFullScreen();
   currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
   playSfx('pop');
   updateHUD();
 };
-document.getElementById('btn-interact').onclick = handleInteract;
+document.getElementById('btn-interact').onclick = () => {
+  enterFullScreen();
+  handleInteract();
+};
 
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === 'w') movePlayer('up');
