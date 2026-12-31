@@ -92,14 +92,19 @@ let state = JSON.parse(localStorage.getItem('jejak_tanah_kakek_save')) || {
 
 if (!state.currentMap) state.currentMap = 'desa_kakek';
 
-// Otomatis daftarkan semua karakter baru dari file plugin apa pun
-for (const [id, cfg] of Object.entries(window.GAME_PLUGINS.npcs)) {
-  if (!state.npcs[id]) {
-    state.npcs[id] = Object.assign({
-      name: id, tag: id.toUpperCase(), tagColor: '#fde047',
-      map: 'desa_kakek', hearts: 1, talkedToday: false,
-      x: 10, y: 5, quote: '"Halo Raka!"'
-    }, cfg.defaultState);
+function syncPluginNPCs() {
+  for (const [id, cfg] of Object.entries(window.GAME_PLUGINS.npcs)) {
+    try {
+      if (!state.npcs[id]) {
+        state.npcs[id] = Object.assign({
+          name: id, tag: id.toUpperCase(), tagColor: '#fde047',
+          map: 'desa_kakek', hearts: 1, talkedToday: false,
+          x: 10, y: 5, quote: '"Halo Raka!"'
+        }, cfg.defaultState || {});
+      }
+    } catch (err) {
+      console.error('Plugin NPC gagal dimuat:', id, err);
+    }
   }
 }
 
@@ -142,8 +147,11 @@ function spawnFloatingText(tx, ty, text, color = '#fef08a') {
 
 function advanceTime(mins) {
   state.minutes += mins;
-  if (state.minutes >= 1440) sleepNextDay(true);
-  updateHUD();
+  if (state.minutes >= 1440) {
+    sleepNextDay(true);
+    return;
+  }
+  if (typeof updateHUD === 'function') updateHUD();
 }
 
 function sleepNextDay(passedOut = false) {
@@ -172,7 +180,7 @@ function sleepNextDay(passedOut = false) {
   for (let id in state.npcs) state.npcs[id].talkedToday = false;
 
   saveGame();
-  updateHUD();
+  if (typeof updateHUD === 'function') updateHUD();
   if (earned > 0) playSfx('coin');
   if (passedOut) {
     showToast(`Raka ketiduran kelelahan! Setoran cair: Rp ${earned.toLocaleString('id-ID')}`);
