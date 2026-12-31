@@ -9,7 +9,6 @@ const CROPS_DB = {
   jagung: { name: 'Jagung Manis', seedPrice: 15000, sellPrice: 42000, days: 4, sprite: 'crop_jagung' }
 };
 
-// Kode Tile: 0=Rumput, 1=Kebun, 2=Jalan Tanah, 3=Sungai, 4=Gubuk, 5=Setor, 6=Warung, 7=Papan Kerja, 8=Pohon, 9=Jembatan
 const mapGrid = [
   [3,3,3,8,0,0,0,0,0,8,0,2,2,0,8,0,0,0,8,0,0,0,8,0],
   [3,3,0,0,4,4,4,0,5,0,0,2,2,0,6,6,6,0,0,7,7,0,0,0],
@@ -30,6 +29,8 @@ const mapGrid = [
 ];
 
 function drawPortalSign(ctx, px, py, line1, line2, bgColor = '#78350f') {
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(px + 22, py + 42, 8, 5);
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 20, py + 24, 8, 22);
   ctx.fillStyle = bgColor;
@@ -44,87 +45,8 @@ function drawPortalSign(ctx, px, py, line1, line2, bgColor = '#78350f') {
   ctx.fillText(line2, px + 24, py + 24);
 }
 
-function drawFarmHouse(ctx, px, py, w, h, isNight) {
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
-  ctx.fillStyle = '#9a5b25';
-  ctx.fillRect(px + 6, py + 34, w - 12, h - 36);
-  ctx.fillStyle = '#713f12';
-  for (let y = py + 38; y < py + h - 2; y += 8) ctx.fillRect(px + 6, y, w - 12, 2);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(px + 6, py + 34, 5, h - 36);
-  ctx.fillRect(px + w - 11, py + 34, 5, h - 36);
-  ctx.fillStyle = '#422006';
-  ctx.fillRect(px + 24, py + 52, 24, 42);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(px + 27, py + 55, 18, 39);
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(px + 40, py + 74, 3, 3);
-  ctx.fillStyle = '#422006';
-  ctx.fillRect(px + 66, py + 52, 34, 24);
-  ctx.fillStyle = isNight ? '#fde047' : '#bae6fd';
-  ctx.fillRect(px + 69, py + 55, 12, 18);
-  ctx.fillRect(px + 85, py + 55, 12, 18);
-  ctx.fillStyle = '#7c2d12';
-  ctx.fillRect(px, py + 12, w, 26);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(px + 4, py + 6, w - 8, 28);
-  ctx.fillStyle = '#d97706';
-  for (let row = 0; row < 4; row++) {
-    for (let col = 6; col < w - 12; col += 12) {
-      ctx.fillRect(px + col + (row % 2) * 4, py + 8 + row * 6, 8, 4);
-    }
-  }
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(px + 8, py + 4, w - 16, 4);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(px + 34, py + 36, 76, 13);
-  ctx.fillStyle = '#fef3c7';
-  ctx.font = 'bold 9px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('GUBUK KAKEK', px + 72, py + 45);
-}
-
-function drawWarungSari(ctx, px, py, w, h, isNight) {
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.fillRect(px + 4, py + h - 4, w - 4, 8);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(px + 6, py + 32, w - 12, h - 34);
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(px + 6, py + 62, w - 12, 32);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(px + 10, py + 58, w - 20, 6);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(px + 94, py + 46, 12, 12);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(px + 110, py + 48, 10, 10);
-  const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = colors[i];
-    ctx.fillRect(px + 18 + i * 13, py + 40, 8, 11);
-  }
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(px + 2, py + 6, w - 4, 22);
-  for (let x = px + 4; x < px + w - 8; x += 16) {
-    ctx.fillStyle = ((x / 16) % 2 === 0) ? '#dc2626' : '#f8fafc';
-    ctx.fillRect(x, py + 24, 16, 10);
-  }
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(px + 24, py + 10, 96, 13);
-  ctx.fillStyle = '#fde047';
-  ctx.font = 'bold 9px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('WARUNG POJOK', px + 72, py + 19);
-  if (isNight) {
-    ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
-    ctx.beginPath();
-    ctx.arc(px + 72, py + 48, 36, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
 function drawJobBoard(ctx, px, py) {
-  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(px + 10, py + 76, 76, 8);
   ctx.fillStyle = '#451a03';
   ctx.fillRect(px + 18, py + 26, 8, 54);
@@ -143,6 +65,7 @@ function drawJobBoard(ctx, px, py) {
   ctx.font = 'bold 8px monospace';
   ctx.textAlign = 'center';
   ctx.fillText('PAPAN KERJA', px + 48, py + 18);
+  GFX.drawInteractPin(ctx, px + 48, py + 8);
 }
 
 function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
@@ -173,20 +96,9 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
         ctx.fillStyle = '#b45309';
         for (let bx = px + 3; bx < px + TILE; bx += 9) ctx.fillRect(bx, py + 8, 6, TILE - 16);
       } else if (t === 2) {
-        ctx.fillStyle = '#d99b52';
-        ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = '#c2833c';
-        ctx.fillRect(px + ((x * 13 + y * 7) % 32), py + ((x * 5 + y * 11) % 32), 5, 4);
-        ctx.fillStyle = '#e6b273';
-        ctx.fillRect(px + ((x * 19 + y * 3) % 34), py + ((x * 9 + y * 17) % 34), 4, 3);
+        GFX.drawDirtPath(ctx, px, py, TILE, x, y);
       } else {
-        ctx.fillStyle = '#58b957';
-        ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = '#47a346';
-        ctx.fillRect(px + 8, py + 10, 4, 3);
-        ctx.fillRect(px + 30, py + 28, 4, 3);
-        ctx.fillStyle = '#7cd47b';
-        ctx.fillRect(px + 22, py + 12, 3, 2);
+        GFX.drawGrassTile(ctx, px, py, TILE, x, y);
 
         if (t === 1) {
           ctx.fillStyle = '#854d0e';
@@ -223,13 +135,15 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
       const t = mapGrid[y][x];
 
       if (t === 8) {
-        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        ctx.fillStyle = 'rgba(0,0,0,0.24)';
         ctx.beginPath();
-        ctx.ellipse(px + 24, py + 42, 14, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(px + 24, py + 42, 15, 5.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(SPRITES.tree, px, py - 8, 48, 52);
       }
       if (t === 5) {
+        ctx.fillStyle = 'rgba(0,0,0,0.24)';
+        ctx.fillRect(px + 8, py + 38, TILE - 12, 6);
         ctx.fillStyle = '#78350f';
         ctx.fillRect(px + 6, py + 14, TILE - 12, TILE - 16);
         ctx.fillStyle = '#d97706';
@@ -238,15 +152,164 @@ function renderWorld(ctx, camX, camY, farmPlots, isNight, waveTick) {
         ctx.font = 'bold 8px monospace';
         ctx.textAlign = 'center';
         ctx.fillText('SETOR', px + TILE / 2, py + 34);
+        GFX.drawInteractPin(ctx, px + TILE / 2, py + 10);
       }
-      if (t === 4 && x === 4 && y === 1) drawFarmHouse(ctx, px, py, TILE * 3, TILE * 2, isNight);
-      if (t === 6 && x === 14 && y === 1) drawWarungSari(ctx, px, py, TILE * 3, TILE * 2, isNight);
+      if (t === 4 && x === 4 && y === 1) {
+        GFX.drawBuilding25D(ctx, px, py, TILE * 3, TILE * 2, {
+          wallColor: '#b07844',
+          roofColor: '#9a3412',
+          signText: 'GUBUK KAKEK',
+          signColor: '#7c2d12',
+          showEntranceMarker: true,
+          isNight
+        });
+      }
+      if (t === 6 && x === 14 && y === 1) {
+        GFX.drawBuilding25D(ctx, px, py, TILE * 3, TILE * 2, {
+          wallColor: '#fef3c7',
+          roofColor: '#dc2626',
+          signText: 'WARUNG POJOK',
+          signColor: '#991b1b',
+          showEntranceMarker: false,
+          isNight
+        });
+        GFX.drawInteractPin(ctx, px + TILE * 1.5, py + 14);
+        GFX.drawCafeSet(ctx, px + 26, py + TILE * 2 + 12, '#dc2626', '#991b1b');
+      }
       if (t === 7 && x === 19 && y === 1) drawJobBoard(ctx, px, py);
     }
   }
 
-  // Papan Penunjuk Arah Antar-Wilayah Kota Batu
   drawPortalSign(ctx, camX + 10 * TILE, camY + 0 * TILE, '▲ SELECTA', 'COBAN RAIS', '#15803d');
   drawPortalSign(ctx, camX + 23 * TILE, camY + 3 * TILE, '▶ ALUN-ALUN', 'KOTA BATU', '#1d4ed8');
   drawPortalSign(ctx, camX + 10 * TILE, camY + 15 * TILE, '▼ JATIM PARK', '& BNS MALAM', '#7e22ce');
+}
+
+// ==========================================
+// INTERIOR GUBUK KAKEK (REFERENSI GAMBAR 1)
+// ==========================================
+const interiorGrid = [
+  [8,8,8,8,8,8,8,8,8,8,8,8,8,8],
+  [8,4,0,0,0,5,6,6,6,7,6,9,6,8],
+  [8,4,0,0,0,5,1,1,1,1,1,1,1,8],
+  [8,0,0,0,0,0,1,1,1,1,1,1,1,8],
+  [8,0,0,0,0,0,1,1,1,1,1,1,1,8],
+  [8,0,0,0,0,0,1,1,1,1,1,1,1,8],
+  [8,0,2,0,0,0,1,1,1,1,1,1,1,8],
+  [8,8,8,8,8,8,8,8,8,8,8,8,8,8]
+];
+
+function renderInteriorKakek(ctx, camX, camY, farmPlots, isNight, waveTick) {
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 14; x++) {
+      const px = camX + x * TILE;
+      const py = camY + y * TILE;
+      const t = interiorGrid[y][x];
+
+      if (t === 8) {
+        // Dinding interior bergaya referensi Citampi
+        ctx.fillStyle = x < 6 ? '#6f4e37' : '#9ca3af';
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = '#3f2a1d';
+        ctx.fillRect(px, py + TILE - 4, TILE, 4);
+      } else if (x < 6) {
+        GFX.drawWoodFloor(ctx, px, py, TILE);
+      } else {
+        GFX.drawKitchenTile(ctx, px, py, TILE);
+      }
+    }
+  }
+
+  // Jendela & Sinar Cahaya (God-Rays) Ruang Tamu
+  const winX = camX + 2 * TILE;
+  const winY = camY + 8;
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(winX - 4, winY - 4, TILE * 2 + 8, 38);
+  ctx.fillStyle = isNight ? '#1e293b' : '#bae6fd';
+  ctx.fillRect(winX, winY, TILE * 2, 30);
+  // Tirai cokelat kiri & kanan
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(winX, winY, 12, 32);
+  ctx.fillRect(winX + TILE * 2 - 12, winY, 12, 32);
+  if (!isNight) GFX.drawWindowLight(ctx, winX + 10, winY + 30, TILE * 2 - 20, 120);
+
+  // Karpet Biru Bermotif Wajik (Persis Referensi)
+  const rugX = camX + 2 * TILE;
+  const rugY = camY + 2 * TILE + 12;
+  ctx.fillStyle = '#2dd4bf';
+  ctx.fillRect(rugX, rugY, TILE * 3, TILE * 2);
+  ctx.strokeStyle = '#0f766e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(rugX + 2, rugY + 2, TILE * 3 - 4, TILE * 2 - 4);
+  ctx.fillStyle = '#fef9c3';
+  for (let rx = rugX + 14; rx < rugX + TILE * 3 - 14; rx += 16) {
+    for (let ry = rugY + 12; ry < rugY + TILE * 2 - 12; ry += 16) {
+      ctx.fillRect(rx, ry, 8, 8);
+    }
+  }
+
+  // Kasur / Sofa Istirahat Kiri (Tile 4)
+  const bedX = camX + 1 * TILE + 4;
+  const bedY = camY + 1 * TILE + 4;
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(bedX, bedY, TILE - 8, TILE * 2 - 8);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(bedX + 3, bedY + 22, TILE - 14, TILE * 2 - 29);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bedX + 5, bedY + 6, TILE - 18, 14);
+  GFX.drawInteractPin(ctx, bedX + 20, bedY + 2);
+
+  // Kulkas Silver 2 Pintu (Tile 5)
+  const frX = camX + 5 * TILE + 4;
+  const frY = camY + 1 * TILE - 8;
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(frX, frY, TILE - 8, TILE * 2 + 4);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(frX, frY, TILE - 8, TILE * 2 + 4);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(frX, frY + 34, TILE - 8, 3);
+  ctx.fillRect(frX + 6, frY + 14, 3, 12);
+  ctx.fillRect(frX + 6, frY + 44, 3, 16);
+  GFX.drawInteractPin(ctx, frX + 20, frY - 2);
+
+  // Kabinet Dapur, Wastafel (Tile 7) & Kompor (Tile 9)
+  for (let kx = 6; kx <= 12; kx++) {
+    const cx = camX + kx * TILE;
+    const cy = camY + 1 * TILE;
+    ctx.fillStyle = '#d6c39c';
+    ctx.fillRect(cx, cy, TILE, TILE);
+    ctx.strokeStyle = '#785a32';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx, cy, TILE, TILE);
+
+    if (kx === 9) {
+      // Wastafel Biru
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(cx + 6, cy + 6, TILE - 12, 22);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx + 21, cy + 2, 6, 8);
+      GFX.drawInteractPin(ctx, cx + 24, cy - 2);
+    } else if (kx === 11) {
+      // Kompor Gas Stainless
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx + 4, cy + 4, TILE - 8, TILE - 8);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx + 16, cy + 16, 6, 0, Math.PI * 2);
+      ctx.arc(cx + 32, cy + 16, 6, 0, Math.PI * 2);
+      ctx.fill();
+      GFX.drawInteractPin(ctx, cx + 24, cy - 2);
+    }
+  }
+
+  // Keset Merah Pintu Keluar (Tile 2 di x=2, y=6)
+  const matX = camX + 2 * TILE + 6;
+  const matY = camY + 6 * TILE + 12;
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(matX, matY, TILE - 12, TILE - 16);
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(matX + 3, matY + 3, TILE - 18, TILE - 22);
+  GFX.drawEntranceMarker(ctx, camX + 2 * TILE + 24, matY + 6);
 }
