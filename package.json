@@ -1,6 +1,6 @@
 {
   "name": "jejak-tanah-kakek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Kisah Raka merawat lahan warisan kakek dan bertahan hidup di kota",
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -8,5 +8,10 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "android:init": "npm run build && cap add android && node scripts/android-landscape.js",
+    "android:sync": "npm run build && cap sync android"
   }
 }
