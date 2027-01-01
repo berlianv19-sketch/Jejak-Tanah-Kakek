@@ -85,7 +85,7 @@ function petakAksi() {
   const map = getActiveMap(), depan = getTargetTile();
   const kode = (x, y) => (map.grid[y] || [])[x];
   const jenis = map.interaksi || [];
-  if (state.currentMap === 'tanah_kakek' && [1, 15].includes(kode(depan.x, depan.y))) return { ...depan, aktif: true };
+  if (state.currentMap === 'tanah_kakek' && kode(depan.x, depan.y) === 1) return { ...depan, aktif: true };
   const [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
   for (const [maju, samping] of [[0.7, 0], [1.2, 0], [1.2, -0.6], [1.2, 0.6], [1.8, 0], [2.3, 0]]) {
     const x = Math.round(visualPlayer.x + fx * maju + fy * samping), y = Math.round(visualPlayer.y + fy * maju + fx * samping);
@@ -220,9 +220,9 @@ function openShop() {
     }
   });
   openModal('Warung Pojok Desa',
-    `Stok benih: Bayam ${s.bayam} | Cabai ${s.cabai} | Jagung ${s.jagung}`,
+    `Stok benih: Bayam ${s.bayam} | Cabai ${s.cabai} | Jagung ${s.jagung} | Apel ${s.apel || 0}`,
     [
-      seed('bayam', '🌱'), seed('cabai', '🌶️'), seed('jagung', '🌽'),
+      seed('bayam', '🌱'), seed('cabai', '🌶️'), seed('jagung', '🌽'), seed('apel', '🍎'),
       { text: '☕ Kopi & Gorengan (+55 ⚡ | Rp 8.000)', action: () => {
         buy(8000, 'Mantap! Stamina pulih +55!', () => { state.stamina = Math.min(state.maxStamina, state.stamina + 55); });
         closeModal();

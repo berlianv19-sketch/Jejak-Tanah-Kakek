@@ -110,7 +110,7 @@ function updatePlayer(dt) {
   if (Math.abs(ix) > Math.abs(iy) * (horizontal ? 0.8 : 1.25)) state.player.dir = ix > 0 ? 'right' : 'left';
   else state.player.dir = iy > 0 ? 'down' : 'up';
 
-  const step = WALK_SPEED * dt;
+  const step = WALK_SPEED * (getActiveMap().laju || 1) * dt;
   const ox = visualPlayer.x, oy = visualPlayer.y;
   if (ix && canStand(visualPlayer.x + ix * step, visualPlayer.y)) visualPlayer.x += ix * step;
   if (iy && canStand(visualPlayer.x, visualPlayer.y + iy * step)) visualPlayer.y += iy * step;
@@ -384,7 +384,7 @@ function draw() {
     updateWalkers(dt);
 
     // jarak kamera: sekitar 9 petak dari atas ke bawah, sama di semua ukuran layar
-    const fitScale = Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))), VW / worldPxW, VH / worldPxH);
+    const fitScale = Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))) * ((activeMap && activeMap.zoom) || 1), VW / worldPxW, VH / worldPxH);
     const viewW = VW / fitScale;
     const viewH = VH / fitScale;
 
@@ -417,7 +417,12 @@ function draw() {
     const target = petakAksi();
     ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
     ctx.lineWidth = 2;
-    if (target.aktif) ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
+    if (target.aktif) {
+      for (const [x, y, warna] of activeMap.sorot ? activeMap.sorot(target.x, target.y) : [[target.x, target.y, '254, 240, 138']]) {
+        ctx.strokeStyle = `rgba(${warna}, 0.85)`;
+        ctx.strokeRect(camX + x * tileSz + 3, camY + y * tileSz + 3, tileSz - 6, tileSz - 6);
+      }
+    }
 
     // Raka & warga, yang lebih bawah digambar di depan
     const actors = [];
@@ -468,7 +473,7 @@ function draw() {
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y -= 0.6 * frameStep; ft.life -= frameStep;
-      ctx.font = 'bold 11px monospace';
+      ctx.font = `bold ${Math.round(11 / ((activeMap && activeMap.zoom) || 1))}px monospace`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#1e1610';
       ctx.fillText(ft.text, camX + ft.x + 1, camY + ft.y + 1);
