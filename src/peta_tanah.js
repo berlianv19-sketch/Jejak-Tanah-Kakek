@@ -70,7 +70,7 @@
     solid: [4, 5, 9],
     exits: {"desa": [[13, 13], [15, 13], [16, 13]], "kandang": [[0, 8]], "kebun": [[23, 8]]},
     tujuan: {
-      desa: ['desa_kakek', 9, 6, 'Keluar ke Desa.'],
+      desa: ['desa_kakek', 11, 8, 'Keluar ke Desa.'],
       kandang: ['kandang_kakek', 22, 12, 'Kandang Hewan Kakek.'],
       kebun: ['kebun_kakek', 11, 12, 'Kebun & Kolam Kakek.']
     },

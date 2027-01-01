@@ -21,12 +21,7 @@ function isTileBlocked(tx, ty) {
 
   if (window.isDecorAt && window.isDecorAt(state.currentMap, tx, ty)) return true;
 
-  for (const id in state.npcs) {
-    const npc = state.npcs[id];
-    if ((npc.map || 'desa_kakek') === state.currentMap && npc.x === tx && npc.y === ty) {
-      return true;
-    }
-  }
+  // Warga tidak menghalangi jalan; Raka bisa lewat di depan atau belakangnya
   return false;
 }
 
