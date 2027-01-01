@@ -136,7 +136,6 @@
     ["gedung_ungu", 835, 684, 0.8, 0, "lampion", 684],
     ["pk_batu", 835, 553.5, 1, 0, null, 685],
     ["@komidi", 225, 650, 1, 0, null, 650],
-    ["pk_komidi", 225, 685.5, 1, 0, null, 652],
     ["pohon2", 430, 250, 0.894, 1, null, 250],
     ["pohon2", 600, 250, 0.934, 1, null, 250],
     ["pohon2", 430, 560, 0.932, 0, null, 560],
@@ -208,5 +207,15 @@
       ], SPRITES.raka_portrait);
       return true;
     }
+  });
+
+  // Pengunjung dan lalu lintas
+  const T = 622, B = 684, L = 735, R = 802, X = 1700;
+  pasangKeramaian('jatim_park_bns', {
+    warga: ['turis', 'satpam', 'cilok', 'bocah', 'bocah', 'bocah', 'remaja', 'remaja', 'pelajar', 'pelajar', 'ibu', 'pengamen', 'dlh', 'kakek', 'backpacker', 'buah', 'turis'],
+    jalan: [[0, 540, 1536, 706], [686, 0, 850, 560]],
+    skala: 1,
+    rute: [[[-170, T], [X, T]], [[X, B], [-170, B]], [[-170, T], [L, T], [L, -20]], [[R, -20], [R, T], [X, T]], [[R, -20], [R, B], [-170, B]], [[X, B], [L, B], [L, -20]]],
+    kendaraan: [['angkot', [0, 1, 2, 3]], ['motor', [0, 4, 5]], ['mpv', [1, 3, 5]], ['becak', [0, 1]], ['pikap', [0, 1, 2]], ['motor', [1, 2, 3]]]
   });
 })();

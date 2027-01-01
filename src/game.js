@@ -567,7 +567,7 @@ function pressAction() {
     }
   }
   const peta = getActiveMap();
-  if (!uiOpen() && !petakAksi().aktif && peta.sapa && peta.sapa()) return;
+  if (!uiOpen() && peta.sapa && (peta.sapa(true) || (!petakAksi().aktif && peta.sapa()))) return;
   handleInteract();
 }
 
