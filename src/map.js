@@ -17,7 +17,7 @@ const ITEMS = {
   apel: { name: 'Apel', price: 6000 }
 };
 const FISH_PRICE = 10000;
-const APPLE_LIMIT = 5;
+let APPLE_LIMIT = 5; // berubah saat Festival Petik Apel
 
 const mapGrid = [
   [3,3,3,8,0,0,0,0,0,8,0,2,2,0,8,0,0,0,8,0,0,0,8,0],

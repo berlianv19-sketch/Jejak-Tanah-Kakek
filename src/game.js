@@ -75,7 +75,7 @@ const input = { x: 0, y: 0, keys: new Set() };
 const gait = { dist: 0, moving: false };
 
 function uiOpen() {
-  return ['modal', 'intro-screen', 'worldmap'].some(id => {
+  return ['modal', 'intro-screen', 'worldmap', 'menu-utama', 'mini'].some(id => {
     const el = document.getElementById(id);
     return el && !el.classList.contains('hidden');
   });
@@ -110,7 +110,7 @@ function updatePlayer(dt) {
   if (Math.abs(ix) > Math.abs(iy) * (horizontal ? 0.8 : 1.25)) state.player.dir = ix > 0 ? 'right' : 'left';
   else state.player.dir = iy > 0 ? 'down' : 'up';
 
-  const step = WALK_SPEED * (getActiveMap().laju || 1) * dt;
+  const step = WALK_SPEED * (state.bangun && state.bangun.sepatu ? 1.3 : 1) * (getActiveMap().laju || 1) * dt;
   const ox = visualPlayer.x, oy = visualPlayer.y;
   if (ix && canStand(visualPlayer.x + ix * step, visualPlayer.y)) visualPlayer.x += ix * step;
   if (iy && canStand(visualPlayer.x, visualPlayer.y + iy * step)) visualPlayer.y += iy * step;
@@ -232,7 +232,7 @@ function kegiatanBaru(id, npc, w) {
   const hujan = state.weather === 'hujan' && npc.map !== 'interior_kakek';
   if (malam || hujan) w.no = 0;
   else w.no = w.no < 0 ? Math.floor(Math.random() * daftar.length) : (w.no + 1 + Math.floor(Math.random() * (daftar.length - 1))) % daftar.length;
-  const job = daftar[w.no];
+  const job = (!malam && !hujan && window.jobAcara && jobAcara(id, npc)) || daftar[w.no];
   const tujuan = job.at;
   w.path = cariRute(Math.round(w.x), Math.round(w.y), tujuan[0], tujuan[1]);
   w.job = malam ? { dir: 'down', teks: '🌙 Beristirahat' } : hujan ? { dir: 'down', teks: '☔ Berteduh' } : job;
@@ -367,6 +367,15 @@ function drawRain() {
   ctx.stroke();
 }
 
+// Warna langit berubah perlahan dari fajar sampai malam: [menit, r, g, b, pekat]
+const LANGIT = [[0, 15, 23, 42, 0.46], [285, 15, 23, 42, 0.44], [330, 70, 60, 110, 0.28], [385, 255, 170, 90, 0.12], [450, 255, 190, 120, 0],
+  [930, 249, 130, 40, 0], [1020, 249, 115, 22, 0.15], [1085, 190, 70, 70, 0.22], [1140, 40, 35, 80, 0.36], [1200, 15, 23, 42, 0.43], [1440, 15, 23, 42, 0.46]];
+function warnaLangit(menit, kuat) {
+  const i = Math.max(1, LANGIT.findIndex(l => l[0] >= menit)), a = LANGIT[i - 1], b = LANGIT[i], f = (menit - a[0]) / (b[0] - a[0]);
+  const c = a.map((v, k) => v + (b[k] - v) * f);
+  return c[4] * kuat < 0.01 ? null : `rgba(${c[1] | 0}, ${c[2] | 0}, ${c[3] | 0}, ${c[4] * kuat})`;
+}
+
 function draw() {
   const now = performance.now();
   frameStep = Math.min(3, (now - lastFrame) / 16.67);
@@ -486,11 +495,9 @@ function draw() {
 
     if (state.weather === 'hujan' && state.currentMap !== 'interior_kakek') drawRain();
 
-    if (hrNum >= 15 && hrNum < 18) {
-      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
-      ctx.fillRect(0, 0, VW, VH);
-    } else if (isNight) {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+    const langit = warnaLangit(state.minutes, state.currentMap === 'interior_kakek' ? 0.4 : 1);
+    if (langit) {
+      ctx.fillStyle = langit;
       ctx.fillRect(0, 0, VW, VH);
     }
   } catch (err) {
@@ -548,6 +555,7 @@ document.addEventListener('visibilitychange', releaseStick);
 
 // Aksi: warga di depan Raka bisa disapa walau posisinya tidak pas satu petak
 function pressAction() {
+  if (['menu-utama', 'mini'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); })) return;
   if (!uiOpen()) {
     const face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
     let best = null, bestDist = 1.45;

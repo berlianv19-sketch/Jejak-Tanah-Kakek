@@ -109,17 +109,6 @@ function checkFaint() {
   if (state.stamina <= 0) sleepNextDay(true);
 }
 
-function giveGift(npc, color) {
-  if (npc.giftedToday) return showToast(`${npc.name} sudah menerima hadiah hari ini.`);
-  const item = takeOneItem();
-  if (!item) return showToast('Belum ada hasil panen atau ikan di tas Raka.');
-  npc.giftedToday = true;
-  npc.hearts = Math.min(5, npc.hearts + 1);
-  playSfx('coin');
-  spawnFloatingText(npc.x, npc.y, '+❤️ Suka!', color);
-  showToast(`${npc.name} senang menerima ${item}! (${npc.hearts}/5 ❤️)`);
-}
-
 // Kerja harian: tiap pekerjaan hanya sekali per hari
 function doJob(id, cost, minutes, pay) {
   if (state.daily.jobs[id]) return showToast('Pekerjaan ini sudah diambil hari ini.');
@@ -165,13 +154,14 @@ function openShippingBox(x, y) {
   const inv = state.inventory;
   const o = state.order;
   const rp = n => `Rp ${n.toLocaleString('id-ID')}`;
-  const cropValue = Object.keys(ITEMS).reduce((t, k) => t + inv.crops[k] * ITEMS[k].price, 0);
+  const cropValue = Object.keys(ITEMS).filter(k => !ITEMS[k].masakan).reduce((t, k) => t + inv.crops[k] * ITEMS[k].price, 0);
   const have = o.id === 'ikan' ? inv.fish : inv.crops[o.id];
   const orderName = o.id === 'ikan' ? 'Ikan' : ITEMS[o.id].name;
-  const list = Object.keys(ITEMS).map(k => `${ITEMS[k].name} ${inv.crops[k]}`).join(' | ');
+  const list = Object.keys(ITEMS).filter(k => inv.crops[k] > 0).map(k => `${ITEMS[k].name} ${inv.crops[k]}`).join(' | ') || 'Tas kosong';
   const deposit = (value, clear) => {
     if (value <= 0) return showToast('Tidak ada yang bisa disetor.');
     state.shippingBox += value;
+    catat('setor', value);
     clear();
     playSfx('coin');
     spawnFloatingText(x, y, `+${rp(value)}`);
@@ -180,8 +170,9 @@ function openShippingBox(x, y) {
   openModal('Kotak Setoran Koperasi Desa',
     `${list} | Ikan ${inv.fish}\nCair besok: ${rp(state.shippingBox)}\nPesanan hari ini: ${o.qty} ${orderName} = ${rp(o.reward)}${o.done ? ' (selesai ✔)' : ''}`,
     [
-      { text: `🥬 Setor Semua Panen (+${rp(cropValue)})`, action: () => {
-        deposit(cropValue, () => { for (const k in inv.crops) inv.crops[k] = 0; });
+      { text: '🎒 Pilih barang satu per satu', action: () => { closeModal(); bukaMenu('tas', true); } },
+      { text: `🥬 Setor Semua Hasil Kebun & Ternak (+${rp(cropValue)})`, action: () => {
+        deposit(cropValue, () => { for (const k in inv.crops) if (!ITEMS[k].masakan) inv.crops[k] = 0; });
         closeModal();
       } },
       { text: `🐟 Setor Semua Ikan (+${rp(inv.fish * FISH_PRICE)})`, action: () => {
@@ -194,6 +185,7 @@ function openShippingBox(x, y) {
         else {
           if (o.id === 'ikan') inv.fish -= o.qty; else inv.crops[o.id] -= o.qty;
           state.money += o.reward;
+          catat('setor', o.reward);
           o.done = true;
           playSfx('coin');
           showToast(`Pesanan terkirim! +${rp(o.reward)}`);
@@ -377,6 +369,7 @@ function performInteract() {
         if (cropInfo && plot.age >= cropInfo.days) {
           state.inventory.crops[plot.crop] += 1;
           delete state.farmPlots[key];
+          catat('panen');
           visualPlayer.actionTimer = 12;
           playSfx('coin');
           spawnParticles(target.x, target.y, '#fde047', 14);
@@ -422,6 +415,7 @@ function performInteract() {
         state.inventory.seeds[seedType]--;
         state.selectedSeed = seedType;
         plot.crop = seedType;
+        catat('tanam');
         plot.age = 0;
         visualPlayer.actionTimer = 10;
         advanceTime(10);

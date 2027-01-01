@@ -106,7 +106,7 @@
         const s = t[id];
         if (s.makan && s.minum) {
           if (s.rawat) s.sehat = Math.min(5, s.sehat + 1);
-          s.hasil = Math.max(s.hasil, s.sehat >= 4 ? 2 : 1);
+          s.hasil = Math.max(s.hasil, (s.sehat >= 4 ? 2 : 1) + (state.bangun && state.bangun.kandang ? 1 : 0));
         } else {
           s.sehat = Math.max(1, s.sehat - 1);
         }
@@ -145,7 +145,7 @@
           ulang();
         } },
         { text: s.rawat ? '✔ Sudah dirawat' : '🖌️ Sikat & elus (-3 ⚡)', action: () => {
-          if (!s.rawat && consumeStamina(3)) { s.rawat = true; playSfx('pop'); reaksi(id, 'senang', 4); advanceTime(15); }
+          if (!s.rawat && consumeStamina(3)) { s.rawat = true; if (s.makan && s.minum) catat('rawat'); playSfx('pop'); reaksi(id, 'senang', 4); advanceTime(15); }
           ulang();
         } },
         { text: `${k.aksi} (${s.hasil})`, action: () => {
@@ -303,6 +303,8 @@
     if (!consumeStamina(6)) return;
     state.inventory.seeds.apel--;
     pasangPohon(x, y);
+    catat('pohon');
+    catat('tanam');
     visualPlayer.actionTimer = 10;
     playSfx('pop');
     spawnParticles(x, y, '#4ade80', 12);
@@ -316,6 +318,7 @@
       if (!consumeStamina(6)) return;
       p.petik = state.day;
       state.inventory.crops.apel += BUAH;
+      catat('panen');
       visualPlayer.actionTimer = 12;
       playSfx('coin');
       spawnFloatingText(x, y - 1, `+${BUAH} Apel`, '#fde047');

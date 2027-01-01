@@ -622,11 +622,12 @@
       if (kenaParkir(px, py)) return true;
       if (!map.utama) return false; // saat menghitung daerah jalan, benda bergerak diabaikan
       for (const k of mobil) {
-        if (k.sembunyi > 0) continue;
+        // kendaraan yang sedang menunggu memberi jalan, supaya Raka tidak pernah terkurung
+        if (k.sembunyi > 0 || k.tunggu > 0.7 || k.macet > 0.7) continue;
         const u = ukur(k.jenis, k.z);
         if (Math.abs(px - k.z.x) < u.w * 0.45 && py > k.z.y - (Math.abs(k.z.dx) > Math.abs(k.z.dy) ? 18 : 30) && py < k.z.y + 1) return true;
       }
-      if (kereta) for (let i = 0; i < 3; i++) { const z = badan(i); if (Math.abs(px - z.x) < 34 && Math.abs(py - z.y) < 13) return true; }
+      if (kereta && kereta.tut < 0.7) for (let i = 0; i < 3; i++) { const z = badan(i); if (Math.abs(px - z.x) < 34 && Math.abs(py - z.y) < 13) return true; }
       return false;
     };
     map.actors = function (camX, camY, jeda) {

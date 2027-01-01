@@ -106,18 +106,14 @@ function loadGame() {
 
 const state = loadGame();
 
-function cropTotal() {
-  return Object.values(state.inventory.crops).reduce((a, b) => a + b, 0);
+// hitungan untuk misi: panen, tanam, setor, masak, ...
+function catat(kunci, n = 1) {
+  state.stat = state.stat || {};
+  state.stat[kunci] = (state.stat[kunci] || 0) + n;
 }
 
-// Pakai 1 barang termurah (untuk hadiah & masak); null jika tas kosong
-function takeOneItem() {
-  const inv = state.inventory;
-  const have = Object.keys(ITEMS).filter(k => inv.crops[k] > 0).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
-  if (inv.fish > 0 && (!have.length || FISH_PRICE <= ITEMS[have[0]].price)) { inv.fish--; return 'ikan'; }
-  if (!have.length) return null;
-  inv.crops[have[0]]--;
-  return ITEMS[have[0]].name.toLowerCase();
+function cropTotal() {
+  return Object.values(state.inventory.crops).reduce((a, b) => a + b, 0);
 }
 
 function makeOrder() {
@@ -306,7 +302,7 @@ function sleepNextDay(isFainted = false) {
   }
 
   // Cuaca, pesanan & batas harian baru
-  state.weather = Math.random() < 0.25 ? 'hujan' : 'cerah';
+  state.weather = Math.random() < (window.peluangHujan ? peluangHujan() : 0.25) ? 'hujan' : 'cerah';
   if (state.weather === 'hujan') waterAllPlots();
   state.order = makeOrder();
   state.daily = { apples: 0, picked: {}, jobs: {} };
@@ -391,21 +387,7 @@ registerMap('interior_kakek', {
       return true;
     }
     if (tile === 9) {
-      openModal('Kompor Dapur Kakek', 'Olah 1 hasil panen atau ikan menjadi hidangan hangat (+75 Stamina):', [
-        {
-          text: '🍲 Masak (-1 bahan, +75 ⚡)',
-          action: () => {
-            if (gameState.stamina >= gameState.maxStamina) showToast('Stamina masih penuh.');
-            else if (takeOneItem()) {
-              gameState.stamina = Math.min(gameState.maxStamina, gameState.stamina + 75);
-              playSfx('pop');
-              spawnFloatingText(gameState.player.x, gameState.player.y, '+75 ⚡', '#4ade80');
-              showToast('Masakan hangat siap! Stamina pulih.');
-            } else showToast('Butuh minimal 1 hasil panen atau ikan.');
-            closeModal();
-          }
-        }
-      ], SPRITES.raka_portrait);
+      bukaDapur();
       return true;
     }
     if (tile === 5 || tile === 7) {
