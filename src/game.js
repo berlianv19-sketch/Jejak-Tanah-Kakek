@@ -65,7 +65,7 @@ if (btnModalClose) {
 // ==========================================
 // GERAK BEBAS (tidak per petak) & ANIMASI JALAN
 // ==========================================
-const WALK_SPEED = 3.6; // petak per detik
+const WALK_SPEED = 4.2; // petak per detik
 const input = { x: 0, y: 0, keys: new Set() };
 const gait = { dist: 0, moving: false };
 
@@ -150,29 +150,29 @@ function updatePlayer(dt) {
 const KEGIATAN = {
   desa_kakek: {
     sari: [
-      { at: [19, 12], dir: 'down', teks: '🛒 Melayani warung' },
-      { at: [21, 9], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
-      { at: [17, 13], dir: 'up', teks: '📦 Menata dagangan' },
-      { at: [20, 6], dir: 'down', teks: '👋 Menyapa tetangga' }
+      { at: [19, 15], dir: 'down', teks: '🛒 Melayani warung' },
+      { at: [15, 16], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
+      { at: [21, 15], dir: 'up', teks: '📦 Menata dagangan' },
+      { at: [22, 17], dir: 'down', teks: '👋 Menyapa tetangga' }
     ],
     budi: [
-      { at: [10, 11], dir: 'up', teks: '📋 Cek papan kerja' },
-      { at: [13, 12], dir: 'right', teks: '🧺 Angkut hasil kebun' },
-      { at: [6, 10], dir: 'left', teks: '💧 Periksa irigasi' },
-      { at: [5, 12], dir: 'down', teks: '🔨 Betulkan jembatan', gerak: true }
+      { at: [24, 15], dir: 'up', teks: '📋 Cek papan kerja' },
+      { at: [27, 17], dir: 'right', teks: '🧺 Angkut hasil kebun' },
+      { at: [22, 8], dir: 'up', teks: '💧 Periksa irigasi' },
+      { at: [14, 18], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true }
     ],
     inara: [
-      { at: [13, 19], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
-      { at: [15, 13], dir: 'up', teks: '🛍️ Belanja di warung' },
-      { at: [20, 16], dir: 'down', teks: '🚶 Jalan santai' },
-      { at: [26, 20], dir: 'up', teks: '💬 Mampir ke tetangga' }
+      { at: [4, 16], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
+      { at: [17, 15], dir: 'up', teks: '🛍️ Belanja di warung' },
+      { at: [3, 15], dir: 'down', teks: '🌉 Melihat sungai' },
+      { at: [13, 14], dir: 'up', teks: '💬 Mampir ke tetangga' }
     ],
     kanaya: [
-      { at: [27, 6], dir: 'down', teks: '🪴 Menyiram tanaman', gerak: true },
-      { at: [20, 12], dir: 'left', teks: '🛍️ Belanja sayur' },
-      { at: [6, 12], dir: 'left', teks: '🌊 Duduk dekat sungai' },
-      { at: [34, 12], dir: 'right', teks: '🚶 Jalan-jalan' }
-    ],
+      { at: [7, 11], dir: 'down', teks: '🪴 Menyiram tanaman', gerak: true },
+      { at: [20, 16], dir: 'up', teks: '🛍️ Belanja sayur' },
+      { at: [10, 14], dir: 'left', teks: '🌊 Duduk dekat sungai' },
+      { at: [18, 24], dir: 'down', teks: '🚶 Jalan santai' }
+    ]
   },
   selecta_coban: {
     indah: [
@@ -210,7 +210,7 @@ function cariRute(x, y, tx, ty) {
   const asal = new Map([[`${x},${y}`, null]]);
   const antre = [[x, y]];
   let best = [x, y], jarak = Math.hypot(tx - x, ty - y);
-  for (let i = 0; i < antre.length && asal.size < 900; i++) {
+  for (let i = 0; i < antre.length && asal.size < 2500; i++) {
     const [cx, cy] = antre[i];
     const d = Math.hypot(tx - cx, ty - cy);
     if (d < jarak) { best = [cx, cy]; jarak = d; }
@@ -425,10 +425,12 @@ function draw() {
       actors.push({ npc, w, img, ayun, x: w.x, y: w.y });
     }
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
+    // hewan & pohon milik peta ikut diurutkan supaya tumpang tindihnya benar
+    if (activeMap && activeMap.actors) actors.push(...activeMap.actors(camX, camY, uiOpen()));
     actors.sort((a, b) => a.y - b.y);
 
     const scale = (activeMap && activeMap.actorScale) || 1;
-    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + (a.y - (a.ayun || 0)) * tileSz, scale);
+    for (const a of actors) a.draw ? a.draw() : drawActor(a.img, camX + a.x * tileSz, camY + (a.y - (a.ayun || 0)) * tileSz, scale);
 
     for (const { npc, w, x, y } of actors) {
       if (!npc) continue;
