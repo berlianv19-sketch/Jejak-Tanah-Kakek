@@ -11,42 +11,87 @@ function getTargetTile() {
   return { x: tx, y: ty };
 }
 
-function isTileBlocked(tx, ty) {
-  const activeMap = getActiveMap();
-  if (!activeMap) return true;
-  if (tx < 0 || ty < 0 || tx >= activeMap.width || ty >= activeMap.height) return true;
-
-  const tile = activeMap.grid[ty][tx];
-  if (activeMap.solidTiles && activeMap.solidTiles.includes(tile)) return true;
-
-  if (window.isDecorAt && window.isDecorAt(state.currentMap, tx, ty)) return true;
-
-  // Warga tidak menghalangi jalan; Raka bisa lewat di depan atau belakangnya
-  return false;
+// ---------- Batas jalan ----------
+// Peta dengan "mask" memakai kotak 12 piksel yang mengikuti bentuk pagar, rumah, pohon, dan sungai
+const SEL = 12;
+function titikPadat(map, px, py) {
+  if (px < 0 || py < 0 || px >= map.width * TILE || py >= map.height * TILE) return true;
+  if (!map.mask) return (map.solidTiles || []).includes(map.grid[Math.floor(py / TILE)][Math.floor(px / TILE)]);
+  const cx = Math.floor(px / SEL), cy = Math.floor(py / SEL);
+  if ((parseInt(map.mask[cy][cx >> 2], 16) >> (3 - (cx & 3))) & 1) return true;
+  return !!(map.halangi && map.halangi(px, py));
 }
 
-function movePlayer(dir) {
-  const modal = document.getElementById('modal');
-  const intro = document.getElementById('intro-screen');
-  const worldmap = document.getElementById('worldmap');
-  if (worldmap && !worldmap.classList.contains('hidden')) return;
-  if ((modal && !modal.classList.contains('hidden')) || (intro && !intro.classList.contains('hidden'))) {
-    return;
-  }
+// Banyaknya titik telapak kaki yang menyentuh benda padat (0 = bebas). x, y dalam petak.
+function kakiTerhalang(x, y) {
+  const map = getActiveMap();
+  const px = x * TILE + 24, py = y * TILE + 42;
+  let n = 0;
+  for (const dx of [-9, 0, 9]) for (const dy of [-6, 2]) if (titikPadat(map, px + dx, py + dy)) n++;
+  return n;
+}
 
-  state.player.dir = dir;
-  visualPlayer.walkFrame = visualPlayer.walkFrame === 0 ? 1 : 0;
+// Warga tidak menghalangi jalan; Raka bisa lewat di depan atau belakangnya
+function isTileBlocked(tx, ty) {
+  const map = getActiveMap();
+  if (!map || tx < 0 || ty < 0 || tx >= map.width || ty >= map.height) return true;
+  return kakiTerhalang(tx, ty) > 0;
+}
 
-  const next = getTargetTile();
-  if (!isTileBlocked(next.x, next.y)) {
-    state.player.x = next.x;
-    state.player.y = next.y;
+// Apakah bisa melangkah lurus antara dua petak bersebelahan (pagar tipis ikut dihitung)
+function bisaMelangkah(ax, ay, bx, by) {
+  if (isTileBlocked(bx, by)) return false;
+  for (const t of [0.25, 0.5, 0.75]) if (kakiTerhalang(ax + (bx - ax) * t, ay + (by - ay) * t)) return false;
+  return true;
+}
 
-    const activeMap = getActiveMap();
-    if (activeMap && typeof activeMap.onStep === 'function') {
-      activeMap.onStep(next.x, next.y);
+// Kalau Raka muncul di dalam benda padat atau kantong buntu, pindahkan ke tempat lega terdekat
+function amankanPosisi() {
+  const map = getActiveMap();
+  // daerah terluas yang saling terhubung, dihitung sekali per peta
+  if (!map.utama) {
+    const sudah = new Set();
+    map.utama = new Set();
+    for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
+      if (sudah.has(`${x},${y}`) || isTileBlocked(x, y)) continue;
+      const daerah = new Set([`${x},${y}`]), antre = [[x, y]];
+      for (let i = 0; i < antre.length; i++) {
+        const [a, b] = antre[i];
+        for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const k = `${a + ox},${b + oy}`;
+          if (daerah.has(k) || !bisaMelangkah(a, b, a + ox, b + oy)) continue;
+          daerah.add(k);
+          antre.push([a + ox, b + oy]);
+        }
+      }
+      daerah.forEach(k => sudah.add(k));
+      if (daerah.size > map.utama.size) map.utama = daerah;
     }
   }
+  const { x: px, y: py } = state.player;
+  if (map.utama.has(`${px},${py}`) && !isTileBlocked(px, py)) return;
+  let jarak = Infinity;
+  for (const k of map.utama) {
+    const [x, y] = k.split(',').map(Number), d = Math.hypot(x - px, y - py);
+    if (d >= jarak || x < 1 || y < 1 || x >= map.width - 1 || y >= map.height - 1 || isTileBlocked(x, y)) continue;
+    jarak = d;
+    state.player.x = visualPlayer.x = x;
+    state.player.y = visualPlayer.y = y;
+  }
+}
+
+// Petak yang akan dikenai tombol AKSI: lahan persis di depan, atau benda terdekat di arah hadap
+function petakAksi() {
+  const map = getActiveMap(), depan = getTargetTile();
+  const kode = (x, y) => (map.grid[y] || [])[x];
+  const jenis = map.interaksi || [];
+  if (state.currentMap === 'tanah_kakek' && [1, 15].includes(kode(depan.x, depan.y))) return { ...depan, aktif: true };
+  const [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
+  for (const [maju, samping] of [[0.7, 0], [1.2, 0], [1.2, -0.6], [1.2, 0.6], [1.8, 0], [2.3, 0]]) {
+    const x = Math.round(visualPlayer.x + fx * maju + fy * samping), y = Math.round(visualPlayer.y + fy * maju + fx * samping);
+    if (jenis.includes(kode(x, y))) return { x, y, aktif: true };
+  }
+  return { ...depan, aktif: false };
 }
 
 function consumeStamina(cost) {
@@ -259,7 +304,7 @@ function performInteract() {
   const activeMap = getActiveMap();
   if (!activeMap) return;
 
-  const target = getTargetTile();
+  const target = petakAksi();
   if (target.x < 0 || target.y < 0 || target.x >= activeMap.width || target.y >= activeMap.height) return;
 
   // 1. Cek Interaksi dengan NPC di depan Raka

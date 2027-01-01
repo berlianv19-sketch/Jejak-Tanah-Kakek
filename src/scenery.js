@@ -140,38 +140,10 @@
     if (o.showEntranceMarker) this.drawEntranceMarker(ctx, x + w / 2, y + h - 30);
   };
 
-  // ---------- Dekorasi (menghalangi jalan) ----------
-  const PROPS = {
-    lamp: () => pix('lamp', 24, 40, r => {
-      r('rgba(0,0,0,.25)', 6, 37, 12, 3); r('#1f2937', 9, 35, 6, 3); r('#374151', 11, 10, 2, 26);
-      r('#1f2937', 7, 2, 10, 9); r('#fde68a', 9, 4, 6, 5); r('#1f2937', 9, 0, 6, 2);
-    }),
-    bench: () => pix('bench', 24, 24, r => {
-      r('rgba(0,0,0,.25)', 2, 19, 21, 3);
-      r('#3f2412', 3, 14, 2, 6); r('#3f2412', 19, 14, 2, 6);
-      [7, 10, 14].forEach(y => { r('#a8703c', 1, y, 22, 3); r('#d09a62', 1, y, 22, 1); });
-    }),
-    flower: () => pix('flower', 24, 24, (r, rnd) => {
-      r('#6b665f', 1, 9, 22, 13); r('#c3b8aa', 2, 16, 20, 5); r('#5b3a1e', 3, 11, 18, 5);
-      for (let i = 0; i < 16; i++) { const a = 3 + rnd(17), b = 6 + rnd(8); r('#3f8535', a, b + 2, 2, 2); r(['#ef4444', '#fde047', '#fff', '#f472b6'][rnd(4)], a, b, 2, 2); }
-    }),
-    bin: () => pix('bin', 24, 24, r => {
-      r('rgba(0,0,0,.25)', 3, 20, 19, 3);
-      [['#2563eb', 3], ['#eab308', 13]].forEach(([c, x]) => { r('#1f2937', x, 7, 9, 15); r(c, x + 1, 9, 7, 12); r('#d1d5db', x, 6, 9, 3); });
-    })
-  };
-  const DECOR = {
-    alun_alun_batu: [['lamp', 2, 9], ['lamp', 8, 9], ['lamp', 15, 9], ['lamp', 21, 9], ['bench', 5, 9], ['bench', 18, 9], ['bin', 12, 9],
-      ['flower', 8, 3], ['flower', 9, 3], ['flower', 10, 3], ['flower', 11, 3], ['flower', 12, 3], ['flower', 13, 3]],
-    jatim_park_bns: [['lamp', 10, 4], ['lamp', 13, 4], ['lamp', 10, 8], ['lamp', 13, 8], ['bench', 6, 7], ['flower', 18, 7], ['flower', 19, 7], ['bin', 7, 4]],
-    selecta_coban: [['bench', 9, 7], ['lamp', 10, 10], ['flower', 14, 10], ['flower', 17, 10], ['bin', 10, 4]]
-  };
-  window.isDecorAt = (map, x, y) => (DECOR[map] || []).some(d => d[1] === x && d[2] === y);
-
   // ---------- Stasiun & kereta di Alun-Alun ----------
   function drawStation(ctx, camX, camY) {
-    const top = camY + 14 * TILE;
-    for (let x = 0; x < 24; x++) {
+    const top = camY + 22 * TILE;
+    for (let x = 0; x < 32; x++) {
       const px = camX + x * TILE;
       put(ctx, pix('rail', 24, 48, (r, rnd) => {
         r('#6f665c', 0, 0, 24, 48);
@@ -187,7 +159,7 @@
       r('#475569', 6, 0, 30, 3); r('#475569', 56, 0, 30, 3);
       [8, 20, 66, 78].forEach(x => { r('#111827', x, 27, 8, 7); r('#9ca3af', x + 3, 29, 2, 2); });
     });
-    const offset = (Date.now() / 14) % (24 * TILE + 1400) - 700;
+    const offset = (Date.now() / 14) % (32 * TILE + 1400) - 700;
     for (let i = 0; i < 3; i++) put(ctx, car, camX + offset + i * 188, top + 18);
   }
 
@@ -198,23 +170,17 @@
     map.render = (ctx, camX, camY, ...rest) => {
       base(ctx, camX, camY, ...rest);
       if (after) after(ctx, camX, camY);
-      (DECOR[id] || []).forEach(([type, x, y]) => {
-        const img = PROPS[type]();
-        put(ctx, img, camX + x * TILE, camY + (y + 1) * TILE - img.height * 2);
-      });
     };
   }
-  wrap('selecta_coban');
-  wrap('jatim_park_bns');
   wrap('alun_alun_batu', drawStation);
 
   // ---------- Peta dunia & perjalanan cepat ----------
   const FARE = 5000;
   const PLACES = [
-    { id: 'selecta_coban', name: 'Selecta & Coban Rais', x: 70, y: 40, spawn: [11, 13] },
-    { id: 'desa_kakek', name: 'Desa Kakek', x: 150, y: 90, spawn: [11, 6] },
-    { id: 'alun_alun_batu', name: 'Alun-Alun Batu', x: 265, y: 62, spawn: [3, 9] },
-    { id: 'jatim_park_bns', name: 'Jatim Park & BNS', x: 210, y: 135, spawn: [11, 4] }
+    { id: 'selecta_coban', name: 'Selecta & Coban Rais', x: 70, y: 40, spawn: [12, 21] },
+    { id: 'desa_kakek', name: 'Desa Kakek', x: 150, y: 90, spawn: [20, 16] },
+    { id: 'alun_alun_batu', name: 'Alun-Alun Batu', x: 265, y: 62, spawn: [15, 20] },
+    { id: 'jatim_park_bns', name: 'Jatim Park & BNS', x: 210, y: 135, spawn: [16, 3] }
   ];
   const overlay = document.getElementById('worldmap');
   const board = document.getElementById('worldmap-canvas');

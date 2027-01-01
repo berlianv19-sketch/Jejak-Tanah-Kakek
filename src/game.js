@@ -8,10 +8,15 @@ if (typeof syncPluginNPCs === 'function') {
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+// Kanvas digambar pada resolusi asli layar HP supaya tajam
+let VW = 0, VH = 0, RASIO = 1;
 function resizeCanvas() {
   const vv = window.visualViewport;
-  canvas.width = Math.round(vv ? vv.width : window.innerWidth);
-  canvas.height = Math.round(vv ? vv.height : window.innerHeight);
+  VW = Math.round(vv ? vv.width : window.innerWidth);
+  VH = Math.round(vv ? vv.height : window.innerHeight);
+  RASIO = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(VW * RASIO);
+  canvas.height = Math.round(VH * RASIO);
   ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', resizeCanvas);
@@ -76,19 +81,10 @@ function uiOpen() {
   });
 }
 
-// Petak yang disentuh telapak kaki di posisi (x, y)
-function footTiles(x, y) {
-  const out = [];
-  for (const dx of [-0.18, 0.18]) {
-    for (const dy of [-0.08, 0.12]) out.push([Math.round(x + dx), Math.round(y + dy)]);
-  }
-  return out;
-}
-
+// Boleh berdiri di (x, y)? Kalau terlanjur di dalam benda padat, boleh bergerak keluar
 function canStand(x, y) {
-  const now = footTiles(visualPlayer.x, visualPlayer.y).map(String);
-  // petak yang sudah diinjak boleh, supaya tidak pernah nyangkut
-  return footTiles(x, y).every(t => now.includes(String(t)) || !isTileBlocked(t[0], t[1]));
+  const n = kakiTerhalang(x, y);
+  return n === 0 || n < kakiTerhalang(visualPlayer.x, visualPlayer.y);
 }
 
 function updatePlayer(dt) {
@@ -119,16 +115,15 @@ function updatePlayer(dt) {
   if (ix && canStand(visualPlayer.x + ix * step, visualPlayer.y)) visualPlayer.x += ix * step;
   if (iy && canStand(visualPlayer.x, visualPlayer.y + iy * step)) visualPlayer.y += iy * step;
 
-  // tersangkut di sudut: geser pelan ke tengah jalur
-  if (visualPlayer.x === ox && visualPlayer.y === oy) {
-    const horiz = Math.abs(ix) > Math.abs(iy);
-    const lane = horiz ? Math.round(oy) - oy : Math.round(ox) - ox;
-    const slide = Math.sign(lane) * Math.min(step, Math.abs(lane));
-    const nx = horiz ? ox : ox + slide, ny = horiz ? oy + slide : oy;
-    const ahead = horiz ? [Math.round(ox) + Math.sign(ix), Math.round(oy)] : [Math.round(ox), Math.round(oy) + Math.sign(iy)];
-    if (slide && !isTileBlocked(ahead[0], ahead[1]) && canStand(nx, ny)) {
-      visualPlayer.x = nx;
-      visualPlayer.y = ny;
+  // tertahan sudut atau pagar miring: meluncur ke sisi yang terbuka
+  if (Math.hypot(visualPlayer.x - ox, visualPlayer.y - oy) < step * 0.3) {
+    const datar = Math.abs(ix) > Math.abs(iy);
+    cari:
+    for (const d of [0.12, 0.25, 0.4, 0.55]) for (const s of [1, -1]) {
+      const gx = datar ? Math.sign(ix) * 0.14 : d * s, gy = datar ? d * s : Math.sign(iy) * 0.14;
+      if (kakiTerhalang(ox + gx, oy + gy)) continue;
+      const nx = ox + (datar ? 0 : s * step * 0.8), ny = oy + (datar ? s * step * 0.8 : 0);
+      if (canStand(nx, ny)) { visualPlayer.x = nx; visualPlayer.y = ny; break cari; }
     }
   }
 
@@ -162,9 +157,9 @@ const KEGIATAN = {
       { at: [14, 18], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true }
     ],
     inara: [
-      { at: [4, 16], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
+      { at: [9, 12], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
       { at: [17, 15], dir: 'up', teks: '🛍️ Belanja di warung' },
-      { at: [3, 15], dir: 'down', teks: '🌉 Melihat sungai' },
+      { at: [3, 14], dir: 'down', teks: '🌉 Melihat sungai' },
       { at: [13, 14], dir: 'up', teks: '💬 Mampir ke tetangga' }
     ],
     kanaya: [
@@ -176,10 +171,10 @@ const KEGIATAN = {
   },
   selecta_coban: {
     indah: [
-      { at: 'rumah', dir: 'down', teks: '📝 Menulis catatan' },
-      { at: [-3, 1], dir: 'left', teks: '🌿 Meneliti tanaman', gerak: true },
-      { at: [3, 0], dir: 'up', teks: '⛰️ Menikmati pemandangan' },
-      { at: [0, 3], dir: 'down', teks: '🚶 Jalan santai' }
+      { at: [11, 8], dir: 'down', teks: '📝 Menulis catatan' },
+      { at: [16, 10], dir: 'down', teks: '🌷 Merawat bunga', gerak: true },
+      { at: [9, 7], dir: 'left', teks: '⛰️ Menikmati air terjun' },
+      { at: [22, 15], dir: 'right', teks: '🪷 Duduk di tepi kolam' }
     ]
   },
   interior_kakek: {
@@ -216,7 +211,7 @@ function cariRute(x, y, tx, ty) {
     if (d < jarak) { best = [cx, cy]; jarak = d; }
     for (const [ox, oy] of ARAH) {
       const nx = cx + ox, ny = cy + oy;
-      if (asal.has(`${nx},${ny}`) || exit(nx, ny) || isTileBlocked(nx, ny)) continue;
+      if (asal.has(`${nx},${ny}`) || exit(nx, ny) || !bisaMelangkah(cx, cy, nx, ny)) continue;
       asal.set(`${nx},${ny}`, [cx, cy]);
       antre.push([nx, ny]);
     }
@@ -234,10 +229,7 @@ function kegiatanBaru(id, npc, w) {
   if (malam || hujan) w.no = 0;
   else w.no = w.no < 0 ? Math.floor(Math.random() * daftar.length) : (w.no + 1 + Math.floor(Math.random() * (daftar.length - 1))) % daftar.length;
   const job = daftar[w.no];
-  const rumah = NPCS_REGISTRY[id] ? NPCS_REGISTRY[id].defaultState : npc;
-  let tujuan = job.at;
-  if (job.at === 'rumah') tujuan = [rumah.x, rumah.y];
-  else if (npc.map === 'selecta_coban') tujuan = [rumah.x + job.at[0], rumah.y + job.at[1]]; // relatif dari tempatnya
+  const tujuan = job.at;
   w.path = cariRute(Math.round(w.x), Math.round(w.y), tujuan[0], tujuan[1]);
   w.job = malam ? { dir: 'down', teks: '🌙 Beristirahat' } : hujan ? { dir: 'down', teks: '☔ Berteduh' } : job;
   w.lama = 7 + Math.random() * 8;
@@ -288,7 +280,7 @@ function updateWalkers(dt) {
     if (w.job && w.job.gerak && Math.random() < dt * 0.35) {
       const [ox, oy] = ARAH[Math.floor(Math.random() * 4)];
       const x = npc.x + ox, y = npc.y + oy;
-      if (!isTileBlocked(x, y) && x > 0 && y > 0) w.path = [[x, y]];
+      if (bisaMelangkah(npc.x, npc.y, x, y) && x > 0 && y > 0) w.path = [[x, y]];
     }
     if (w.wait <= 0) kegiatanBaru(id, npc, w);
   }
@@ -353,8 +345,8 @@ function drawRain() {
   ctx.beginPath();
   const t = Date.now() / 2;
   for (let i = 0; i < 90; i++) {
-    const x = (i * 137) % canvas.width;
-    const y = (i * 89 + t) % canvas.height;
+    const x = (i * 137) % VW;
+    const y = (i * 89 + t) % VH;
     ctx.moveTo(x, y);
     ctx.lineTo(x - 3, y + 11);
   }
@@ -377,25 +369,28 @@ function draw() {
     updatePlayer(dt);
     updateWalkers(dt);
 
-    const fitScale = Math.max(1, canvas.width / worldPxW, canvas.height / worldPxH);
-    const viewW = canvas.width / fitScale;
-    const viewH = canvas.height / fitScale;
+    // jarak kamera: sekitar 9 petak dari atas ke bawah, sama di semua ukuran layar
+    const fitScale = Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))), VW / worldPxW, VH / worldPxH);
+    const viewW = VW / fitScale;
+    const viewH = VH / fitScale;
 
     const rawCamX = viewW / 2 - visualPlayer.x * tileSz - tileSz / 2;
     const rawCamY = viewH / 2 - visualPlayer.y * tileSz - tileSz / 2;
     const minCamX = Math.min(0, viewW - worldPxW);
     const minCamY = Math.min(0, viewH - worldPxH);
-    const camX = Math.round(Math.max(minCamX, Math.min(0, rawCamX)));
-    const camY = Math.round(Math.max(minCamY, Math.min(0, rawCamY)));
+    const halus = v => Math.round(v * fitScale * RASIO) / (fitScale * RASIO);
+    const camX = halus(Math.max(minCamX, Math.min(0, rawCamX)));
+    const camY = halus(Math.max(minCamY, Math.min(0, rawCamY)));
 
     const hrNum = Math.floor(state.minutes / 60);
     const isNight = hrNum >= 18 || hrNum < 5;
     const waveTick = Math.floor(Date.now() / 320);
 
+    ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = state.currentMap === 'alun_alun_batu' ? '#b59c84' : '#58b957';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, VW, VH);
     ctx.scale(fitScale, fitScale);
 
     if (activeMap && typeof activeMap.render === 'function') {
@@ -404,11 +399,11 @@ function draw() {
       renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
 
-    // Kotak target arah hadap (di bawah karakter)
-    const target = getTargetTile();
+    // Kotak target, hanya muncul bila ada yang bisa dikerjakan
+    const target = petakAksi();
     ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
+    if (target.aktif) ctx.strokeRect(camX + target.x * tileSz + 3, camY + target.y * tileSz + 3, tileSz - 6, tileSz - 6);
 
     // Raka & warga, yang lebih bawah digambar di depan
     const actors = [];
@@ -437,9 +432,10 @@ function draw() {
       const nx = camX + x * tileSz;
       const ny = camY + y * tileSz - (scale - 1) * 58;
       ctx.fillStyle = 'rgba(30, 16, 6, 0.85)';
-      ctx.fillRect(nx + 2, ny - 28, tileSz - 4, 12);
+      const lebarTag = npc.tag ? Math.max(40, npc.tag.length * 5.6 + 10) : 44;
+      ctx.fillRect(nx + tileSz / 2 - lebarTag / 2, ny - 29, lebarTag, 13);
       ctx.fillStyle = npc.tagColor || '#fde047';
-      ctx.font = 'bold 8px monospace';
+      ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
       const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
       ctx.fillText(label, nx + tileSz / 2, ny - 19);
@@ -473,14 +469,16 @@ function draw() {
 
     if (hrNum >= 15 && hrNum < 18) {
       ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, VW, VH);
     } else if (isNight) {
       ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, VW, VH);
     }
   } catch (err) {
+    ctx.restore();
+    ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0);
     ctx.fillStyle = '#1b261d';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = '#fde047';
     ctx.font = '12px monospace';
     ctx.fillText('Render error: ' + err.message, 16, 130);
@@ -584,5 +582,7 @@ window.addEventListener('keydown', e => {
   }
 });
 
+// simpanan lama bisa menaruh Raka di dalam benda padat
+amankanPosisi();
 if (typeof updateHUD === 'function') updateHUD();
 draw();

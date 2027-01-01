@@ -16,18 +16,71 @@
     '500000000000000005',
     '000000000000550005',
     '000000000000000005',
-    '555005555555555555'
+    '888008888888888888'
   ].map(row => row.split('').map(Number));
 
   const old = MAPS_REGISTRY.interior_kakek;
+  // batas halus: tiap angka hex = 4 kotak 12 piksel (1 = tidak bisa dilewati)
+  const mask = [
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff",
+    "fe0fffddffffffffff",
+    "f80fe001ffffffffff",
+    "f80fe001ffffffffff",
+    "f80fe001ffffffffff",
+    "f80fe001ffffffffff",
+    "f8000000000000001f",
+    "f8000000000000001f",
+    "f8000000000000001f",
+    "f8000000000000007f",
+    "f8000000000000007f",
+    "f80800000000fe001f",
+    "800800000000fe0001",
+    "800800000006fec001",
+    "800800000006fec07d",
+    "800800000006fec07d",
+    "800800000000fe007d",
+    "800800000000380001",
+    "800800000000380001",
+    "fff81fffffffffffff",
+    "fff81fffffffffffff",
+    "fff81fffffffffffff",
+    "fff81fffffffffffff"
+  ];
   registerMap('interior_kakek', {
     title: old.title,
     width: W,
     height: H,
     grid,
+    mask,
     solidTiles: [4, 5, 9],
     actorScale: 1.2,
-    onInteract: old.onInteract,
+    interaksi: [4, 5, 9],
+    onInteract(tile, x, y, s) {
+      if (tile !== 5) return old.onInteract(tile, x, y, s);
+      showToast(x === 8 ? 'Kulkas Kakek: dingin, tapi isinya tinggal es batu.' : x >= 11 && x <= 14 && y >= 5 ? 'Meja makan. Kopi tubruk masih hangat.' : x <= 1 ? 'Lemari tua Kakek, isinya kain batik dan foto lama.' : 'Perabot lama peninggalan Kakek.');
+      return true;
+    },
+    // ambang pintu digambar di depan Raka
+    actors(camX, camY) {
+      const c = document.getElementById('gameCanvas').getContext('2d');
+      return visualPlayer.y < 5.4 ? [] : [{ y: 99, draw() {
+        c.imageSmoothingEnabled = true;
+        c.drawImage(bg, 286, 578, 184, 32, camX + 143, camY + 289, 92, 16);
+      } }];
+    },
     onStep(nx, ny) {
       if (ny === H - 1) {
         switchMap('tanah_kakek', 15, 10);
@@ -61,5 +114,5 @@
 
   // Masuk rumah: Raka muncul di depan pintu
   const pindah = window.switchMap;
-  window.switchMap = (id, x, y) => (id === 'interior_kakek' ? pindah(id, 4, 7) : pindah(id, x, y));
+  window.switchMap = (id, x, y) => (id === 'interior_kakek' ? pindah(id, 3, 7) : pindah(id, x, y));
 })();

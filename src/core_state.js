@@ -170,6 +170,7 @@ function switchMap(targetMapId, spawnX, spawnY) {
   state.player.y = spawnY;
   visualPlayer.x = spawnX;
   visualPlayer.y = spawnY;
+  if (typeof amankanPosisi === 'function') amankanPosisi();
   saveGame();
   if (typeof updateHUD === 'function') updateHUD();
 }
@@ -272,6 +273,14 @@ function advanceTime(mins) {
 function sleepNextDay(isFainted = false) {
   state.day += 1;
   state.minutes = 360; // Reset ke 06:00 Pagi
+  // pingsan atau begadang di luar: bangun di samping kasur, bukan di tengah jalan
+  if (state.currentMap !== 'interior_kakek') {
+    closeModal();
+    switchMap('interior_kakek', 5, 5);
+    state.player.x = visualPlayer.x = 5;
+    state.player.y = visualPlayer.y = 5;
+    state.player.dir = 'down';
+  }
 
   let bonusNote = '';
   for (const id in state.npcs) {
