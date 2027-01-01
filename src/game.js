@@ -79,8 +79,8 @@ function uiOpen() {
 // Petak yang disentuh telapak kaki di posisi (x, y)
 function footTiles(x, y) {
   const out = [];
-  for (const dx of [-0.28, 0.28]) {
-    for (const dy of [-0.18, 0.22]) out.push([Math.round(x + dx), Math.round(y + dy)]);
+  for (const dx of [-0.18, 0.18]) {
+    for (const dy of [-0.08, 0.12]) out.push([Math.round(x + dx), Math.round(y + dy)]);
   }
   return out;
 }
@@ -145,65 +145,166 @@ function updatePlayer(dt) {
   }
 }
 
-// ---------- Warga yang berjalan-jalan ----------
-const WANDERERS = ['inara', 'indah'];
+// ---------- Warga beraktivitas seperti orang desa ----------
+// at: petak tujuan (dicarikan petak terdekat yang bisa diinjak), dir: arah hadap saat bekerja
+const KEGIATAN = {
+  desa_kakek: {
+    sari: [
+      { at: [24, 10], dir: 'down', teks: '🛒 Melayani warung' },
+      { at: [22, 12], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
+      { at: [26, 12], dir: 'up', teks: '📦 Menata dagangan' },
+      { at: [21, 13], dir: 'down', teks: '👋 Menyapa tetangga' }
+    ],
+    budi: [
+      { at: [31, 11], dir: 'up', teks: '📋 Cek papan kerja' },
+      { at: [36, 12], dir: 'right', teks: '🧺 Angkut hasil kebun' },
+      { at: [33, 8], dir: 'up', teks: '💧 Periksa irigasi' },
+      { at: [26, 14], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true }
+    ],
+    inara: [
+      { at: [15, 15], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
+      { at: [23, 11], dir: 'up', teks: '🛍️ Belanja di warung' },
+      { at: [21, 17], dir: 'down', teks: '🚶 Jalan santai' },
+      { at: [12, 9], dir: 'up', teks: '💬 Mampir ke tetangga' }
+    ],
+    kanaya: [
+      { at: [18, 7], dir: 'down', teks: '🪴 Menyiram tanaman', gerak: true },
+      { at: [25, 11], dir: 'up', teks: '🛍️ Belanja sayur' },
+      { at: [8, 11], dir: 'left', teks: '🌊 Duduk dekat sungai' },
+      { at: [19, 13], dir: 'right', teks: '🚶 Jalan-jalan' }
+    ]
+  },
+  selecta_coban: {
+    indah: [
+      { at: 'rumah', dir: 'down', teks: '📝 Menulis catatan' },
+      { at: [-3, 1], dir: 'left', teks: '🌿 Meneliti tanaman', gerak: true },
+      { at: [3, 0], dir: 'up', teks: '⛰️ Menikmati pemandangan' },
+      { at: [0, 3], dir: 'down', teks: '🚶 Jalan santai' }
+    ]
+  },
+  interior_kakek: {
+    inara: [
+      { at: [12, 4], dir: 'up', teks: '🍳 Memasak' },
+      { at: [5, 4], dir: 'left', teks: '🛏️ Merapikan kasur' },
+      { at: [9, 6], dir: 'down', teks: '🧹 Menyapu', gerak: true },
+      { at: [10, 6], dir: 'right', teks: '☕ Membuat teh' }
+    ]
+  }
+};
 const walkers = {};
+const ARAH = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']];
 
 function walker(id) {
   const npc = state.npcs[id];
   let w = walkers[id];
-  if (!w || w.map !== npc.map || Math.hypot(w.x - npc.x, w.y - npc.y) > 1.5) {
-    w = walkers[id] = { map: npc.map, x: npc.x, y: npc.y, dir: 'down', wait: 1 + Math.random() * 2, dist: 0, moving: false, waveUntil: 0 };
+  if (!w || w.map !== npc.map || Math.hypot(w.x - npc.x, w.y - npc.y) > 1.6) {
+    w = walkers[id] = { map: npc.map, x: npc.x, y: npc.y, dir: 'down', path: [], no: -1, job: null, wait: 1 + Math.random() * 3, dist: 0, moving: false, waveUntil: 0 };
   }
   return w;
 }
 
+// Cari rute ke petak yang paling dekat dengan tujuan
+function cariRute(x, y, tx, ty) {
+  const map = getActiveMap();
+  const exit = (cx, cy) => cx <= 0 || cy <= 0 || cx >= map.width - 1 || cy >= map.height - 1;
+  const asal = new Map([[`${x},${y}`, null]]);
+  const antre = [[x, y]];
+  let best = [x, y], jarak = Math.hypot(tx - x, ty - y);
+  for (let i = 0; i < antre.length && asal.size < 900; i++) {
+    const [cx, cy] = antre[i];
+    const d = Math.hypot(tx - cx, ty - cy);
+    if (d < jarak) { best = [cx, cy]; jarak = d; }
+    for (const [ox, oy] of ARAH) {
+      const nx = cx + ox, ny = cy + oy;
+      if (asal.has(`${nx},${ny}`) || exit(nx, ny) || isTileBlocked(nx, ny)) continue;
+      asal.set(`${nx},${ny}`, [cx, cy]);
+      antre.push([nx, ny]);
+    }
+  }
+  const rute = [];
+  for (let c = best; asal.get(c.join()); c = asal.get(c.join())) rute.unshift(c);
+  return rute;
+}
+
+function kegiatanBaru(id, npc, w) {
+  const daftar = (KEGIATAN[npc.map] || {})[id];
+  if (!daftar) return;
+  const malam = state.minutes >= 20 * 60 || state.minutes < 5 * 60;
+  const hujan = state.weather === 'hujan' && npc.map !== 'interior_kakek';
+  if (malam || hujan) w.no = 0;
+  else w.no = w.no < 0 ? Math.floor(Math.random() * daftar.length) : (w.no + 1 + Math.floor(Math.random() * (daftar.length - 1))) % daftar.length;
+  const job = daftar[w.no];
+  const rumah = NPCS_REGISTRY[id] ? NPCS_REGISTRY[id].defaultState : npc;
+  let tujuan = job.at;
+  if (job.at === 'rumah') tujuan = [rumah.x, rumah.y];
+  else if (npc.map === 'selecta_coban') tujuan = [rumah.x + job.at[0], rumah.y + job.at[1]]; // relatif dari tempatnya
+  w.path = cariRute(Math.round(w.x), Math.round(w.y), tujuan[0], tujuan[1]);
+  w.job = malam ? { dir: 'down', teks: '🌙 Beristirahat' } : hujan ? { dir: 'down', teks: '☔ Berteduh' } : job;
+  w.lama = 7 + Math.random() * 8;
+  w.wait = w.lama;
+}
+
 function updateWalkers(dt) {
-  for (const id of WANDERERS) {
+  for (const id in state.npcs) {
     const npc = state.npcs[id];
-    if (!npc || npc.map !== state.currentMap) continue;
+    if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
+    npc.map = npc.map || 'desa_kakek';
     const w = walker(id);
-    const dx = npc.x - w.x, dy = npc.y - w.y;
-    const d = Math.hypot(dx, dy);
     w.moving = false;
     if (uiOpen()) continue;
 
-    if (d > 0.01) {
-      const step = Math.min(d, 1.3 * dt);
-      w.x += dx / d * step;
-      w.y += dy / d * step;
-      w.dist += step;
-      w.moving = true;
+    // berhenti dan menoleh bila Raka mendekat
+    const px = visualPlayer.x - w.x, py = visualPlayer.y - w.y;
+    if (Math.hypot(px, py) < 1.5) {
+      w.dir = Math.abs(px) > Math.abs(py) ? (px > 0 ? 'right' : 'left') : (py > 0 ? 'down' : 'up');
+      w.dekat = true;
       continue;
     }
+    w.dekat = false;
 
-    // berhenti dan menoleh bila Raka dekat
-    const px = visualPlayer.x - w.x, py = visualPlayer.y - w.y;
-    if (Math.hypot(px, py) < 1.9) {
-      w.dir = Math.abs(px) > Math.abs(py) ? (px > 0 ? 'right' : 'left') : (py > 0 ? 'down' : 'up');
-      w.wait = 1.5;
+    const next = w.path[0];
+    if (next) {
+      const dx = next[0] - w.x, dy = next[1] - w.y;
+      const d = Math.hypot(dx, dy);
+      const step = Math.min(d, 1.5 * dt);
+      if (d > 0.001) {
+        w.x += dx / d * step;
+        w.y += dy / d * step;
+        w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+        w.dist += step;
+        w.moving = true;
+      }
+      if (d - step < 0.01) {
+        w.path.shift();
+        npc.x = next[0];
+        npc.y = next[1];
+        if (!w.path.length) w.dir = (w.job && w.job.dir) || w.dir;
+      }
       continue;
     }
 
     w.wait -= dt;
-    if (w.wait > 0 || npc.married) continue;
-    const home = NPCS_REGISTRY[id].defaultState;
-    const map = getActiveMap();
-    const options = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']].filter(([ox, oy]) => {
+    // pekerjaan yang butuh bergeser: pindah satu petak sesekali
+    if (w.job && w.job.gerak && Math.random() < dt * 0.35) {
+      const [ox, oy] = ARAH[Math.floor(Math.random() * 4)];
       const x = npc.x + ox, y = npc.y + oy;
-      return Math.abs(x - home.x) <= 2 && Math.abs(y - home.y) <= 2
-        && !isTileBlocked(x, y) && map.grid[y][x] === map.grid[home.y][home.x]
-        && Math.hypot(visualPlayer.x - x, visualPlayer.y - y) > 1.2;
-    });
-    if (!options.length) { w.wait = 2; continue; }
-    // cenderung melanjutkan arah yang sama agar jalannya wajar
-    const same = options.find(o => o[2] === w.dir);
-    const [ox, oy, dir] = same && Math.random() < 0.6 ? same : options[Math.floor(Math.random() * options.length)];
-    npc.x += ox;
-    npc.y += oy;
-    w.dir = dir;
-    w.wait = Math.random() < 0.55 ? 0 : 1.5 + Math.random() * 3;
+      if (!isTileBlocked(x, y) && x > 0 && y > 0) w.path = [[x, y]];
+    }
+    if (w.wait <= 0) kegiatanBaru(id, npc, w);
   }
+}
+
+// Balon kegiatan di atas kepala (tampil bila Raka cukup dekat)
+function drawKegiatan(w, cx, top) {
+  if (!w.job || w.moving || w.path.length || w.dekat) return;
+  if (Math.hypot(visualPlayer.x - w.x, visualPlayer.y - w.y) > 9) return;
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'center';
+  const lebar = ctx.measureText(w.job.teks).width + 10;
+  ctx.fillStyle = 'rgba(255,248,230,0.95)';
+  ctx.fillRect(cx - lebar / 2, top, lebar, 14);
+  ctx.fillStyle = '#3b1d0a';
+  ctx.fillText(w.job.teks, cx, top + 10);
 }
 
 // ---------- Pilih gambar sesuai gerakan ----------
@@ -314,20 +415,22 @@ function draw() {
     for (const id in state.npcs) {
       const npc = state.npcs[id];
       if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
-      const w = WANDERERS.includes(id) ? walker(id) : null;
+      const w = walker(id);
       let img = SPRITES[id];
-      if (w && window.ANIM && ANIM[id]) {
+      if (window.ANIM && ANIM[id]) {
         img = Date.now() < w.waveUntil ? ANIM[id].wave : animFrame(ANIM[id], w.dir, w.moving, w.dist);
       }
-      actors.push({ npc, img, x: w ? w.x : npc.x, y: w ? w.y : npc.y, moving: !!(w && w.moving), dist: w ? w.dist : 0 });
+      // warga tanpa gambar langkah (Sari, Budi) diberi ayunan kecil saat berjalan
+      const ayun = w.moving && !(window.ANIM && ANIM[id]) ? Math.abs(Math.sin(w.dist * 6)) * 0.08 : 0;
+      actors.push({ npc, w, img, ayun, x: w.x, y: w.y });
     }
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     actors.sort((a, b) => a.y - b.y);
 
     const scale = (activeMap && activeMap.actorScale) || 1;
-    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + a.y * tileSz, scale);
+    for (const a of actors) drawActor(a.img, camX + a.x * tileSz, camY + (a.y - (a.ayun || 0)) * tileSz, scale);
 
-    for (const { npc, x, y } of actors) {
+    for (const { npc, w, x, y } of actors) {
       if (!npc) continue;
       const nx = camX + x * tileSz;
       const ny = camY + y * tileSz - (scale - 1) * 58;
@@ -338,6 +441,7 @@ function draw() {
       ctx.textAlign = 'center';
       const label = npc.married ? `${npc.tag || npc.name.toUpperCase()}♥` : (npc.tag || npc.name.toUpperCase());
       ctx.fillText(label, nx + tileSz / 2, ny - 19);
+      drawKegiatan(w, nx + tileSz / 2, ny - 43);
     }
 
     // Partikel & Teks Melayang
