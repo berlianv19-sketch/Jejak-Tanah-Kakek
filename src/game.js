@@ -163,7 +163,7 @@ const KEGIATAN = {
     inara: [
       { at: [9, 12], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
       { at: [17, 15], dir: 'up', teks: '🛍️ Belanja di warung' },
-      { at: [3, 14], dir: 'down', teks: '🌉 Melihat sungai' },
+      { at: [10, 22], dir: 'left', teks: '🌉 Melihat sungai' },
       { at: [13, 14], dir: 'up', teks: '💬 Mampir ke tetangga' }
     ],
     kanaya: [
@@ -220,9 +220,9 @@ function cariRute(x, y, tx, ty) {
 }
 
 function kegiatanBaru(id, npc, w) {
-  const plugin = NPCS_REGISTRY[id], daftar = (plugin && plugin.kegiatan && plugin.kegiatan(npc.map)) || (KEGIATAN[npc.map] || {})[id];
+  const plugin = NPCS_REGISTRY[id], rumah = window.kegiatanWarga && kegiatanWarga(id, npc.map), daftar = rumah || (plugin && plugin.kegiatan && plugin.kegiatan(npc.map)) || (KEGIATAN[npc.map] || {})[id];
   if (!daftar) return;
-  const malam = state.minutes >= 20 * 60 || state.minutes < 5 * 60;
+  const malam = !rumah && (state.minutes >= 20 * 60 || state.minutes < 5 * 60);
   const hujan = state.weather === 'hujan' && !getActiveMap().dalam;
   if (malam || hujan) w.no = 0;
   else w.no = w.no < 0 ? Math.floor(Math.random() * daftar.length) : (w.no + 1 + Math.floor(Math.random() * (daftar.length - 1))) % daftar.length;
