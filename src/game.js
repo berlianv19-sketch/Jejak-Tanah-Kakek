@@ -150,29 +150,29 @@ function updatePlayer(dt) {
 const KEGIATAN = {
   desa_kakek: {
     sari: [
-      { at: [24, 10], dir: 'down', teks: '🛒 Melayani warung' },
-      { at: [22, 12], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
-      { at: [26, 12], dir: 'up', teks: '📦 Menata dagangan' },
-      { at: [21, 13], dir: 'down', teks: '👋 Menyapa tetangga' }
+      { at: [19, 12], dir: 'down', teks: '🛒 Melayani warung' },
+      { at: [21, 9], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
+      { at: [17, 13], dir: 'up', teks: '📦 Menata dagangan' },
+      { at: [20, 6], dir: 'down', teks: '👋 Menyapa tetangga' }
     ],
     budi: [
-      { at: [31, 11], dir: 'up', teks: '📋 Cek papan kerja' },
-      { at: [36, 12], dir: 'right', teks: '🧺 Angkut hasil kebun' },
-      { at: [33, 8], dir: 'up', teks: '💧 Periksa irigasi' },
-      { at: [26, 14], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true }
+      { at: [10, 11], dir: 'up', teks: '📋 Cek papan kerja' },
+      { at: [13, 12], dir: 'right', teks: '🧺 Angkut hasil kebun' },
+      { at: [6, 10], dir: 'left', teks: '💧 Periksa irigasi' },
+      { at: [5, 12], dir: 'down', teks: '🔨 Betulkan jembatan', gerak: true }
     ],
     inara: [
-      { at: [15, 15], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
-      { at: [23, 11], dir: 'up', teks: '🛍️ Belanja di warung' },
-      { at: [21, 17], dir: 'down', teks: '🚶 Jalan santai' },
-      { at: [12, 9], dir: 'up', teks: '💬 Mampir ke tetangga' }
+      { at: [13, 19], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
+      { at: [15, 13], dir: 'up', teks: '🛍️ Belanja di warung' },
+      { at: [20, 16], dir: 'down', teks: '🚶 Jalan santai' },
+      { at: [26, 20], dir: 'up', teks: '💬 Mampir ke tetangga' }
     ],
     kanaya: [
-      { at: [18, 7], dir: 'down', teks: '🪴 Menyiram tanaman', gerak: true },
-      { at: [25, 11], dir: 'up', teks: '🛍️ Belanja sayur' },
-      { at: [8, 11], dir: 'left', teks: '🌊 Duduk dekat sungai' },
-      { at: [19, 13], dir: 'right', teks: '🚶 Jalan-jalan' }
-    ]
+      { at: [27, 6], dir: 'down', teks: '🪴 Menyiram tanaman', gerak: true },
+      { at: [20, 12], dir: 'left', teks: '🛍️ Belanja sayur' },
+      { at: [6, 12], dir: 'left', teks: '🌊 Duduk dekat sungai' },
+      { at: [34, 12], dir: 'right', teks: '🚶 Jalan-jalan' }
+    ],
   },
   selecta_coban: {
     indah: [
