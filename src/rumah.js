@@ -30,7 +30,7 @@
     onInteract: old.onInteract,
     onStep(nx, ny) {
       if (ny === H - 1) {
-        switchMap('desa_kakek', 5, 3);
+        switchMap('tanah_kakek', 15, 10);
         showToast('Keluar ke halaman Gubuk Kakek.');
       }
     },

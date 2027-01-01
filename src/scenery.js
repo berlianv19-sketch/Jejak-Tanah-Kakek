@@ -161,7 +161,6 @@
     })
   };
   const DECOR = {
-    desa_kakek: [['lamp', 10, 3], ['lamp', 13, 8], ['bench', 14, 6], ['flower', 8, 3], ['flower', 9, 3], ['flower', 17, 6], ['flower', 18, 6], ['bin', 19, 3]],
     alun_alun_batu: [['lamp', 2, 9], ['lamp', 8, 9], ['lamp', 15, 9], ['lamp', 21, 9], ['bench', 5, 9], ['bench', 18, 9], ['bin', 12, 9],
       ['flower', 8, 3], ['flower', 9, 3], ['flower', 10, 3], ['flower', 11, 3], ['flower', 12, 3], ['flower', 13, 3]],
     jatim_park_bns: [['lamp', 10, 4], ['lamp', 13, 4], ['lamp', 10, 8], ['lamp', 13, 8], ['bench', 6, 7], ['flower', 18, 7], ['flower', 19, 7], ['bin', 7, 4]],
@@ -205,7 +204,6 @@
       });
     };
   }
-  wrap('desa_kakek');
   wrap('selecta_coban');
   wrap('jatim_park_bns');
   wrap('alun_alun_batu', drawStation);
@@ -244,7 +242,7 @@
     g.textAlign = 'center';
     g.font = 'bold 18px monospace';
     PLACES.forEach(p => {
-      const here = state.currentMap === p.id || (p.id === 'desa_kakek' && state.currentMap === 'interior_kakek');
+      const here = state.currentMap === p.id || (p.id === 'desa_kakek' && state.currentMap.endsWith('_kakek'));
       const text = (here ? '📍 ' : '') + p.name;
       const w = g.measureText(text).width + 12;
       g.fillStyle = here ? '#fde047' : '#fff3d6';

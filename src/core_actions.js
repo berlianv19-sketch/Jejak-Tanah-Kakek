@@ -289,7 +289,7 @@ function performInteract() {
   }
 
   // 3. Interaksi Khusus Desa Warisan Kakek
-  if (state.currentMap === 'desa_kakek') {
+  if (['desa_kakek', 'tanah_kakek', 'kebun_kakek'].includes(state.currentMap)) {
     // Pintu Gubuk Kakek -> Masuk ke Interior Rumah 2.5D
     if (tile === 4) {
       playSfx('pop');
