@@ -102,7 +102,7 @@ function updatePlayer(dt) {
   }
   let len = Math.hypot(ix, iy);
   gait.moving = false;
-  if (!len || uiOpen()) { gait.dist = 0; return; }
+  if (!len || uiOpen() || KERJA.sibuk()) { gait.dist = 0; return; }
   if (len > 1) { ix /= len; iy /= len; len = 1; }
 
   // arah hadap, dengan sedikit toleransi saat diagonal
@@ -319,6 +319,9 @@ function animFrame(anim, dir, moving, dist) {
 function getRakaSprite() {
   if (visualPlayer.actionTimer > 0) {
     visualPlayer.actionTimer -= frameStep;
+    const gerak = KERJA.gambar();
+    if (visualPlayer.actionTimer <= 0) visualPlayer.aksi = null;
+    if (gerak) return gerak;
     return SPRITES.raka_hoe || SPRITES.raka_down_0;
   }
   if (window.ANIM && ANIM.raka) return animFrame(ANIM.raka, state.player.dir, gait.moving, gait.dist);
@@ -341,27 +344,13 @@ function drawActor(img, x, y, scale = 1) {
   ctx.imageSmoothingEnabled = img.width > 60;
   // gambar pose bisa lebih lebar dari 100x120; kepala selalu di tengah gambar
   const lebar = img.width < 90 ? 50 : img.width / 2, tinggi = img.width < 90 ? 60 : img.height / 2;
-  ctx.drawImage(img, x + 24 - lebar / 2, y + 46 - tinggi, lebar, tinggi);
+  ctx.drawImage(img, x + 24 - lebar / 2, y + 46 + (img.bawah || 0) / 2 - tinggi, lebar, tinggi);
   ctx.restore();
   ctx.imageSmoothingEnabled = false;
 }
 
 let lastFrame = performance.now();
 let frameStep = 1; // 1 = satu frame pada 60 fps
-
-function drawRain() {
-  ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  const t = Date.now() / 2;
-  for (let i = 0; i < 90; i++) {
-    const x = (i * 137) % VW;
-    const y = (i * 89 + t) % VH;
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - 3, y + 11);
-  }
-  ctx.stroke();
-}
 
 // Warna langit berubah perlahan dari fajar sampai malam: [menit, r, g, b, pekat]
 const LANGIT = [[0, 15, 23, 42, 0.46], [285, 15, 23, 42, 0.44], [330, 70, 60, 110, 0.28], [385, 255, 170, 90, 0.12], [450, 255, 190, 120, 0],
@@ -419,6 +408,8 @@ function draw() {
       renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
 
+    if (window.SUASANA) SUASANA.bawah(ctx, activeMap, state.currentMap, camX, camY, viewW, viewH);
+
     // Kotak target, hanya muncul bila ada yang bisa dikerjakan
     const target = petakAksi();
     ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
@@ -449,6 +440,7 @@ function draw() {
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     // hewan & pohon milik peta ikut diurutkan supaya tumpang tindihnya benar
     if (activeMap && activeMap.actors) actors.push(...activeMap.actors(camX, camY, uiOpen()));
+    if (window.LAPISAN) actors.push(...LAPISAN.actors(state.currentMap, actors, camX, camY, viewW, viewH));
     actors.sort((a, b) => a.y - b.y);
 
     const scale = (activeMap && activeMap.actorScale) || 1;
@@ -468,6 +460,8 @@ function draw() {
       ctx.fillText(label, nx + tileSz / 2, ny - 19);
       drawKegiatan(w, nx + tileSz / 2, ny - 43);
     }
+
+    if (window.SUASANA) SUASANA.atas(ctx, activeMap, state.currentMap, camX, camY, viewW, viewH);
 
     // Partikel & Teks Melayang
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -492,13 +486,8 @@ function draw() {
 
     ctx.restore();
 
-    if (state.weather === 'hujan' && !(activeMap && activeMap.dalam)) drawRain();
-
     const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
-    if (langit) {
-      ctx.fillStyle = langit;
-      ctx.fillRect(0, 0, VW, VH);
-    }
+    SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
   } catch (err) {
     ctx.restore();
     ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0);
@@ -555,6 +544,7 @@ document.addEventListener('visibilitychange', releaseStick);
 // Aksi: warga di depan Raka bisa disapa walau posisinya tidak pas satu petak
 function pressAction() {
   if (['menu-utama', 'mini'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); })) return;
+  if (KERJA.sibuk()) return; // selesaikan dulu gerakan sebelumnya
   if (!uiOpen()) {
     const face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
     let best = null, bestDist = 1.45;

@@ -57,7 +57,7 @@
     gambar(ctx, camX, camY) {
       for (const k of pakai()) {
         const p = PETAK[k], g = muat(k);
-        if (g.complete && g.width) ctx.drawImage(g, camX + p.x * TILE, camY + p.y * TILE, p.w * TILE, p.h * TILE);
+        if (g.complete && g.width) ctx.drawImage(window.SUASANA ? SUASANA.potongan(k, g) : g, camX + p.x * TILE, camY + p.y * TILE, p.w * TILE, p.h * TILE);
       }
     },
     jumlah: () => state.rumah - 1 + ids.filter(id => state.kandang[id] > 1).length

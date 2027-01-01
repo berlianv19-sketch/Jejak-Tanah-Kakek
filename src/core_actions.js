@@ -126,17 +126,23 @@ function doJob(id, cost, minutes, pay) {
 
 function fish(x, y) {
   if (!consumeStamina(10)) return;
-  visualPlayer.actionTimer = 14;
   playSfx('water');
-  if (Math.random() < 0.72) {
-    state.inventory.fish += 1;
-    spawnParticles(x, y, '#38bdf8', 12);
-    spawnFloatingText(x, y, '+1 Ikan Segar!', '#38bdf8');
-    showToast('Dapat 1 ikan segar!');
-  } else {
-    spawnFloatingText(x, y, 'Belum dapat...', '#cbd5e1');
-    showToast('Ikannya lepas! Coba pancing lagi.');
-  }
+  const dapat = Math.random() < 0.72;
+  KERJA.mulai('pancing', 130, dapat ? 1 : 0);
+  if (dapat) state.inventory.fish += 1;
+  // hasilnya diumumkan saat joran ditarik
+  setTimeout(() => {
+    if (dapat) {
+      playSfx('coin');
+      spawnParticles(x, y, '#38bdf8', 12);
+      spawnFloatingText(x, y, '+1 Ikan Segar!', '#38bdf8');
+      showToast('Dapat 1 ikan segar!');
+    } else {
+      spawnFloatingText(x, y, 'Belum dapat...', '#cbd5e1');
+      showToast('Ikannya lepas! Coba pancing lagi.');
+    }
+    updateHUD();
+  }, 1700);
   advanceTime(30);
 }
 
@@ -374,7 +380,7 @@ function performInteract() {
           state.inventory.crops[plot.crop] += 1;
           delete state.farmPlots[key];
           catat('panen');
-          visualPlayer.actionTimer = 12;
+          KERJA.mulai('panen', 72, INFO[plot.crop] ? plot.crop : 'bayam');
           playSfx('coin');
           spawnParticles(target.x, target.y, '#fde047', 14);
           spawnFloatingText(target.x, target.y, `+1 ${cropInfo.name}!`, '#4ade80');
@@ -392,7 +398,7 @@ function performInteract() {
         }
         if (!consumeStamina(state.upgrades.hoe ? 3 : 6)) return;
         state.farmPlots[key] = { tilled: true, watered: state.weather === 'hujan', crop: null, age: 0 };
-        visualPlayer.actionTimer = 14;
+        KERJA.mulai('cangkul', 46);
         advanceTime(15);
         playSfx('hoe');
         spawnParticles(target.x, target.y, '#b45309', 10);
@@ -421,7 +427,7 @@ function performInteract() {
         plot.crop = seedType;
         catat('tanam');
         plot.age = 0;
-        visualPlayer.actionTimer = 10;
+        KERJA.mulai('tanam', 40);
         advanceTime(10);
         playSfx('pop');
         spawnParticles(target.x, target.y, '#4ade80', 10);
@@ -438,7 +444,7 @@ function performInteract() {
         }
         if (!consumeStamina(4)) return;
         targets.forEach(p => { p.watered = true; });
-        visualPlayer.actionTimer = 12;
+        KERJA.mulai('siram', 52);
         advanceTime(10);
         playSfx('water');
         spawnParticles(target.x, target.y, '#38bdf8', 12);

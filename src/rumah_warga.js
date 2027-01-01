@@ -6,13 +6,25 @@
   // isi: ruangan di rumah.js, dinding: warna cat, tanda: letak papan nama (petak), depan: petak di depan pintu
   const RUMAH = {
     robin: { nama: 'Rumah Robin', warga: ['robin'], isi: 'r2', dinding: [214, 190, 160], depan: [10, 9], ucap: 'Maaf berantakan, serbuk kayunya belum sempat kusapu.' },
-    inara: { nama: 'Rumah Inara', warga: ['inara'], isi: 'r3', dinding: [188, 212, 240], depan: [13, 18], ucap: 'Masuk, Raka! Tehnya baru saja kuseduh.' },
-    kanaya: { nama: 'Rumah Kanaya', warga: ['kanaya'], isi: 'r2', dinding: [222, 198, 240], depan: [28, 15], ucap: 'Eh, Raka! Duduk dulu, aku ambilkan camilan.' },
+    inara: { nama: 'Rumah Inara', warga: ['inara'], isi: 'r3', dinding: [188, 212, 240], depan: [13, 18], ucap: 'Masuk, Raka! Maaf banyak kamera, ini studio fotoku.' },
+    kanaya: { nama: 'Rumah Kanaya', warga: ['kanaya'], isi: 'r2', dinding: [222, 198, 240], depan: [28, 15], ucap: 'Eh, Raka! Anggap saja rumah sendiri, aku ambilkan camilan.' },
     sari: { nama: 'Rumah Sari & Budi', warga: ['sari', 'budi'], isi: 'r3', dinding: [250, 214, 176], depan: [19, 23], ucap: 'Ayo makan dulu, Nak Raka. Jangan sungkan.' },
     rafly: { nama: 'Rumah Rafly', warga: ['rafly'], isi: 'r2', dinding: [240, 222, 150], depan: [26, 23], ucap: 'Santai saja, Rak. Kambingnya sudah tidur semua.' },
     indah: { nama: 'Rumah Indah', warga: ['indah'], isi: 'r3', dinding: [176, 226, 212], depan: [1, 23], ucap: 'Selamat datang. Dari sini suara sungainya terdengar, lho.' },
     angel: { nama: 'Penginapan Angel & Zahra', warga: ['angel', 'zahra'], isi: 'r4', dinding: [248, 206, 208], depan: [3, 30], ucap: 'Asyik, ada tamu! Lihat foto-foto liburan kami, yuk.' }
   };
+  // rumah yang punya ruangan sendiri (rumah_khas.js): kegiatan pemilik, tempat tidurnya, dan kata-kata perabotnya
+  const KHAS = {
+    robin: { tidur: 'bangku', kerja: [['mejakerja', '🪚 Menghaluskan kayu', 'up'], ['perapian', '🔥 Menghangatkan badan', 'right'], ['meja', '📐 Menggambar denah'], ['papan', '🪵 Memilih papan', 'left']],
+      kata: { papan: 'Papan kayu pinus, sudah diserut halus.', mejakerja: 'Meja kerja Robin. Tang, palu, dan serutan berjajar rapi.', bangku: 'Bangku panjang buatan Robin sendiri. Kokoh!', perapian: 'Tungku besi. Hangat sekali untuk malam di Batu.', tumpukan: 'Sisa kayu untuk bahan mainan anak-anak desa.' } },
+    rafly: { tidur: 'jerami', kerja: [['kaleng', '🥛 Menakar susu', 'left'], ['jerami', '🌾 Merapikan jerami', 'up'], ['rak', '🧴 Menata obat ternak', 'right'], ['meja', '🍵 Minum teh']],
+      kata: { kaleng: 'Kaleng susu segar, siap dikirim ke KUD besok pagi.', garpu: 'Garpu jerami. Gagangnya sudah mengilap karena sering dipakai.', jerami: 'Jerami kering. Empuk dan harum matahari.', kotak: 'Kotak es berisi vaksin ternak.', rak: 'Rak vitamin dan obat ternak. Semuanya diberi label.', sepatu: 'Sepatu bot Rafly. Masih ada lumpurnya.' } },
+    kanaya: { tidur: 'kasur', kerja: [['rak', '📚 Memilih buku', 'up'], ['lemari', '👗 Merapikan baju', 'up'], ['cermin', '🪞 Bercermin', 'up'], ['tanaman1', '🪴 Menyiram tanaman', 'left']],
+      kata: { tanaman1: 'Tanaman hias Kanaya. Daunnya selalu dilap setiap pagi.', rak: 'Rak novel Kanaya. Separuhnya kisah tentang desa.', lemari: 'Lemari baju. Rapi dan wangi lavender.', cermin: 'Cermin tinggi. Raka merapikan rambutnya sebentar.' } },
+    inara: { tidur: 'mejabelajar', kerja: [['mejabelajar', '💻 Mengedit foto', 'right'], ['tripod3', '📷 Menyetel kamera'], ['tas', '🎒 Menyiapkan tas', 'up'], ['meja', '🍵 Minum teh']],
+      kata: { tripod1: 'Kamera besar di atas tripod. Jangan sampai tersenggol!', tripod2: 'Tripod kecil untuk memotret bunga dari dekat.', tripod3: 'Kamera perekam. Lampu kecilnya berkedip.', kamera: 'Kamera kesayangan Inara.', mejabelajar: 'Laptop Inara. Ada foto kebun Kakek di layarnya.', tas: 'Ransel dan tas kamera, siap dibawa keliling Batu.' } }
+  };
+  const ruang = k => (window.RUANG_KHAS && RUANG_KHAS[k]) || DATA_RUMAH[RUMAH[k].isi];
   const rumahnya = {};
   for (const k in RUMAH) RUMAH[k].warga.forEach(id => { rumahnya[id] = k; });
   const peta = k => `rumah_${k}`;
@@ -43,7 +55,7 @@
   function aksi(k, tile, x, y) {
     const m = MAPS_REGISTRY[peta(k)], nama = m.benda(x, y), R = RUMAH[k], t = tuan(k), pemilik = state.npcs[t || R.warga[0]];
     if (tile === 4) showToast(`Kasur ${pemilik.name}. Raka tidur di rumah Kakek saja, ya.`);
-    else if (['meja', 'sofa', 'mejakopi', 'kompor', 'dapur', 'kursi1', 'kursi2'].includes(nama)) {
+    else if (['meja', 'sofa', 'mejakopi', 'kompor', 'dapur', 'kursi1', 'kursi2', 'bantal'].includes(nama)) {
       if (!t) showToast(`${pemilik.name} sedang keluar. Datang lagi malam hari, ya.`);
       else if (state.daily.picked[`tamu_${k}`]) showToast(`Hari ini sudah bertamu di ${R.nama}.`);
       else {
@@ -56,14 +68,14 @@
         openModal(pemilik.name, `"${R.ucap}"\n🍵 Minum teh dan makan camilan bersama. Stamina +15, makin akrab!`, [], potretWarga(t), pemilik.hearts);
       }
     } else if (tile === 16) showToast(`📺 ${ramalanBesok() === 'hujan' ? 'Siaran cuaca: besok diperkirakan hujan.' : 'Siaran cuaca: besok diperkirakan cerah.'}`);
-    else showToast(nama === 'mandi' ? 'Kamar mandinya wangi dan bersih.' : `Perabot ${R.nama} tertata rapi.`);
+    else showToast((KHAS[k] && ruang(k) !== DATA_RUMAH[RUMAH[k].isi] && KHAS[k].kata[nama]) || (nama === 'mandi' ? 'Kamar mandinya wangi dan bersih.' : `Perabot ${R.nama} tertata rapi.`));
     return true;
   }
 
   for (const k in RUMAH) {
-    const d = DATA_RUMAH[RUMAH[k].isi];
+    const d = ruang(k), khas = d !== DATA_RUMAH[RUMAH[k].isi];
     let gambar = null;
-    buatRuang(peta(k), peta(k), Object.defineProperty({ ...d }, 'img', { get: () => gambar || (gambar = cat(d, RUMAH[k].dinding)) }), {
+    buatRuang(peta(k), peta(k), khas ? d : Object.defineProperty({ ...d }, 'img', { get: () => gambar || (gambar = cat(d, RUMAH[k].dinding)) }), {
       judul: RUMAH[k].nama, skala: 1.7,
       aksi: (tile, x, y) => aksi(k, tile, x, y),
       keluar() { switchMap('desa_kakek', ...RUMAH[k].depan); state.player.dir = 'down'; showToast(`Keluar dari ${RUMAH[k].nama}.`); }
@@ -91,7 +103,8 @@
   // ---------- Kegiatan di dalam rumah ----------
   const tidur = () => state.minutes >= 22 * 60 || state.minutes < 5 * 60;
   const tempat = (k, urut) => {
-    const m = MAPS_REGISTRY[peta(k)], punya = n => DATA_RUMAH[RUMAH[k].isi].objek.some(o => o[0] === n), T = (n, teks, dir = 'down') => ({ at: m.dekat(n), dir, teks });
+    const m = MAPS_REGISTRY[peta(k)], punya = n => ruang(k).objek.some(o => o[0] === n), T = (n, teks, dir = 'down') => ({ at: m.dekat(n), dir, teks });
+    if (KHAS[k] && punya(KHAS[k].tidur) && punya(KHAS[k].kerja[0][0])) return tidur() ? [T(KHAS[k].tidur, '💤 Mengantuk')] : KHAS[k].kerja.map(a => T(...a));
     if (tidur()) return [T(urut && punya('sofa') ? 'sofa' : 'kasur', '💤 Mengantuk')];
     const daftar = [T('kompor', '🍳 Memasak', 'up'), T(punya('tv') ? 'tv' : 'meja', '📺 Menonton TV'), T('meja', '🍵 Minum teh'), T('lemari', '👕 Merapikan baju', 'up')];
     if (punya('mejabelajar')) daftar.push(T('mejabelajar', '📖 Membaca', 'up'));

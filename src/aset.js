@@ -182,6 +182,7 @@
     const H = grid.length, W = grid[0].length;
     registerMap(id, {
       title: o.title, width: W, height: H, grid, mask: o.mask, interaksi: o.interaksi, solidTiles: [], actorScale: 1,
+      lampu: o.objek.filter(b => b[0].startsWith('lampu')).map(([, x, y, s]) => [x * K, (y - 68 * (s || 1)) * K]), // dipakai suasana.js
       onStep: o.onStep, onInteract: o.onInteract,
       render(ctx, camX, camY) {
         ctx.imageSmoothingEnabled = true;

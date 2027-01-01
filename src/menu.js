@@ -142,7 +142,7 @@
   } };
 
   // ---------- Atur ----------
-  const atur = window.atur = Object.assign({ musik: 60, efek: true, waktu: true }, state.atur || {});
+  const atur = window.atur = Object.assign({ musik: 60, efek: true, suasana: true, waktu: true }, state.atur || {});
   state.atur = atur;
   TAB.atur = { emoji: '⚙️', nama: 'Atur', isi(w) {
     const geser = el('input');
@@ -150,7 +150,7 @@
     geser.oninput = () => { atur.musik = Number(geser.value); if (window.volumeMusik) volumeMusik(); };
     geser.onchange = () => saveGame();
     const saklar = (nama, kunci) => el('div', 'mu-atur', null, el('span', '', nama), tombol(atur[kunci] ? 'NYALA' : 'MATI', () => { atur[kunci] = !atur[kunci]; segarkanMenu(); }, atur[kunci] ? '' : 'coklat'));
-    w.append(el('div', 'mu-atur', null, el('span', '', '🎵 Musik & suara alam'), geser), saklar('🔔 Suara efek', 'efek'), saklar('⏰ Waktu berjalan sendiri', 'waktu'),
+    w.append(el('div', 'mu-atur', null, el('span', '', '🎵 Musik & suara alam'), geser), saklar('🔔 Suara efek', 'efek'), saklar('🍃 Efek suasana (matikan bila HP terasa berat)', 'suasana'), saklar('⏰ Waktu berjalan sendiri', 'waktu'),
       el('div', 'mu-atur', null, el('span', '', '💾 Permainan tersimpan otomatis'), tombol('Simpan', () => showToast('Permainan tersimpan.'))),
       el('div', 'mu-atur', null, el('span', '', '🗑️ Mulai dari awal (simpanan dihapus)'), tombol('Mulai ulang', () => setTimeout(() => {
         tutupMenu();

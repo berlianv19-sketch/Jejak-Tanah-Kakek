@@ -254,6 +254,7 @@
   };
 
   registerMap('alun_alun_batu', {
+    lampu: PENUTUP.filter(p => p[0].startsWith('lampu')).map(([, x, y]) => [(x + 12) * S, (y + 20) * S]), // dipakai suasana.js
     title: 'Alun-Alun Kota Batu', width: W, height: H, grid, mask, solidTiles: [], interaksi: Object.keys(AKSI).map(Number), actorScale: 1,
     onStep(nx) {
       if (nx > 0) return;
