@@ -148,13 +148,17 @@ const KEGIATAN = {
       { at: [19, 15], dir: 'down', teks: '🛒 Melayani warung' },
       { at: [15, 16], dir: 'left', teks: '🧹 Menyapu jalan', gerak: true },
       { at: [21, 15], dir: 'up', teks: '📦 Menata dagangan' },
-      { at: [22, 17], dir: 'down', teks: '👋 Menyapa tetangga' }
+      { at: [22, 17], dir: 'down', teks: '👋 Menyapa tetangga' },
+      { at: [23, 15], dir: 'right', teks: '🍱 Antar bekal untuk Kang Budi' },
+      { at: [17, 17], dir: 'down', teks: '💑 Jalan berdua', berdua: 'budi' }
     ],
     budi: [
       { at: [24, 15], dir: 'up', teks: '📋 Cek papan kerja' },
       { at: [27, 17], dir: 'right', teks: '🧺 Angkut hasil kebun' },
       { at: [22, 8], dir: 'up', teks: '💧 Periksa irigasi' },
-      { at: [14, 18], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true }
+      { at: [14, 18], dir: 'down', teks: '🔨 Betulkan pagar', gerak: true },
+      { at: [20, 15], dir: 'left', teks: '🤝 Bantu istri di warung' },
+      { at: [18, 27], dir: 'down', teks: '💑 Jalan berdua', berdua: 'sari' }
     ],
     inara: [
       { at: [9, 12], dir: 'down', teks: '🌼 Memetik bunga', gerak: true },
@@ -234,6 +238,16 @@ function kegiatanBaru(id, npc, w) {
   w.job = malam ? { dir: 'down', teks: '🌙 Beristirahat' } : hujan ? { dir: 'down', teks: '☔ Berteduh' } : job;
   w.lama = 7 + Math.random() * 8;
   w.wait = w.lama;
+  // suami istri: pasangannya ikut, atau pulang bersama saat malam dan hujan
+  const teman = state.npcs[job.berdua];
+  if (!malam && !hujan && teman && teman.map === npc.map) {
+    const t = walker(job.berdua);
+    t.path = cariRute(Math.round(t.x), Math.round(t.y), job.at[0] + 1, job.at[1]);
+    t.job = { dir: 'left', teks: job.teks };
+    w.job = { dir: 'right', teks: job.teks };
+    t.wait = w.wait = w.lama + 4;
+  }
+  if ((malam || hujan) && id === 'budi') w.path = cariRute(Math.round(w.x), Math.round(w.y), 20, 15);
 }
 
 function updateWalkers(dt) {
@@ -547,6 +561,8 @@ function pressAction() {
       return checkFaint();
     }
   }
+  const peta = getActiveMap();
+  if (!uiOpen() && !petakAksi().aktif && peta.sapa && peta.sapa()) return;
   handleInteract();
 }
 

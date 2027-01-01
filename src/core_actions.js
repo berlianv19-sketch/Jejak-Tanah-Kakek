@@ -255,7 +255,12 @@ function interactWithNPC(id) {
 
   // Dialog Warga Bawaan (Neng Sari & Kang Budi)
   let quote = npc.quote;
-  if (npc.hearts >= 5) {
+  const kata = window.KATA && KATA[id];
+  if (kata) {
+    const tingkat = Object.keys(kata).filter(h => npc.hearts >= Number(h)).pop();
+    const pilihan = tingkat > 1 ? kata[tingkat] : [npc.quote, ...kata[1]];
+    quote = pilihan[(state.day + npc.hearts) % pilihan.length];
+  } else if (npc.hearts >= 5) {
     quote = `"Wah, Raka sudah jadi kebanggaan ${npc.name} dan seluruh warga desa sekarang!"`;
   } else if (npc.hearts >= 3) {
     quote = `"Senang melihat kebun Kakek kembali hidup di tanganmu, Raka!"`;
@@ -284,7 +289,8 @@ function interactWithNPC(id) {
     }
   ];
 
-  openModal(npc.name, quote, actions, SPRITES[id], npc.hearts);
+  const pasangan = state.npcs[npc.pasangan];
+  openModal(pasangan ? `${npc.name} (${id === 'sari' ? 'Istri' : 'Suami'} ${pasangan.name})` : npc.name, quote, actions, SPRITES[id], npc.hearts);
 }
 
 function handleInteract() {

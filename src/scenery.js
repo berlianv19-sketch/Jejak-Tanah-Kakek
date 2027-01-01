@@ -140,46 +140,12 @@
     if (o.showEntranceMarker) this.drawEntranceMarker(ctx, x + w / 2, y + h - 30);
   };
 
-  // ---------- Stasiun & kereta di Alun-Alun ----------
-  function drawStation(ctx, camX, camY) {
-    const top = camY + 22 * TILE;
-    for (let x = 0; x < 32; x++) {
-      const px = camX + x * TILE;
-      put(ctx, pix('rail', 24, 48, (r, rnd) => {
-        r('#6f665c', 0, 0, 24, 48);
-        for (let i = 0; i < 90; i++) r(['#857b70', '#5a5249'][rnd(2)], rnd(23), rnd(47), 2, 1);
-        for (let x2 = 1; x2 < 24; x2 += 8) r('#4a3120', x2, 16, 4, 26);
-        [20, 36].forEach(y => { r('#cbd5e1', 0, y, 24, 2); r('#475569', 0, y + 2, 24, 1); });
-        r('#d6cfc2', 0, 0, 24, 5); r('#facc15', 0, 5, 24, 2);
-      }), px, top);
-    }
-    const car = pix('car', 92, 34, r => {
-      r('#1f2937', 1, 2, 90, 27); r('#e5e7eb', 2, 3, 88, 10); r('#ea580c', 2, 13, 88, 14); r('#fdba74', 2, 13, 88, 2);
-      for (let x = 6; x < 84; x += 14) { r('#1f2937', x, 6, 11, 11); r('#8ed3f4', x + 1, 7, 9, 9); r('#fff', x + 2, 8, 2, 4); }
-      r('#475569', 6, 0, 30, 3); r('#475569', 56, 0, 30, 3);
-      [8, 20, 66, 78].forEach(x => { r('#111827', x, 27, 8, 7); r('#9ca3af', x + 3, 29, 2, 2); });
-    });
-    const offset = (Date.now() / 14) % (32 * TILE + 1400) - 700;
-    for (let i = 0; i < 3; i++) put(ctx, car, camX + offset + i * 188, top + 18);
-  }
-
-  function wrap(id, after) {
-    const map = MAPS_REGISTRY[id];
-    if (!map) return;
-    const base = map.render;
-    map.render = (ctx, camX, camY, ...rest) => {
-      base(ctx, camX, camY, ...rest);
-      if (after) after(ctx, camX, camY);
-    };
-  }
-  wrap('alun_alun_batu', drawStation);
-
   // ---------- Peta dunia & perjalanan cepat ----------
   const FARE = 5000;
   const PLACES = [
     { id: 'selecta_coban', name: 'Selecta & Coban Rais', x: 70, y: 40, spawn: [12, 21] },
     { id: 'desa_kakek', name: 'Desa Kakek', x: 150, y: 90, spawn: [20, 16] },
-    { id: 'alun_alun_batu', name: 'Alun-Alun Batu', x: 265, y: 62, spawn: [15, 20] },
+    { id: 'alun_alun_batu', name: 'Alun-Alun Batu', x: 265, y: 62, spawn: [20, 26] },
     { id: 'jatim_park_bns', name: 'Jatim Park & BNS', x: 210, y: 135, spawn: [16, 3] }
   ];
   const overlay = document.getElementById('worldmap');
