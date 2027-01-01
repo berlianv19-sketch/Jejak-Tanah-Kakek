@@ -205,7 +205,7 @@
     const nama = berbaring ? k.baring : (h.mode === 'makan' && h.makan) ? h.makan : h.nama;
     const g = GBR[nama];
     if (!g.img.complete || !g.img.width) return;
-    const w = g.w, t = g.h;
+    const w = g.w * 0.85, t = g.h * 0.85;   // seimbang dengan ukuran karakter
 
     ctx.fillStyle = 'rgba(25,40,10,0.28)';
     ctx.beginPath();
@@ -357,7 +357,7 @@
     height: H,
     grid,
     solidTiles: [3, 4, 5, 9, 10, 11, 12, 13, 14],
-    actorScale: 1.15,
+    actorScale: 1,
     onStep(nx, ny) {
       if (nx !== W - 1 || ny < 14 || ny > 19) return;
       switchMap('desa_kakek', 1, 15);

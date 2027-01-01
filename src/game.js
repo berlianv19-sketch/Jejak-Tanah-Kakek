@@ -430,7 +430,7 @@ function draw() {
     actors.sort((a, b) => a.y - b.y);
 
     const scale = (activeMap && activeMap.actorScale) || 1;
-    for (const a of actors) a.draw ? a.draw() : drawActor(a.img, camX + a.x * tileSz, camY + (a.y - (a.ayun || 0)) * tileSz, scale);
+    for (const a of actors) a.draw ? a.draw() : drawActor(a.img, camX + a.x * tileSz, camY + (a.y - (a.ayun || 0)) * tileSz, a.npc && !(window.ANIM && ANIM[Object.keys(state.npcs).find(k => state.npcs[k] === a.npc)]) ? scale * 0.88 : scale);
 
     for (const { npc, w, x, y } of actors) {
       if (!npc) continue;

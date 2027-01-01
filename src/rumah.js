@@ -26,7 +26,7 @@
     height: H,
     grid,
     solidTiles: [4, 5, 9],
-    actorScale: 1.4,
+    actorScale: 1.2,
     onInteract: old.onInteract,
     onStep(nx, ny) {
       if (ny === H - 1) {

@@ -65,7 +65,7 @@
     height: H,
     grid,
     solidTiles: [3, 6, 7, 9],
-    actorScale: 1.15,
+    actorScale: 1,
     onStep(nx, ny) {
       for (const name in EXITS) {
         if (!EXITS[name].some(c => c[0] === nx && c[1] === ny)) continue;
