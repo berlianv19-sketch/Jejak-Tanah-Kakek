@@ -53,6 +53,10 @@
     bakwan(a) { a.piring(); for (const [x, y] of [[15, 28], [32, 28], [24, 23]]) { a.bulat('#d98b2b', x, y, 8, 6.5); a.bulat('#f5c52c', x - 2, y - 1, 1.7, 1.5, 0); a.bulat('#56a643', x + 3, y + 1, 1.7, 1.2, 0); } },
     sop(a) { a.isi('#c9523a', c => { c.moveTo(6, 23); c.lineTo(42, 23); c.quadraticCurveTo(39, 42, 24, 42); c.quadraticCurveTo(9, 42, 6, 23); }); a.bulat('#f7dd8b', 24, 23, 18, 7); for (const [x, y] of [[17, 22], [25, 25], [31, 21]]) a.bulat('#f5b81c', x, y, 2.4, 1.8, 0); for (const x of [17, 25, 33]) a.garis('rgba(255,255,255,.9)', 2, [x, 13], [x + 2, 9], [x, 5]); },
     pai(a) { a.isi('#d99a4b', c => { c.moveTo(5, 27); c.lineTo(43, 27); c.lineTo(37, 41); c.lineTo(11, 41); c.closePath(); }); a.bulat('#eab765', 24, 26, 20, 9); for (const [p, q] of [[[12, 24], [30, 33]], [[20, 18], [38, 28]], [[36, 22], [18, 33]], [[28, 18], [9, 27]]]) a.garis('#b9702a', 2.5, p, q); a.bulat('#d5281f', 24, 16, 5, 5, 1.8); },
+    ketan(a) { a.piring(); a.bulat('#fffaf0', 24, 25, 12, 8); a.bulat('#f6e3a8', 24, 21, 8, 4, 0); for (const [x, y] of [[19, 22], [25, 20], [29, 23]]) a.bulat('#e0a53a', x, y, 1.6, 1.3, 0); },
+    stroberi(a) { a.isi('#e0303a', c => { c.moveTo(11, 17); c.quadraticCurveTo(24, 9, 37, 17); c.quadraticCurveTo(37, 34, 24, 44); c.quadraticCurveTo(11, 34, 11, 17); }); for (const [x, y] of [[18, 21], [27, 20], [32, 25], [22, 28], [29, 32], [24, 37]]) a.bulat('#ffe38a', x, y, 1.4, 1.8, 0); for (const s of [-2.7, -1.57, -0.45]) a.daun('#4fa544', 24, 14, 12, s); },
+    kopi(a) { a.isi('#fff8eb', c => { c.moveTo(9, 20); c.lineTo(34, 20); c.lineTo(31, 41); c.lineTo(12, 41); c.closePath(); }); a.garis(G, 3, [35, 24], [41, 26], [40, 33], [33, 35]); a.bulat('#4c260c', 21.5, 20, 12.5, 4); for (const x of [16, 24]) a.garis('rgba(160,140,120,.8)', 2.2, [x, 14], [x + 3, 9], [x, 4]); },
+    pisgor(a) { a.piring(); for (const [x, y] of [[17, 29], [31, 29], [24, 22]]) { a.isi('#dd9a3a', c => { c.moveTo(x - 10, y + 3); c.quadraticCurveTo(x, y - 10, x + 10, y - 1); c.quadraticCurveTo(x + 3, y + 8, x - 10, y + 3); }); a.garis('#b9702a', 1.6, [x - 4, y + 1], [x + 4, y - 2]); } },
     surat(a) { a.isi('#f8e7c0', c => c.roundRect(5, 11, 38, 27, 3)); a.garis(G, 2, [6, 13], [24, 27], [42, 13]); a.bulat('#b91c1c', 24, 27, 5, 5, 1.8); },
     tas(a) { a.garis('#7c4a24', 5, [15, 17], [17, 7], [31, 7], [33, 17]); a.isi('#b9743a', c => c.roundRect(7, 14, 34, 29, 8)); a.isi('#d59554', c => c.roundRect(7, 14, 34, 15, 7)); a.isi('#f5c52c', c => c.roundRect(20, 25, 8, 8, 2)); },
     tenda(a) { a.isi('#e5483b', c => { c.moveTo(24, 6); c.lineTo(45, 24); c.lineTo(3, 24); c.closePath(); }); a.isi('#fff3d6', c => { c.moveTo(24, 6); c.lineTo(31, 24); c.lineTo(17, 24); c.closePath(); }, 0); a.isi('#e9cf9d', c => c.rect(8, 24, 32, 18)); a.isi('#7c4a24', c => c.rect(18, 28, 12, 14)); }
@@ -98,6 +102,7 @@
   // kesukaan warga: dua barang favorit dan satu yang tidak disukai
   window.SUKA = {
     sari: [['jagung', 'pai'], 'pupuk'], budi: [['ikanbakar', 'cabai'], 'wol'], inara: [['apel', 'bakwan'], 'pupuk'],
-    indah: [['susu', 'sop', 'wortel'], 'cabai'], kanaya: [['wol', 'pecel', 'tomat'], 'pupuk']
+    indah: [['susu', 'sop', 'wortel'], 'cabai'], kanaya: [['wol', 'pecel', 'tomat'], 'pupuk'],
+    angel: [['apel', 'keripik', 'ketan'], 'pupuk'], zahra: [['ketan', 'stroberi'], 'cabai'], rafly: [['susu', 'pisgor'], 'ikan'], robin: [['kopi', 'pisgor'], 'bit']
   };
 })();

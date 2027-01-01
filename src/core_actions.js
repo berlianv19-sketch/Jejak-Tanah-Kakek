@@ -213,6 +213,7 @@ function openShop() {
       closeModal();
     }
   });
+  const bungkus = (id, harga) => ({ text: `${INFO[id][0]} ${ITEMS[id].name}, dibungkus (Rp ${harga.toLocaleString('id-ID')})`, action: () => { buy(harga, `${ITEMS[id].name} masuk tas.`, () => { state.inventory.crops[id]++; }); closeModal(); } });
   openModal('Warung Pojok Desa',
     `Stok benih: ${Object.keys(CROPS_DB).filter(k => s[k] > 0).map(k => `${CROPS_DB[k].name.split(' ')[0]} ${s[k]}`).join(' | ') || 'kosong'}`,
     [
@@ -221,6 +222,7 @@ function openShop() {
         buy(8000, 'Mantap! Stamina pulih +55!', () => { state.stamina = Math.min(state.maxStamina, state.stamina + 55); });
         closeModal();
       } },
+      bungkus('kopi', 5000), bungkus('pisgor', 6000),
       upgrade('hoe', '⛏️ Cangkul Besi: hemat stamina', 150000),
       upgrade('can', '🚿 Gembor Besar: siram 3 petak', 120000)
     ], SPRITES.sari);

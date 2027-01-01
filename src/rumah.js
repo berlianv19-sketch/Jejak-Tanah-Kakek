@@ -176,13 +176,17 @@
   };
   window.tepiKasur = () => MAPS_REGISTRY.interior_kakek.dekat('kasur');
 
-  // Perabot baru bisa menutup tempat berdiri warga: geser ke lantai kosong
+  // Perabot atau bangunan baru bisa menutup tempat berdiri warga: geser ke petak kosong terdekat
   window.rapikanWarga = () => {
-    const m = MAPS_REGISTRY.interior_kakek;
+    const m = getActiveMap();
+    if (!m.utama) return;
     for (const id in state.npcs) {
       const n = state.npcs[id];
-      if (n.map !== 'interior_kakek' || !m.utama || m.utama.has(`${n.x},${n.y}`)) continue;
-      [n.x, n.y] = m.dekat(state.rumah > 1 ? 'kompor' : 'tungku');
+      if (n.map !== state.currentMap || m.utama.has(`${n.x},${n.y}`)) continue;
+      let jarak = Infinity, baik = [n.x, n.y];
+      if (m.ruang) baik = m.dekat(state.rumah > 1 ? 'kompor' : 'tungku');
+      else for (const k of m.utama) { const [x, y] = k.split(',').map(Number), j = Math.hypot(x - n.x, y - n.y); if (j < jarak && x > 0 && y > 0 && x < m.width - 1 && y < m.height - 1) { jarak = j; baik = [x, y]; } }
+      [n.x, n.y] = baik;
     }
   };
 
@@ -201,8 +205,8 @@
   // Masuk rumah: Raka muncul di dekat pintu
   const pindah = window.switchMap;
   window.switchMap = (id, x, y) => {
-    if (id !== 'interior_kakek') return pindah(id, x, y);
-    pindah(id, ...MAPS_REGISTRY.interior_kakek.muncul);
+    if (id === 'interior_kakek') [x, y] = MAPS_REGISTRY.interior_kakek.muncul;
+    pindah(id, x, y);
     rapikanWarga();
   };
 })();

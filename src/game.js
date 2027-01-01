@@ -220,7 +220,7 @@ function cariRute(x, y, tx, ty) {
 }
 
 function kegiatanBaru(id, npc, w) {
-  const daftar = (KEGIATAN[npc.map] || {})[id];
+  const plugin = NPCS_REGISTRY[id], daftar = (plugin && plugin.kegiatan && plugin.kegiatan(npc.map)) || (KEGIATAN[npc.map] || {})[id];
   if (!daftar) return;
   const malam = state.minutes >= 20 * 60 || state.minutes < 5 * 60;
   const hujan = state.weather === 'hujan' && !getActiveMap().dalam;
@@ -339,7 +339,9 @@ function drawActor(img, x, y, scale = 1) {
   ctx.ellipse(x + 24, y + 44, 13, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.imageSmoothingEnabled = img.width > 60;
-  ctx.drawImage(img, x - 1, y - 14, 50, 60);
+  // gambar pose bisa lebih lebar dari 100x120; kepala selalu di tengah gambar
+  const lebar = img.width < 90 ? 50 : img.width / 2, tinggi = img.width < 90 ? 60 : img.height / 2;
+  ctx.drawImage(img, x + 24 - lebar / 2, y + 46 - tinggi, lebar, tinggi);
   ctx.restore();
   ctx.imageSmoothingEnabled = false;
 }
@@ -436,7 +438,9 @@ function draw() {
       const w = walker(id);
       let img = SPRITES[id];
       if (window.ANIM && ANIM[id]) {
-        img = Date.now() < w.waveUntil ? ANIM[id].wave : animFrame(ANIM[id], w.dir, w.moving, w.dist);
+        // pose: reaksi sesaat, atau gaya saat sedang mengerjakan kegiatannya
+        const P = ANIM[id].pose || {}, gaya = Date.now() < (w.gayaSampai || 0) ? P[w.gaya] : !w.moving && !w.path.length && !w.dekat && w.job ? P[w.job.pose] : null;
+        img = gaya || (Date.now() < w.waveUntil ? ANIM[id].wave : animFrame(ANIM[id], w.dir, w.moving, w.dist));
       }
       // warga tanpa gambar langkah (Sari, Budi) diberi ayunan kecil saat berjalan
       const ayun = w.moving && !(window.ANIM && ANIM[id]) ? Math.abs(Math.sin(w.dist * 6)) * 0.08 : 0;
@@ -565,7 +569,7 @@ function pressAction() {
     if (best) {
       interactWithNPC(best);
       const w = walkers[best];
-      if (w) w.waveUntil = Date.now() + 2500;
+      if (w && !(ANIM[best] && ANIM[best].pose)) w.waveUntil = Date.now() + 2500;
       return checkFaint();
     }
   }

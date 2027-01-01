@@ -173,6 +173,7 @@ function switchMap(targetMapId, spawnX, spawnY) {
   visualPlayer.y = spawnY;
   if (typeof amankanPosisi === 'function') amankanPosisi();
   saveGame();
+  if (window.rapikanWarga) rapikanWarga();
   if (typeof updateHUD === 'function') updateHUD();
 }
 
@@ -326,7 +327,7 @@ function sleepNextDay(isFainted = false) {
   // Pencairan uang kotak setoran hasil tani
   let incomeMsg = '';
   if (state.shippingBox > 0) {
-    const earned = state.shippingBox;
+    const earned = Math.round(state.shippingBox * (TERNAK.gerobak() ? 1.1 : 1)); // gerobak kuda +10%
     state.money += earned;
     state.shippingBox = 0;
     incomeMsg = ` Setoran panen cair +Rp ${earned.toLocaleString('id-ID')}!`;

@@ -125,6 +125,45 @@ function openModal(title, text, choices = [], portraitImg = null, hearts = null)
   modal.classList.remove('hidden');
 }
 
+// ---------- Alat bantu berkas karakter (angel.js, zahra.js, rafly.js, robin.js) ----------
+// D: gambar diam, jalan, pose kegiatan, dan foto ekspresi
+function pasangKarakter(id, D) {
+  const load = src => { const i = new Image(); i.src = src; return i; };
+  const cermin = img => {
+    const c = document.createElement('canvas');
+    c.width = 100; c.height = 120;
+    img.addEventListener('load', () => { const g = c.getContext('2d'); g.translate(100, 0); g.scale(-1, 1); g.drawImage(img, 0, 0); });
+    return c;
+  };
+  const semua = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, load(v)]));
+  const sisi = load(D.idle_side), jalan = D.walk_side.map(load), foto = semua(D.foto), pose = semua(D.pose), depan = load(D.idle_down);
+  window.ANIM = window.ANIM || {};
+  ANIM[id] = {
+    idle: { down: depan, up: load(D.idle_up), right: sisi, left: cermin(sisi) },
+    walk: { down: D.walk_down.map(load), up: D.walk_up.map(load), right: jalan, left: jalan.map(cermin) },
+    wave: pose.wave || depan, pose
+  };
+  SPRITES[id] = foto.utama;
+  return { foto, pose: (nama, detik = 2.5) => { const w = walkers[id]; if (w) { w.gaya = nama; w.gayaSampai = Date.now() + detik * 1000; w.waveUntil = 0; } } };
+}
+function aksiNgobrol(id, warna, lalu) {
+  const npc = state.npcs[id];
+  return { text: '💬 Sapa & Ngobrol (+❤️)', action: () => {
+    closeModal();
+    if (npc.talkedToday) return showToast(`Raka sudah mengobrol lama dengan ${npc.name} hari ini.`);
+    npc.talkedToday = true;
+    npc.hearts = Math.min(5, npc.hearts + 1);
+    playSfx('pop');
+    lalu();
+    spawnFloatingText(npc.x, npc.y, '+❤️ Akrab', warna);
+    showToast(`Keakraban Raka & ${npc.name} meningkat (${npc.hearts}/5 ❤️)!`);
+    advanceTime(20);
+  } };
+}
+function aksiHadiah(id, warna) {
+  return { text: '🎁 Beri hadiah', action: () => { giveGift(state.npcs[id], warna); closeModal(); } };
+}
+
 function drawIntroPreview() {
   const prev = document.getElementById('introPreviewCanvas');
   if (!prev) return;

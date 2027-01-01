@@ -209,18 +209,19 @@
     }
   }
 
-  const jajan = (judul, isi, daftar) => openModal(judul, isi, daftar.map(([teks, harga, tenaga]) => ({
+  const jajan = (judul, isi, daftar, lain = []) => openModal(judul, isi, daftar.map(([teks, harga, tenaga]) => ({
     text: `${teks} (+${tenaga} ⚡ | Rp ${harga.toLocaleString('id-ID')})`,
     action: () => {
       if (state.stamina >= state.maxStamina) showToast('Stamina masih penuh, Raka kenyang.');
       else buy(harga, `Mantap! Stamina pulih +${tenaga}!`, () => { state.stamina = Math.min(state.maxStamina, state.stamina + tenaga); advanceTime(20); });
       closeModal();
     }
-  })), SPRITES.raka_portrait);
+  })).concat(lain), SPRITES.raka_portrait);
 
   const AKSI = {
     5: () => showToast('Monumen Apel, kebanggaan Kota Batu. Airnya segar sekali!'),
-    6: () => jajan('Pos Ketan Legenda 1967', 'Ketan hangat dengan bermacam topping, buka sejak 1967:', [['🍚 Ketan Bubuk Kelapa', 9000, 50], ['🧀 Ketan Susu Keju', 15000, 80]]),
+    6: () => jajan('Pos Ketan Legenda 1967', 'Ketan hangat dengan bermacam topping, buka sejak 1967:', [['🍚 Ketan Bubuk Kelapa', 9000, 50], ['🧀 Ketan Susu Keju', 15000, 80]],
+      [{ text: '🎁 Ketan Susu, dibungkus (Rp 12.000)', action: () => { buy(12000, 'Ketan Susu masuk tas.', () => { state.inventory.crops.ketan++; }); closeModal(); } }]),
     8: () => jajan('Susu Murni KUD Batu', 'Susu segar dari peternak Batu:', [['🥛 Susu Murni Hangat', 7000, 40], ['🍓 Susu Stroberi', 10000, 55]]),
     9: () => openModal('Kereta Wisata', 'Kereta kecil keliling taman. Mau ikut naik?', [{ text: '🚂 Naik Kereta (Rp 5.000, 20 menit)', action: () => {
       buy(5000, 'Tut tuuut! Raka jadi segar lagi (+15 ⚡).', () => { state.stamina = Math.min(state.maxStamina, state.stamina + 15); advanceTime(20); });

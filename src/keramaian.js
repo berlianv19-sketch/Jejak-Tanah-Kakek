@@ -310,6 +310,7 @@
     cilok: o => ({ isi: '"Cilok anget, Mas! Bumbu kacangnya melimpah."', aksi: [{ text: '🍡 Beli cilok (Rp 5.000, +30 ⚡)', action: () => makan(5000, 30, 'Cilok hangat, kenyal, dan pedas!') }] }),
     buah: o => ({ isi: '"Apel Batu manis, Mas. Mau dimakan di sini atau buat bibit?"', aksi: [
       { text: '🍎 Makan apel segar (Rp 4.000, +25 ⚡)', action: () => makan(4000, 25, 'Kres! Apelnya manis segar.') },
+      { text: '🍓 Stroberi, dibungkus (Rp 9.000)', action: () => { buy(9000, 'Stroberi masuk tas.', () => { state.inventory.crops.stroberi++; }); closeModal(); } },
       { text: '🌱 Beli bibit apel (Rp 9.000)', action: () => { buy(9000, 'Dapat 1 bibit apel. Tanam di Lahan Pohon Kakek!', () => { state.inventory.seeds.apel = (state.inventory.seeds.apel || 0) + 1; }); closeModal(); } }] }),
     pengamen: o => ({ isi: '"Satu lagu buat Mas Raka, ya?"', aksi: [{ text: '🎵 Beri saweran (Rp 2.000)', action: () => {
       if (state.daily.picked.saweran) showToast('Raka sudah menikmati lagunya hari ini.');

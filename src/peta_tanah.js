@@ -54,235 +54,9 @@
   const GBR = {};
   for (const n in DATA) GBR[n] = { img: load(DATA[n][0]), w: DATA[n][1], h: DATA[n][2] };
 
-  // Hasil ternak bisa disetor, dihadiahkan, dan dihitung seperti hasil panen
-  Object.assign(ITEMS, {
-    telur: { name: 'Telur', price: 5000 },
-    susu: { name: 'Susu Sapi', price: 18000 },
-    susukambing: { name: 'Susu Kambing', price: 14000 },
-    wol: { name: 'Wol', price: 22000 },
-    pupuk: { name: 'Pupuk Kandang', price: 6000 }
-  });
-  for (const k in ITEMS) state.inventory.crops[k] = state.inventory.crops[k] || 0;
-
-  // ---------- Kandang ----------
-  // area gerak [tahap 1, tahap 2] dalam koordinat gambar peta (x0, y0, x1, y1)
-  const KANDANG = {
-    sapi: { kode: 10, nama: 'Sapi', pakan: 8000, hasil: 'susu', aksi: '🥛 Perah susu', bunyi: 'Moo~', laju: 22, area: [[1040, 966, 1205, 1000], [1035, 938, 1190, 968]],
-      isi: [['sapi', 'sapimakan'], ['sapi', 'sapimakan'], ['anaksapi']] },
-    ayam: { kode: 11, nama: 'Ayam', pakan: 2000, hasil: 'telur', aksi: '🥚 Ambil telur', bunyi: 'Petok!', laju: 30, area: [[1455, 712, 1605, 738], [1448, 690, 1605, 735]],
-      isi: [['ayam'], ['jago'], ['cicit'], ['cicit'], ['ayameram', null, true]] },
-    kuda: { kode: 12, nama: 'Kuda', pakan: 6000, hasil: 'pupuk', aksi: '🪣 Kumpulkan pupuk', bunyi: 'Hiee~', laju: 34, area: [[1530, 968, 1690, 1002], [1572, 950, 1690, 1002]],
-      isi: [['kuda', 'kudamakan'], ['anakkuda']] },
-    kambing: { kode: 13, nama: 'Kambing', pakan: 4000, hasil: 'susukambing', aksi: '🥛 Perah susu', bunyi: 'Mbeek~', laju: 26, area: [[1215, 702, 1360, 742], [1225, 690, 1365, 742]],
-      isi: [['kambing', null], ['kambingputih', null], ['anakkambing']], baring: 'kambingbaring' },
-    domba: { kode: 14, nama: 'Domba', pakan: 4000, hasil: 'wol', aksi: '✂️ Cukur wol', bunyi: 'Mbee~', laju: 20, area: [[1290, 966, 1445, 1000], [1340, 942, 1445, 1002]],
-      isi: [['domba', 'dombamakan'], ['domba', 'dombamakan'], ['anakdomba']], baring: 'dombabaring' }
-  };
-  const kiriDunia = X => X * (W * 48 / 1944);
-  const atasDunia = Y => Y * (H * 48 / 1064);
-
-  const acak = (a, b) => a + Math.random() * (b - a);
-  const hewan = [];
-  function aturKotak() {
-    for (const id in KANDANG) {
-      const k = KANDANG[id], [x0, y0, x1, y1] = k.area[state.kandang[id] - 1];
-      k.kotak = [kiriDunia(x0), atasDunia(y0), kiriDunia(x1), atasDunia(y1)];
-      for (const h of hewan) if (h.id === id) {
-        h.x = h.tx = Math.min(k.kotak[2], Math.max(k.kotak[0], h.x));
-        h.y = h.ty = Math.min(k.kotak[3], Math.max(k.kotak[1], h.y));
-      }
-    }
-  }
-  state.kandang = state.kandang || { ayam: 1, kambing: 1, sapi: 1, domba: 1, kuda: 1 };
-  aturKotak();
-  for (const id in KANDANG) {
-    const k = KANDANG[id];
-    k.isi.forEach(([nama, makan, diam], i) => {
-      const [a, b, c, d] = k.kotak;
-      const x = a + (c - a) * (i + 0.5) / k.isi.length, y = acak(b, d);
-      hewan.push({ id, nama, makan, diam: !!diam, x: diam ? c - 20 : x, y: diam ? b : y, tx: x, ty: y, arah: Math.random() < 0.5 ? -1 : 1,
-        mode: 'diam', sisa: acak(0.5, 4), fase: Math.random() * 6, suara: 0 });
-    });
-  }
-
-  // ---------- Perawatan harian ----------
-  function ternak() {
-    if (!state.ternak) state.ternak = { hari: state.day };
-    const t = state.ternak;
-    for (const id in KANDANG) t[id] = t[id] || { sehat: 3, makan: false, minum: false, rawat: false, hasil: 0 };
-    // hari berganti: hitung hasil dari perawatan kemarin
-    if (t.hari !== state.day) {
-      for (const id in KANDANG) {
-        const s = t[id];
-        if (s.makan && s.minum) {
-          if (s.rawat) s.sehat = Math.min(5, s.sehat + 1);
-          s.hasil = Math.max(s.hasil, (s.sehat >= 4 ? 2 : 1) + (state.kandang[id] > 1 ? 1 : 0));
-        } else {
-          s.sehat = Math.max(1, s.sehat - 1);
-        }
-        s.makan = s.minum = s.rawat = false;
-      }
-      t.hari = state.day;
-      saveGame();
-    }
-    return t;
-  }
-
-  function reaksi(id, mode, lama) {
-    for (const h of [...hewan, ...(window.hewanDalam ? hewanDalam(id) : [])]) {
-      if (h.id !== id || h.diam) continue;
-      h.mode = mode;
-      h.sisa = lama + Math.random() * 2;
-      h.suara = 2.5;
-    }
-  }
-
-  function menuKandang(id) {
-    const k = KANDANG[id], s = ternak()[id];
-    const rp = n => `Rp ${n.toLocaleString('id-ID')}`;
-    const cek = v => (v ? '✔' : '✘');
-    const ulang = () => (['tanah_kakek', `dalam_${id}`].includes(state.currentMap) ? menuKandang(id) : closeModal());
-    openModal(`Kandang ${k.nama}${state.kandang[id] > 1 ? ' (Tahap 2)' : ''}`,
-      `Makan ${cek(s.makan)} | Minum ${cek(s.minum)} | Dirawat ${cek(s.rawat)}\n` +
-      (s.hasil ? `Siap diambil: ${s.hasil} ${ITEMS[k.hasil].name}` : 'Beri makan dan minum hari ini, hasilnya bisa diambil besok.'),
-      [
-        { text: s.makan ? '✔ Sudah makan' : `🌾 Beri pakan (${rp(k.pakan)})`, action: () => {
-          if (!s.makan) buy(k.pakan, `${k.nama} makan dengan lahap!`, () => { s.makan = true; reaksi(id, 'makan', 8); advanceTime(10); });
-          ulang();
-        } },
-        { text: s.minum ? '✔ Sudah minum' : '💧 Beri minum (-2 ⚡)', action: () => {
-          if (!s.minum && consumeStamina(2)) { s.minum = true; playSfx('water'); reaksi(id, 'makan', 5); advanceTime(10); }
-          ulang();
-        } },
-        { text: s.rawat ? '✔ Sudah dirawat' : '🖌️ Sikat & elus (-3 ⚡)', action: () => {
-          if (!s.rawat && consumeStamina(3)) { s.rawat = true; if (s.makan && s.minum) catat('rawat'); playSfx('pop'); reaksi(id, 'senang', 4); advanceTime(15); }
-          ulang();
-        } },
-        { text: `${k.aksi} (${s.hasil})`, action: () => {
-          if (!s.hasil) showToast('Belum ada hasil. Rawat dulu, cek lagi besok.');
-          else {
-            state.inventory.crops[k.hasil] += s.hasil;
-            playSfx('coin');
-            showToast(`+${s.hasil} ${ITEMS[k.hasil].name} masuk tas.`);
-            s.hasil = 0;
-          }
-          ulang();
-        } },
-        ...(state.currentMap === 'tanah_kakek' ? [{ text: '🚪 Masuk ke dalam kandang', action: () => { closeModal(); masukKandang(id); } }] : [])
-      ], GBR[k.isi[0][0]].img, s.sehat);
-  }
-
-  // ---------- Gerak hewan ----------
-  const malam = () => state.minutes >= 19 * 60 || state.minutes < 5 * 60;
-
-  function gerak(h, dt) {
-    const k = KANDANG[h.id];
-    h.fase += dt * (h.mode === 'jalan' ? 9 : 2);
-    h.suara -= dt;
-    if (h.diam) return;
-    if (malam() && h.mode !== 'makan' && h.mode !== 'senang') { h.mode = 'tidur'; return; }
-    h.sisa -= dt;
-    if (h.mode === 'jalan') {
-      const dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy);
-      const langkah = k.laju * dt;
-      if (d <= langkah) { h.mode = 'diam'; h.sisa = acak(1, 4); }
-      else {
-        h.x += dx / d * langkah;
-        h.y += dy / d * langkah;
-        if (Math.abs(dx) > 2) h.arah = dx > 0 ? 1 : -1;
-      }
-      return;
-    }
-    if (h.sisa > 0 && h.mode !== 'tidur') return;
-    const r = Math.random();
-    if (r < 0.5 && h.cari) {
-      h.mode = 'jalan';
-      [h.tx, h.ty] = h.cari(h);
-    } else if (r < 0.5) {
-      const [a, b, c, d] = k.kotak;
-      h.mode = 'jalan';
-      h.tx = acak(a, c);
-      h.ty = acak(b, d);
-      // anak mengikuti induknya
-      if (/^(anak|cicit)/.test(h.nama)) {
-        const induk = hewan.find(o => o.id === h.id && o !== h);
-        h.tx = Math.min(c, Math.max(a, induk.x - induk.arah * 30 + acak(-18, 18)));
-        h.ty = Math.min(d, Math.max(b, induk.y + acak(-8, 14)));
-      }
-    } else if (r < 0.75) { h.mode = 'makan'; h.sisa = acak(2, 5); }
-    else if (r < 0.85 && k.baring && !/^anak/.test(h.nama)) { h.mode = 'baring'; h.sisa = acak(4, 9); }
-    else { h.mode = 'diam'; h.sisa = acak(1, 3); if (Math.random() < 0.35) h.suara = 1.8; }
-  }
-
-  function gambarHewan(ctx, h, sx, sy) {
-    const k = KANDANG[h.id];
-    const berbaring = (h.mode === 'baring' || h.mode === 'tidur') && k.baring && !/^anak/.test(h.nama);
-    const nama = berbaring ? k.baring : (h.mode === 'makan' && h.makan) ? h.makan : h.nama;
-    const g = GBR[nama];
-    if (!g.img.complete || !g.img.width) return;
-    const w = g.w * 1.05 * (h.besar || 1), t = g.h * 1.05 * (h.besar || 1);   // seimbang dengan ukuran karakter
-
-    ctx.fillStyle = 'rgba(25,40,10,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(sx, sy - 2, w * 0.38, Math.max(3, t * 0.09), 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(h.arah, 1);
-    ctx.imageSmoothingEnabled = true;
-    const iw = g.img.width, ih = g.img.height;
-    if (h.mode === 'jalan') {
-      // badan mengayun, kaki dibagi empat dan melangkah bergantian
-      const batas = 0.68, naik = Math.abs(Math.sin(h.fase)) * 2.5;
-      for (let i = 0; i < 4; i++) {
-        const geser = Math.sin(h.fase + (i % 2) * Math.PI) * Math.max(1.2, w * 0.035);
-        ctx.drawImage(g.img, iw * i / 4, ih * batas, iw / 4, ih * (1 - batas),
-          -w / 2 + w * i / 4 + geser, -t * (1 - batas) - Math.max(0, Math.sin(h.fase + (i % 2) * Math.PI)) * 2, w / 4 + 0.5, t * (1 - batas));
-      }
-      ctx.drawImage(g.img, 0, 0, iw, ih * batas + 2, -w / 2, -t - naik, w, t * batas + 2);
-    } else {
-      let napas = 1 + Math.sin(h.fase) * 0.018, miring = 0;
-      if (h.mode === 'makan' && !h.makan) miring = 0.07 + Math.max(0, Math.sin(h.fase * 3)) * 0.16; // mematuk / merumput
-      if (h.mode === 'senang') ctx.translate(0, -Math.abs(Math.sin(h.fase * 4)) * 7);
-      if (h.mode === 'tidur' && !berbaring) napas *= 0.86;
-      ctx.rotate(miring);
-      ctx.drawImage(g.img, -w / 2, -t * napas, w, t * napas);
-    }
-    ctx.restore();
-
-    const teks = h.mode === 'tidur' ? 'z z' : h.mode === 'senang' ? '❤' : h.suara > 0 ? k.bunyi : '';
-    if (teks) {
-      ctx.font = 'bold 15px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#3b1d0a';
-      ctx.fillText(teks, sx + 1, sy - t - 5);
-      ctx.fillStyle = h.mode === 'senang' ? '#fb7185' : '#fff8e6';
-      ctx.fillText(teks, sx, sy - t - 6);
-    }
-  }
-
-  window.TERNAK = { KANDANG, GBR, hewan, gerak, gambarHewan, menuKandang, ternak, aturKotak };
-
-  // malam dan hujan: hewan berteduh di dalam kandang
-  const diDalam = () => malam() || state.weather === 'hujan';
-
-  // papan kecil di tiap kandang: lapar atau ada hasil
-  function gambarStatus(ctx, camX, camY) {
-    const t = ternak();
-    for (const id in KANDANG) {
-      const s = t[id], [a, , c, d] = KANDANG[id].kotak;
-      const teks = s.hasil ? `✨ ${ITEMS[KANDANG[id].hasil].name} x${s.hasil}` : (!s.makan ? '🌾 Lapar' : !s.minum ? '💧 Haus' : '');
-      if (!teks) continue;
-      ctx.font = 'bold 13px monospace';
-      ctx.textAlign = 'center';
-      const lebar = ctx.measureText(teks).width + 10, x = camX + (a + c) / 2, y = camY + d + 22;
-      ctx.fillStyle = 'rgba(255,248,230,0.95)';
-      ctx.fillRect(x - lebar / 2, y, lebar, 19);
-      ctx.fillStyle = '#3b1d0a';
-      ctx.fillText(teks, x, y + 14);
-    }
-  }
+  Object.assign(TERNAK.GBR, GBR); // dipakai hewan.js
+  const KANDANG = TERNAK.KANDANG;
+  TERNAK.aturKotak();
 
   // ---------- Pohon apel: ditanam di lahan pohon seperti sayuran, satu pohon memakai 5 kotak (bentuk plus) ----------
   CROPS_DB.apel = { name: 'Apel (Pohon)', seedPrice: 10000, sellPrice: ITEMS.apel.price, days: 3, sprite: 'crop_sprout' };
@@ -590,10 +364,7 @@
       const dt = jeda ? 0 : Math.min(0.05, (kini - dulu) / 1000);
       dulu = kini;
       const c = document.getElementById('gameCanvas').getContext('2d');
-      const daftar = (diDalam() ? [] : hewan).map(h => {
-        gerak(h, dt);
-        return { y: h.y / TILE - 44 / 48, draw: () => gambarHewan(c, h, camX + h.x, camY + h.y) };
-      });
+      const daftar = TERNAK.halaman(c, camX, camY, dt);
       for (const k in state.farmPlots) {
         const p = state.farmPlots[k];
         if (!p.crop) continue;
@@ -601,7 +372,6 @@
         if (p.crop !== 'apel') daftar.push({ y: y - 0.12, draw: () => gambarTanaman(c, p.crop, camX + x * TILE + 24, camY + y * TILE + 41, p.age || 0, CROPS_DB[p.crop].days, Math.floor(kini / 320)) });
         else daftar.push({ y, draw: () => gambarPohon(c, x, y, camX, camY) });
       }
-      daftar.push({ y: 999, draw: () => gambarStatus(c, camX, camY) });
       return daftar;
     },
     onInteract(tile, x, y) {
@@ -609,8 +379,7 @@
       const id = Object.keys(KANDANG).find(k => KANDANG[k].kode === tile);
       if (!id) return false;
       playSfx('pop');
-      reaksi(id, 'diam', 2);
-      menuKandang(id);
+      TERNAK.menuKandang(id);
       return true;
     }
   });

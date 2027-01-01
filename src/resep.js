@@ -27,6 +27,15 @@
     state.inventory.crops[k] = state.inventory.crops[k] || 0;
   }
 
+  // jajanan yang dibeli lalu dibungkus: enak dimakan, cocok untuk hadiah
+  for (const [k, nama, harga, emoji, ket, tenaga] of [
+    ['ketan', 'Ketan Susu', 8000, '🍚', 'Ketan susu legendaris dari Alun-Alun.', 50], ['stroberi', 'Stroberi', 6000, '🍓', 'Stroberi Batu yang segar.', 20],
+    ['kopi', 'Kopi Hitam', 3000, '☕', 'Kopi tubruk dari Warung Pojok.', 25], ['pisgor', 'Pisang Goreng', 4000, '🍌', 'Pisang goreng hangat dari Warung Pojok.', 30]]) {
+    ITEMS[k] = { name: nama, price: harga, masakan: true };
+    INFO[k] = [emoji, `${ket} Banyak yang suka menerimanya.`, tenaga];
+    state.inventory.crops[k] = state.inventory.crops[k] || 0;
+  }
+
   const punya = b => (b === 'ikan' ? state.inventory.fish : state.inventory.crops[b] || 0);
   const nama = b => (b === 'ikan' ? 'Ikan' : ITEMS[b].name);
   window.punyaBarang = punya;
