@@ -181,14 +181,8 @@ const KEGIATAN = {
       { at: [22, 15], dir: 'right', teks: '🪷 Duduk di tepi kolam' }
     ]
   },
-  interior_kakek: {
-    inara: [
-      { at: [12, 4], dir: 'up', teks: '🍳 Memasak' },
-      { at: [5, 4], dir: 'left', teks: '🛏️ Merapikan kasur' },
-      { at: [9, 6], dir: 'down', teks: '🧹 Menyapu', gerak: true },
-      { at: [10, 6], dir: 'right', teks: '☕ Membuat teh' }
-    ]
-  }
+  // kegiatan di dalam rumah mengikuti perabot tiap tahap (rumah.js)
+  get interior_kakek() { return window.kegiatanRumah ? kegiatanRumah() : {}; }
 };
 const walkers = {};
 const ARAH = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']];
@@ -229,7 +223,7 @@ function kegiatanBaru(id, npc, w) {
   const daftar = (KEGIATAN[npc.map] || {})[id];
   if (!daftar) return;
   const malam = state.minutes >= 20 * 60 || state.minutes < 5 * 60;
-  const hujan = state.weather === 'hujan' && npc.map !== 'interior_kakek';
+  const hujan = state.weather === 'hujan' && !getActiveMap().dalam;
   if (malam || hujan) w.no = 0;
   else w.no = w.no < 0 ? Math.floor(Math.random() * daftar.length) : (w.no + 1 + Math.floor(Math.random() * (daftar.length - 1))) % daftar.length;
   const job = (!malam && !hujan && window.jobAcara && jobAcara(id, npc)) || daftar[w.no];
@@ -393,17 +387,18 @@ function draw() {
     updateWalkers(dt);
 
     // jarak kamera: sekitar 9 petak dari atas ke bawah, sama di semua ukuran layar
-    const fitScale = Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))) * ((activeMap && activeMap.zoom) || 1), VW / worldPxW, VH / worldPxH);
+    // ruangan: hampir seluruh kamar terlihat; peta luar: kamera mengikuti Raka
+    const fitScale = activeMap && activeMap.ruang ? VH / worldPxH * 1.3 : Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))) * ((activeMap && activeMap.zoom) || 1), VW / worldPxW, VH / worldPxH);
     const viewW = VW / fitScale;
     const viewH = VH / fitScale;
 
     const rawCamX = viewW / 2 - visualPlayer.x * tileSz - tileSz / 2;
     const rawCamY = viewH / 2 - visualPlayer.y * tileSz - tileSz / 2;
-    const minCamX = Math.min(0, viewW - worldPxW);
+    const minCamX = Math.min(0, viewW - worldPxW), sisaX = Math.max(0, viewW - worldPxW) / 2, sisaY = Math.max(0, viewH - worldPxH) / 2;
     const minCamY = Math.min(0, viewH - worldPxH);
     const halus = v => Math.round(v * fitScale * RASIO) / (fitScale * RASIO);
-    const camX = halus(Math.max(minCamX, Math.min(0, rawCamX)));
-    const camY = halus(Math.max(minCamY, Math.min(0, rawCamY)));
+    const camX = halus(sisaX || Math.max(minCamX, Math.min(0, rawCamX)));
+    const camY = halus(sisaY || Math.max(minCamY, Math.min(0, rawCamY)));
 
     const hrNum = Math.floor(state.minutes / 60);
     const isNight = hrNum >= 18 || hrNum < 5;
@@ -493,9 +488,9 @@ function draw() {
 
     ctx.restore();
 
-    if (state.weather === 'hujan' && state.currentMap !== 'interior_kakek') drawRain();
+    if (state.weather === 'hujan' && !(activeMap && activeMap.dalam)) drawRain();
 
-    const langit = warnaLangit(state.minutes, state.currentMap === 'interior_kakek' ? 0.4 : 1);
+    const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
     if (langit) {
       ctx.fillStyle = langit;
       ctx.fillRect(0, 0, VW, VH);
@@ -583,7 +578,8 @@ document.querySelectorAll('.slot').forEach(slot => {
   slot.onclick = () => {
     const i = Number(slot.dataset.tool);
     if (i === currentToolIndex && TOOLS[i].id === 'seed') {
-      const order = Object.keys(CROPS_DB);
+      const punya = Object.keys(CROPS_DB).filter(k => state.inventory.seeds[k] > 0);
+      const order = punya.length ? punya : Object.keys(CROPS_DB);
       state.selectedSeed = order[(order.indexOf(state.selectedSeed) + 1) % order.length];
     }
     currentToolIndex = i;
@@ -613,5 +609,6 @@ window.addEventListener('keydown', e => {
 
 // simpanan lama bisa menaruh Raka di dalam benda padat
 amankanPosisi();
+if (window.rapikanWarga) rapikanWarga();
 if (typeof updateHUD === 'function') updateHUD();
 draw();

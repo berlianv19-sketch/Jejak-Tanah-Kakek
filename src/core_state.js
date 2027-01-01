@@ -105,6 +105,11 @@ function loadGame() {
 }
 
 const state = loadGame();
+// sayuran baru ikut terdaftar di simpanan lama
+for (const k in CROPS_DB) {
+  state.inventory.seeds[k] = state.inventory.seeds[k] || 0;
+  state.inventory.crops[k] = state.inventory.crops[k] || 0;
+}
 
 // hitungan untuk misi: panen, tanam, setor, masak, ...
 function catat(kunci, n = 1) {
@@ -117,7 +122,7 @@ function cropTotal() {
 }
 
 function makeOrder() {
-  const ids = ['bayam', 'cabai', 'jagung', 'ikan'];
+  const ids = ['ikan', ...Object.keys(CROPS_DB).filter(k => k !== 'apel')];
   const id = ids[Math.floor(Math.random() * ids.length)];
   const qty = 1 + Math.floor(Math.random() * 3);
   const price = id === 'ikan' ? FISH_PRICE : ITEMS[id].price;
@@ -266,6 +271,15 @@ function advanceTime(mins) {
   if (typeof updateHUD === 'function') updateHUD();
 }
 
+// Cuaca besok sudah ditentukan hari ini, supaya ramalan radio dan TV selalu tepat
+function undiCuaca() {
+  return Math.random() < (window.peluangHujan ? peluangHujan() : 0.25) ? 'hujan' : 'cerah';
+}
+function ramalanBesok() {
+  if (!state.besok || state.besok.hari !== state.day + 1) state.besok = { hari: state.day + 1, cuaca: undiCuaca() };
+  return state.besok.cuaca;
+}
+
 function sleepNextDay(isFainted = false) {
   state.day += 1;
   state.minutes = 360; // Reset ke 06:00 Pagi
@@ -273,8 +287,9 @@ function sleepNextDay(isFainted = false) {
   if (state.currentMap !== 'interior_kakek') {
     closeModal();
     switchMap('interior_kakek', 5, 5);
-    state.player.x = visualPlayer.x = 5;
-    state.player.y = visualPlayer.y = 5;
+    const [kx, ky] = window.tepiKasur ? tepiKasur() : [5, 5];
+    state.player.x = visualPlayer.x = kx;
+    state.player.y = visualPlayer.y = ky;
     state.player.dir = 'down';
   }
 
@@ -302,7 +317,8 @@ function sleepNextDay(isFainted = false) {
   }
 
   // Cuaca, pesanan & batas harian baru
-  state.weather = Math.random() < (window.peluangHujan ? peluangHujan() : 0.25) ? 'hujan' : 'cerah';
+  state.weather = state.besok && state.besok.hari === state.day ? state.besok.cuaca : undiCuaca();
+  state.besok = null;
   if (state.weather === 'hujan') waterAllPlots();
   state.order = makeOrder();
   state.daily = { apples: 0, picked: {}, jobs: {} };

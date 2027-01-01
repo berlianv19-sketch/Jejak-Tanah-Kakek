@@ -22,7 +22,7 @@
       surat: 'Sayur ditanam untuk minggu depan, pohon ditanam untuk orang yang belum lahir. Apel di lahan itu kutanam di hari kamu lahir. Sekarang giliranmu.' },
     { nama: 'Melihat kota', tugas: 'Kunjungi Alun-Alun, Selecta, dan Jatim Park', maks: 3, kini: () => ['alun_alun_batu', 'selecta_coban', 'jatim_park_bns'].filter(m => s(`ke_${m}`)).length, hadiah: 'Rp 40.000', beri: uang(40000),
       surat: 'Jangan kira Kakek benci kota. Aku melamar nenekmu di alun-alun, dekat penjual ketan. Pergilah, tapi pulang sebelum larut.' },
-    { nama: 'Memperbaiki rumah', tugas: 'Beli 1 peningkatan di menu Bangun', maks: 1, kini: () => Object.values(state.bangun || {}).filter(Boolean).length, hadiah: 'Rp 50.000', beri: uang(50000),
+    { nama: 'Memperbaiki rumah', tugas: 'Beli 1 peningkatan di menu Bangun', maks: 1, kini: () => Object.values(state.bangun || {}).filter(Boolean).length + TAHAP.jumlah(), hadiah: 'Rp 50.000', beri: uang(50000),
       surat: 'Atapnya bocor sejak dulu dan selalu kubilang "besok". Kalau kamu sempat, perbaiki satu saja. Rumah ini akan berterima kasih dengan caranya sendiri.' },
     { nama: 'Kebanggaan desa', tugas: 'Hasilkan total Rp 1.000.000 dan capai 5 hati dengan 3 warga', maks: 4, kini: () => Math.min(3, Object.values(state.npcs).filter(n => n.hearts >= 5).length) + (s('uang') >= 1000000 ? 1 : 0),
       ket: () => `Penghasilan ${rupiah(Math.min(1000000, s('uang')))} dari Rp 1.000.000, warga akrab ${Math.min(3, Object.values(state.npcs).filter(n => n.hearts >= 5).length)}/3`, hadiah: 'Rp 250.000 dan stamina +20', beri: () => { state.money += 250000; state.warisan = true; },

@@ -6,7 +6,13 @@ const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const CROPS_DB = {
   bayam: { name: 'Bayam Kampung', seedPrice: 5000, sellPrice: 16000, days: 2, sprite: 'crop_bayam' },
   cabai: { name: 'Cabai Rawit', seedPrice: 10000, sellPrice: 28000, days: 3, sprite: 'crop_cabai' },
-  jagung: { name: 'Jagung Manis', seedPrice: 15000, sellPrice: 42000, days: 4, sprite: 'crop_jagung' }
+  jagung: { name: 'Jagung Manis', seedPrice: 15000, sellPrice: 42000, days: 4, sprite: 'crop_jagung' },
+  lobak: { name: 'Lobak Putih', seedPrice: 6000, sellPrice: 18000, days: 2, sprite: 'crop_bayam' },
+  wortel: { name: 'Wortel Batu', seedPrice: 8000, sellPrice: 24000, days: 3, sprite: 'crop_bayam' },
+  bit: { name: 'Bit Merah', seedPrice: 11000, sellPrice: 31000, days: 3, sprite: 'crop_bayam' },
+  kubis: { name: 'Kubis Segar', seedPrice: 12000, sellPrice: 34000, days: 3, sprite: 'crop_bayam' },
+  buncis: { name: 'Buncis Rambat', seedPrice: 13000, sellPrice: 37000, days: 4, sprite: 'crop_jagung' },
+  tomat: { name: 'Tomat Merah', seedPrice: 14000, sellPrice: 40000, days: 4, sprite: 'crop_cabai' }
 };
 
 // Semua barang yang bisa disimpan & dijual
@@ -14,6 +20,12 @@ const ITEMS = {
   bayam: { name: 'Bayam', price: CROPS_DB.bayam.sellPrice },
   cabai: { name: 'Cabai', price: CROPS_DB.cabai.sellPrice },
   jagung: { name: 'Jagung', price: CROPS_DB.jagung.sellPrice },
+  lobak: { name: 'Lobak', price: CROPS_DB.lobak.sellPrice },
+  wortel: { name: 'Wortel', price: CROPS_DB.wortel.sellPrice },
+  bit: { name: 'Bit', price: CROPS_DB.bit.sellPrice },
+  kubis: { name: 'Kubis', price: CROPS_DB.kubis.sellPrice },
+  buncis: { name: 'Buncis', price: CROPS_DB.buncis.sellPrice },
+  tomat: { name: 'Tomat', price: CROPS_DB.tomat.sellPrice },
   apel: { name: 'Apel', price: 6000 }
 };
 const FISH_PRICE = 10000;

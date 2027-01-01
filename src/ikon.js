@@ -18,6 +18,12 @@
     cabai(a) { for (const d of [0, 9]) { a.isi(d ? '#e23b2e' : '#c62420', c => { c.moveTo(12 + d, 12); c.quadraticCurveTo(28 + d, 14, 32 + d * 0.5, 42); c.quadraticCurveTo(12 + d, 34, 12 + d, 12); }); a.garis('#3f8a34', 4, [14 + d, 13], [13 + d, 6]); } },
     jagung(a) { a.bulat('#f5c52c', 24, 22, 9, 17); for (let y = 10; y < 36; y += 5) for (let x = 18; x < 32; x += 5) a.bulat('#ffe27a', x, y, 1.5, 1.5, 0); a.daun('#56a643', 23, 43, 28, -2.35); a.daun('#3f8a34', 25, 43, 28, -0.8); },
     apel(a) { a.bulat('#d5281f', 18, 28, 12, 14); a.bulat('#d5281f', 30, 28, 12, 14); a.bulat('#d5281f', 24, 28, 12, 12, 0); a.bulat('#ff9a86', 15, 22, 3, 4.5, 0, 0.5); a.garis(G, 3, [24, 17], [26, 7]); a.daun('#4fa544', 26, 11, 14, -0.4); },
+    kubis(a) { a.bulat('#3f8a3a', 24, 26, 18, 16); for (const [x, y, s] of [[13, 24, 0.5], [35, 24, -0.5], [24, 35, 0]]) a.bulat('#5aa84a', x, y, 9, 7, 1.6, s); a.bulat('#a6d45f', 24, 22, 9, 8, 1.6); a.garis('#e4f5b4', 1.6, [24, 28], [24, 17]); },
+    wortel(a) { for (const s of [-2.2, -1.57, -0.95]) a.daun('#4fa544', 24, 17, 15, s); a.isi('#f28c28', c => { c.moveTo(13, 19); c.quadraticCurveTo(24, 12, 35, 19); c.quadraticCurveTo(32, 36, 24, 46); c.quadraticCurveTo(16, 36, 13, 19); }); a.garis('#b85f10', 1.8, [17, 25], [23, 26]); a.garis('#b85f10', 1.8, [31, 31], [26, 32]); },
+    tomat(a) { a.bulat('#dc2f22', 24, 28, 17, 15); a.bulat('#ff9a86', 16, 23, 3.5, 5, 0, 0.5); for (const s of [-2.9, -2.2, -1.57, -0.9, -0.2]) a.daun('#4fa544', 24, 16, 11, s); },
+    lobak(a) { for (const s of [-2.3, -1.57, -0.85]) a.daun('#56a643', 24, 18, 16, s); a.isi('#fbf1e4', c => { c.moveTo(12, 21); c.quadraticCurveTo(24, 13, 36, 21); c.quadraticCurveTo(36, 36, 24, 46); c.quadraticCurveTo(12, 36, 12, 21); }); a.garis('#d9c5ac', 1.8, [18, 28], [26, 29]); },
+    bit(a) { for (const s of [-2.2, -1.57, -0.95]) a.daun('#4f9a3c', 24, 20, 17, s); a.bulat('#a3264f', 24, 30, 14, 13); a.bulat('#d96a8f', 18, 26, 3, 4, 0, 0.5); a.garis(G, 2.2, [24, 43], [25, 47]); },
+    buncis(a) { for (const d of [0, 9, 18]) { a.isi(d === 9 ? '#6cbb4e' : '#4f9f3d', c => { c.moveTo(8 + d, 9); c.quadraticCurveTo(24 + d, 20, 16 + d, 42); c.quadraticCurveTo(6 + d, 28, 8 + d, 9); }); for (const y of [19, 26, 33]) a.bulat('#a6d977', 14.5 + d, y, 1.8, 1.8, 0); } },
     ikan(a) { a.isi('#4f9ecb', c => { c.moveTo(34, 24); c.lineTo(46, 13); c.lineTo(44, 24); c.lineTo(46, 36); c.closePath(); }); a.bulat('#6fb9e0', 21, 24, 18, 11); a.bulat('#d6eefa', 20, 29, 13, 5, 0); a.bulat('#fff', 11, 21, 3.4, 3.4, 1.5); a.bulat(G, 10.5, 21, 1.4, 1.4, 0); a.garis('#33779c', 2, [20, 18], [23, 24], [20, 30]); },
     telur(a) { a.bulat('#f3d9b4', 17, 28, 10, 13, 2.2, -0.2); a.bulat('#fbeedd', 31, 29, 10, 13, 2.2, 0.2); a.bulat('#fff', 28, 23, 2.5, 4, 0); },
     susu(a) { a.botol('#3b82c4', '#fff'); },
@@ -28,6 +34,17 @@
     b_cabai(a) { a.kantong(k => { k.garis('#d5281f', 5, [21, 26], [27, 34]); k.garis('#3f8a34', 2.5, [21, 25], [19, 23]); }); },
     b_jagung(a) { a.kantong(k => { k.bulat('#f5c52c', 24, 30, 3.5, 6, 1.2); }); },
     b_apel(a) { a.kantong(k => { k.bulat('#d5281f', 24, 31, 5, 5, 1.2); k.garis(G, 1.5, [24, 26], [25, 23]); }); },
+    b_kubis(a) { a.kantong(k => { k.bulat('#5aa84a', 24, 30, 5.5, 5, 1.2); k.bulat('#a6d45f', 24, 29, 2.6, 2.4, 0); }); },
+    b_wortel(a) { a.kantong(k => { k.garis('#f28c28', 5, [24, 28], [24, 34]); k.garis('#3f8a34', 2, [22, 24], [24, 27], [26, 24]); }); },
+    b_tomat(a) { a.kantong(k => { k.bulat('#dc2f22', 24, 31, 5, 4.6, 1.2); k.garis('#3f8a34', 2, [21, 26], [27, 26]); }); },
+    b_lobak(a) { a.kantong(k => { k.bulat('#fff', 24, 32, 3.6, 5, 1.2); k.garis('#3f8a34', 2, [22, 24], [24, 27], [26, 24]); }); },
+    b_bit(a) { a.kantong(k => { k.bulat('#a3264f', 24, 32, 4.6, 4.2, 1.2); k.garis('#3f8a34', 2, [22, 24], [24, 27], [26, 24]); }); },
+    b_buncis(a) { a.kantong(k => { k.garis('#4f9f3d', 3.5, [20, 26], [22, 34]); k.garis('#6cbb4e', 3.5, [26, 25], [27, 34]); }); },
+    keripik(a) { a.isi('#e9c46a', c => { c.moveTo(11, 12); c.lineTo(37, 12); c.lineTo(40, 43); c.lineTo(8, 43); c.closePath(); }); a.isi('#c0392b', c => c.rect(10, 20, 28, 15), 1.5); a.bulat('#fff3d6', 24, 27.5, 6, 5, 1.2); a.bulat('#d5281f', 24, 28, 3, 3, 0); for (const [x, y] of [[15, 9], [25, 7], [33, 10]]) a.bulat('#f6d98b', x, y, 5, 3.5, 1.6, 0.4); },
+    sariapel(a) { a.botol('#c0392b', '#e0a53a'); a.bulat('#d5281f', 24, 32, 5, 5, 1.2); a.daun('#4fa544', 24, 27, 7, -0.6); },
+    sopsayur(a) { LUKIS.sop(a); a.bulat('#f28c28', 21, 21, 3, 2, 0); a.daun('#4fa544', 26, 23, 9, -0.3); },
+    tv(a) { a.garis(G, 2.5, [17, 4], [24, 13], [32, 4]); a.isi('#7c4a24', c => c.roundRect(5, 12, 38, 29, 5)); a.isi('#9fd8ec', c => c.roundRect(9, 16, 23, 21, 4)); a.bulat('#f5c52c', 20, 25, 5, 5, 0); a.bulat('#f5e6c8', 37, 21, 2.6, 2.6, 1.2); a.bulat('#f5e6c8', 37, 30, 2.6, 2.6, 1.2); a.garis(G, 3, [13, 42], [11, 46]); a.garis(G, 3, [35, 42], [37, 46]); },
+    rumah(a) { a.isi('#f3dfb8', c => c.rect(10, 22, 28, 21)); a.isi('#c9452f', c => { c.moveTo(24, 5); c.lineTo(45, 24); c.lineTo(3, 24); c.closePath(); }); a.isi('#7c4a24', c => c.rect(20, 29, 8, 14)); a.isi('#9fd8ec', c => c.rect(31, 27, 5, 6), 1.5); },
     tumis(a) { a.piring(); for (const [x, y, s] of [[14, 30, 0], [22, 32, -0.5], [30, 30, -2.6], [26, 27, -0.1], [20, 26, -0.8]]) a.daun('#3f9a3f', x, y, 14, s); },
     pecel(a) { a.piring(); a.daun('#3f9a3f', 12, 30, 15, -0.5); a.daun('#56a643', 36, 30, 15, -2.6); a.bulat('#a7632b', 24, 27, 9, 6); a.garis('#d5281f', 3, [19, 25], [25, 23]); a.bulat('#e0a158', 28, 27, 2, 1.5, 0); },
     jagungbakar(a) { a.garis('#b98a52', 4, [24, 46], [24, 34]); a.bulat('#dd9a1e', 24, 21, 9, 17); for (const [x, y] of [[20, 12], [27, 16], [21, 21], [28, 25], [22, 30], [25, 9]]) a.bulat('#6b3a10', x, y, 2.4, 1.6, 0); },
@@ -64,6 +81,12 @@
     bayam: ['🥬', 'Sayur daun segar. Bisa ditumis atau dijadikan pecel.', 5],
     cabai: ['🌶️', 'Pedasnya nendang. Bahan sambal dan pecel.', 2],
     jagung: ['🌽', 'Manis dan padat. Enak dibakar.', 10],
+    lobak: ['🥣', 'Lobak putih yang renyah. Bahan sop sayur.', 5],
+    wortel: ['🥕', 'Wortel Batu yang manis. Bahan sop sayur.', 8],
+    bit: ['🍠', 'Umbi merah yang cantik dan manis.', 8],
+    kubis: ['🥬', 'Kubis dataran tinggi. Bahan sop sayur.', 6],
+    buncis: ['🫛', 'Buncis muda yang renyah.', 6],
+    tomat: ['🍅', 'Tomat merah segar, enak dimakan langsung.', 12],
     apel: ['🍎', 'Apel Batu yang renyah, bahan pai apel.', 12],
     ikan: ['🐟', 'Ikan segar hasil memancing. Dimasak dulu, ya.', 0],
     telur: ['🥚', 'Telur ayam kampung.', 6],
@@ -75,6 +98,6 @@
   // kesukaan warga: dua barang favorit dan satu yang tidak disukai
   window.SUKA = {
     sari: [['jagung', 'pai'], 'pupuk'], budi: [['ikanbakar', 'cabai'], 'wol'], inara: [['apel', 'bakwan'], 'pupuk'],
-    indah: [['susu', 'sop'], 'cabai'], kanaya: [['wol', 'pecel'], 'pupuk']
+    indah: [['susu', 'sop', 'wortel'], 'cabai'], kanaya: [['wol', 'pecel', 'tomat'], 'pupuk']
   };
 })();

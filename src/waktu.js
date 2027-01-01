@@ -5,8 +5,8 @@
   const DETIK_PER_MENIT = 1; // 1 menit di game = 1 detik sungguhan
   const tanggal = (h = state.day) => (h - 1) % 28 + 1;
   const MUSIM = {
-    kemarau: { nama: 'Musim Kemarau', emoji: '☀️', hujan: 0.08, naik: ['cabai', 'apel'], ket: 'Jarang hujan, jadi rajin-rajinlah menyiram. Harga cabai dan apel naik 25%.' },
-    hujan: { nama: 'Musim Hujan', emoji: '🌧️', hujan: 0.5, naik: ['bayam', 'jagung'], ket: 'Sering hujan dan lahan tersiram sendiri. Harga bayam dan jagung naik 25%.' }
+    kemarau: { nama: 'Musim Kemarau', emoji: '☀️', hujan: 0.08, naik: ['cabai', 'tomat', 'buncis', 'apel'], ket: 'Jarang hujan, jadi rajin-rajinlah menyiram. Harga cabai, tomat, buncis, dan apel naik 25%.' },
+    hujan: { nama: 'Musim Hujan', emoji: '🌧️', hujan: 0.5, naik: ['bayam', 'jagung', 'kubis', 'wortel'], ket: 'Sering hujan dan lahan tersiram sendiri. Harga bayam, jagung, kubis, dan wortel naik 25%.' }
   };
   const musim = (h = state.day) => MUSIM[Math.floor((h - 1) / 28) % 2 ? 'hujan' : 'kemarau'];
   window.peluangHujan = () => musim().hujan;
@@ -19,6 +19,7 @@
     28: { emoji: '🍛', nama: 'Kenduri Desa', ket: 'Makan bersama di Desa Kakek, jam 15.00 sampai 21.00.', peta: 'desa_kakek', jam: [15, 21], x: 1240, y: 838, warna: ['#2f9e57', '#fff3d6'], tenda: 'KENDURI' }
   };
   window.acaraHariIni = () => ACARA[tanggal()];
+  window.acaraBesok = () => ACARA[tanggal(state.day + 1)];
   const aktif = () => {
     const a = acaraHariIni(), jam = state.minutes / 60;
     return a && a.peta && jam >= a.jam[0] && jam < a.jam[1] ? a : null;

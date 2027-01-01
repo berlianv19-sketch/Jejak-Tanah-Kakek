@@ -27,7 +27,8 @@ function kakiTerhalang(x, y) {
   const map = getActiveMap();
   const px = x * TILE + 24, py = y * TILE + 42;
   let n = 0;
-  for (const dx of [-9, 0, 9]) for (const dy of [-6, 2]) if (titikPadat(map, px + dx, py + dy)) n++;
+  const [lebar, atas, bawah] = map.telapak || [9, -6, 2];
+  for (const dx of [-lebar, 0, lebar]) for (const dy of [atas, bawah]) if (titikPadat(map, px + dx, py + dy)) n++;
   return n;
 }
 
@@ -49,6 +50,7 @@ function bisaMelangkah(ax, ay, bx, by) {
 function amankanPosisi() {
   const map = getActiveMap();
   // daerah terluas yang saling terhubung, dihitung sekali per peta
+  if (!map.utama && map.hitungUtama) map.utama = map.hitungUtama();
   if (!map.utama) {
     const sudah = new Set();
     map.utama = new Set();
@@ -96,7 +98,7 @@ function petakAksi() {
 
 function consumeStamina(cost) {
   if (state.stamina < cost) {
-    showToast('Stamina Raka habis! Istirahat di Gubuk Kakek atau jajan dulu.');
+    showToast('Stamina Raka habis! Istirahat di rumah atau jajan dulu.');
     return false;
   }
   state.stamina -= cost;
@@ -212,9 +214,9 @@ function openShop() {
     }
   });
   openModal('Warung Pojok Desa',
-    `Stok benih: Bayam ${s.bayam} | Cabai ${s.cabai} | Jagung ${s.jagung} | Apel ${s.apel || 0}`,
+    `Stok benih: ${Object.keys(CROPS_DB).filter(k => s[k] > 0).map(k => `${CROPS_DB[k].name.split(' ')[0]} ${s[k]}`).join(' | ') || 'kosong'}`,
     [
-      seed('bayam', '🌱'), seed('cabai', '🌶️'), seed('jagung', '🌽'), seed('apel', '🍎'),
+      ...Object.keys(CROPS_DB).map(k => seed(k, k === 'bayam' ? '🌱' : INFO[k][0])),
       { text: '☕ Kopi & Gorengan (+55 ⚡ | Rp 8.000)', action: () => {
         buy(8000, 'Mantap! Stamina pulih +55!', () => { state.stamina = Math.min(state.maxStamina, state.stamina + 55); });
         closeModal();
@@ -328,11 +330,11 @@ function performInteract() {
 
   // 3. Interaksi Khusus Desa Warisan Kakek
   if (['desa_kakek', 'tanah_kakek', 'kebun_kakek'].includes(state.currentMap)) {
-    // Pintu Gubuk Kakek -> Masuk ke Interior Rumah 2.5D
+    // Pintu rumah Kakek
     if (tile === 4) {
       playSfx('pop');
       switchMap('interior_kakek', 2, 5);
-      showToast('Masuk ke dalam Gubuk Kakek.');
+      showToast(`Masuk ke dalam ${NAMA_RUMAH[state.rumah]}.`);
       return;
     }
 
@@ -402,7 +404,7 @@ function performInteract() {
           showToast('Petak ini sudah ditanami.');
           return;
         }
-        const seedOrder = ['bayam', 'cabai', 'jagung'];
+        const seedOrder = Object.keys(CROPS_DB).filter(k => k !== 'apel');
         let seedType = state.selectedSeed;
         if ((state.inventory.seeds[seedType] || 0) <= 0) {
           seedType = seedOrder.find(s => (state.inventory.seeds[s] || 0) > 0);

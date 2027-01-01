@@ -106,10 +106,10 @@
             if (gameState.money >= 100000) {
               gameState.money -= 100000;
               inara.married = true;
-              gameState.maxStamina = 120;
               inara.map = 'interior_kakek';
               inara.x = 8;
               inara.y = 4;
+              if (state.currentMap === 'interior_kakek') rapikanWarga();
               playSfx('coin');
               spawnParticles(inara.x, inara.y, '#f472b6', 18);
               spawnFloatingText(inara.x, inara.y, '💍 MENIKAH!', '#fde047');
