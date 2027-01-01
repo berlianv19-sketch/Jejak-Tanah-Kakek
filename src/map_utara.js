@@ -261,6 +261,10 @@
 
   // Pengunjung taman
   pasangKeramaian('selecta_coban', {
-    warga: ['turis', 'backpacker', 'ibu', 'pelajar', 'bocah', 'kakek', 'buah', 'dlh', 'turis', 'bocah', 'remaja', 'pelajar', 'ibu']
+    warga: ['turis', 'backpacker', 'ibu', 'pelajar', 'bocah', 'kakek', 'buah', 'dlh', 'turis', 'bocah', 'remaja', 'pelajar', 'ibu'],
+    // sepeda wisata keliling taman
+    ramah: true, skala: 0.85,
+    rute: [[[-80, 690], [600, 690], [600, 1220]], [[-80, 690], [690, 690], [690, 724], [-80, 724]], [[-80, 690], [610, 690], [610, 724], [-80, 724]]],
+    kendaraan: [['sepeda', [0, 1]], ['tandem', [1, 2]], ['sepeda', [0, 2]]]
   });
 })();

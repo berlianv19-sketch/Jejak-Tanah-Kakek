@@ -214,8 +214,9 @@
   pasangKeramaian('jatim_park_bns', {
     warga: ['turis', 'satpam', 'cilok', 'bocah', 'bocah', 'bocah', 'remaja', 'remaja', 'pelajar', 'pelajar', 'ibu', 'pengamen', 'dlh', 'kakek', 'backpacker', 'buah', 'turis'],
     jalan: [[0, 540, 1536, 706], [686, 0, 850, 560]],
-    skala: 1,
+    skala: 0.92,
     rute: [[[-170, T], [X, T]], [[X, B], [-170, B]], [[-170, T], [L, T], [L, -20]], [[R, -20], [R, T], [X, T]], [[R, -20], [R, B], [-170, B]], [[X, B], [L, B], [L, -20]]],
-    kendaraan: [['angkot', [0, 1, 2, 3]], ['motor', [0, 4, 5]], ['mpv', [1, 3, 5]], ['becak', [0, 1]], ['pikap', [0, 1, 2]], ['motor', [1, 2, 3]]]
+    kendaraan: [['angkot', [0, 1, 2, 3]], ['motor', [0, 4, 5]], ['mpv', [1, 3, 5]], ['becak', [0, 1, 3]], ['bus', [0, 1, 2, 4]], ['pikap', [0, 1, 2]], ['pedagang', [1, 0, 3]], ['patroli', [1, 4, 5]], ['tandem', [0, 1]]],
+    parkir: [['bus_p', 578, 1022], ['mpv_p', 108, 440], ['bentor', 1446, 975]]
   });
 })();
