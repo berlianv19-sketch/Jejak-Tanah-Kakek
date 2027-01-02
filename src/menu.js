@@ -7,7 +7,7 @@
   #menu-utama, #mini { position:absolute; inset:0; z-index:28; display:flex; align-items:center; justify-content:center; background:rgba(15,10,5,.68); padding:8px max(14px, env(safe-area-inset-left)); }
   .mu-box { width:min(100%,720px); height:min(94dvh,440px); display:flex; flex-direction:column; background:var(--wood-bg); border:4px solid var(--wood-border); box-shadow:inset 0 0 0 3px var(--wood-inner),0 6px 0 #2e1506; border-radius:10px; padding:8px; color:var(--wood-dark); }
   .mu-tabs { display:flex; gap:4px; margin-bottom:7px; }
-  .mu-tabs button { flex:1; min-width:0; height:36px; border:2px solid #a8743f; border-radius:7px; background:#ead0a0; color:var(--wood-dark); font-size:10px; font-weight:900; white-space:nowrap; overflow:hidden; }
+  .mu-tabs button { flex:1; min-width:0; height:36px; border:2px solid #a8743f; border-radius:7px; background:#ead0a0; color:var(--wood-dark); padding:0 1px; font-size:9.5px; letter-spacing:-.2px; font-weight:900; white-space:nowrap; overflow:hidden; }
   .mu-tabs button.aktif { background:#fde68a; border-color:#16a34a; box-shadow:inset 0 0 0 1px #16a34a; }
   .mu-tabs .mu-x { flex:0 0 36px; background:#dc2626; color:#fff; border-color:#7f1d1d; font-size:14px; }
   .mu-isi { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; font-size:11px; font-weight:700; line-height:1.4; }
@@ -54,7 +54,7 @@
   function gambar() {
     layar.innerHTML = '';
     const isi = el('div', 'mu-isi'), tabs = el('div', 'mu-tabs');
-    for (const id of ['tas', 'warga', 'catatan', 'kontrak', 'bangun', 'album', 'kalender', 'atur']) {
+    for (const id of ['tujuan', 'tas', 'warga', 'catatan', 'kontrak', 'bangun', 'album', 'kalender', 'atur']) {
       if (layar.classList.contains('judul') && id !== kini) continue; // dibuka dari layar judul
       if (!TAB[id] || (setor && id !== 'tas')) continue;
       const b = el('button', id === kini ? 'aktif' : '', `${TAB[id].emoji} ${setor ? 'Pilih barang untuk disetor' : TAB[id].nama}`);
@@ -76,35 +76,60 @@
     layar.classList.remove('hidden');
     document.getElementById('btn-tas').classList.remove('baru');
   };
-  window.tutupMenu = () => { layar.classList.add('hidden'); layar.classList.remove('judul'); setor = false; saveGame(); updateHUD(); };
+  window.tutupMenu = () => { yakin = 0; layar.classList.add('hidden'); layar.classList.remove('judul'); setor = false; saveGame(); updateHUD(); };
 
   // ---------- Tas ----------
   const harga = b => (b === 'ikan' ? FISH_PRICE : ITEMS[b].price);
+  const KELOMPOK = [
+    ['semua', '🎒', 'Semua'], ['alat', '🔧', 'Alat'], ['panen', '🥬', 'Panen'], ['ternak', '🐟', 'Ternak & ikan'], ['bahan', '🪵', 'Bahan'], ['permata', '💎', 'Batu mulia'],
+    ['masakan', '🍳', 'Masakan'], ['kerajinan', '🎁', 'Kerajinan'], ['benih', '🌱', 'Benih']];
+  const JENIS_BARANG = { telur: 'ternak', susu: 'ternak', susukambing: 'ternak', wol: 'ternak', ikan: 'ternak', pupuk: 'bahan', stroberi: 'panen', apel: 'panen', kayu: 'bahan', batu: 'bahan', besi: 'bahan', serat: 'bahan', jamur: 'bahan', madu: 'bahan', anggrek: 'bahan', airsumber: 'bahan', kuarsa: 'permata', akik: 'permata', kecubung: 'permata', batubulan: 'permata', boneka: 'kerajinan', ukiran: 'kerajinan', gelang: 'kerajinan', kalung: 'kerajinan', penyiram: 'kerajinan', orangsawah: 'kerajinan', potbunga: 'kerajinan', lampukebun: 'kerajinan', bangkukebun: 'kerajinan' };
+  const jenisBarang = b => (b.startsWith('b_') ? 'benih' : b.startsWith('alat_') ? 'alat' : JENIS_BARANG[b] || (CROPS_DB[b] ? 'panen' : 'masakan'));
+  const gayaTas = el('style');
+  gayaTas.textContent = '.mu-tasluar { display:flex; flex-direction:column; height:100%; gap:5px; } .mu-tasluar .mu-tas { flex:1; min-height:0; } .mu-kel { display:flex; gap:4px; overflow-x:auto; flex:none; padding-bottom:2px; } .mu-kel button { flex:none; height:30px; padding:0 9px; border:2px solid #b5834c; border-radius:15px; background:#fff8eb; color:#3b1d0a; font-size:10px; font-weight:900; white-space:nowrap; } .mu-kel button.aktif { background:#16a34a; border-color:#0f5f2d; color:#fff; } .mu-brg em { position:absolute; left:2px; top:0; font-style:normal; font-size:12px; } .mu-sekali { flex:none; margin:0; }';
+  document.head.appendChild(gayaTas);
+  let kelompok = 'semua', yakin = 0;
   TAB.tas = { emoji: '🎒', nama: 'Tas', isi(w) {
-    const benih = setor ? [] : Object.keys(CROPS_DB).filter(k => state.inventory.seeds[k] > 0).map(k => `b_${k}`);
-    const barang = [...Object.keys(ITEMS).filter(b => punyaBarang(b) > 0), ...(punyaBarang('ikan') > 0 ? ['ikan'] : []), ...benih];
-    if (!barang.length) { w.appendChild(el('p', '', 'Tas masih kosong. Panen kebun, memancing, atau rawat hewan dulu, ya.')); return; }
+    const benih = setor ? [] : Object.keys(CROPS_DB).filter(k => state.inventory.seeds[k] > 0).map(k => `b_${k}`), alat = setor ? [] : Object.keys(PERKAKAS.ALAT).filter(k => PERKAKAS.punya(k)).map(k => `alat_${k}`);
+    const urut = KELOMPOK.map(k => k[0]), semua = [...Object.keys(ITEMS).filter(b => punyaBarang(b) > 0), ...(punyaBarang('ikan') > 0 ? ['ikan'] : []), ...benih, ...alat].sort((a, b) => urut.indexOf(jenisBarang(a)) - urut.indexOf(jenisBarang(b)));
+    if (!semua.length) { w.appendChild(el('p', '', setor ? 'Belum ada barang yang bisa disetor.' : 'Tas masih kosong. Panen kebun, memancing, atau rawat hewan dulu, ya.')); return; }
+    if (kelompok !== 'semua' && !semua.some(b => jenisBarang(b) === kelompok)) kelompok = 'semua';
+    const barang = kelompok === 'semua' ? semua.filter(b => !b.startsWith('alat_')) : semua.filter(b => jenisBarang(b) === kelompok);
+    if (!barang.length) barang.push(...semua);
     if (!barang.includes(pilihan)) pilihan = barang[0];
+    const baris = el('div', 'mu-kel');
+    for (const [id, emoji, nama] of KELOMPOK) {
+      if (id !== 'semua' && !semua.some(b => jenisBarang(b) === id)) continue;
+      const k = el('button', id === kelompok ? 'aktif' : '', `${emoji} ${nama}`);
+      k.onclick = () => { kelompok = id; yakin = 0; pilihan = null; playSfx('pop'); segarkanMenu(); };
+      baris.appendChild(k);
+    }
     const grid = el('div', 'mu-grid'), det = el('div', 'mu-det');
-    const jumlah = b => (b.startsWith('b_') ? state.inventory.seeds[b.slice(2)] : punyaBarang(b));
+    const gbr = b => (b.startsWith('alat_') ? `${b.slice(5)}${PERKAKAS.tingkat(b.slice(5))}` : b);
+    const jumlah = b => (b.startsWith('alat_') ? 1 : b.startsWith('b_') ? state.inventory.seeds[b.slice(2)] : punyaBarang(b));
     for (const b of barang) {
-      const k = el('button', `mu-brg ${b === pilihan ? 'pilih' : ''}`, null, ikonEl(b), el('b', '', `x${jumlah(b)}`));
-      k.onclick = () => { pilihan = b; segarkanMenu(); };
+      const k = el('button', `mu-brg ${b === pilihan ? 'pilih' : ''}`, null, ikonEl(gbr(b)), PERKAKAS.terkunci(b) && el('em', '', '🔒'), !b.startsWith('alat_') && el('b', '', `x${jumlah(b)}`));
+      k.onclick = () => { pilihan = b; yakin = 0; segarkanMenu(); };
       grid.appendChild(k);
     }
     const b = pilihan, n = jumlah(b);
-    det.appendChild(ikonEl(b));
-    if (b.startsWith('b_')) {
+    det.appendChild(ikonEl(gbr(b)));
+    if (b.startsWith('alat_')) {
+      const k = b.slice(5), t = PERKAKAS.tingkat(k), d = PERKAKAS.ALAT[k];
+      det.append(el('h4', '', d.nama[t]), el('p', '', `${'⭐'.repeat(t)} Tingkat ${t} dari ${d.nama.length - 1}`), el('p', '', d.ket[t]), tombol('✋ Pegang', () => { PERKAKAS.pegang(k); tutupMenu(); }));
+      if (t < d.nama.length - 1) det.append(el('p', '', `Bisa ditingkatkan jadi ${d.nama[t + 1]} di Meja Kerja, Tanah Kakek.`));
+    } else if (b.startsWith('b_')) {
       const c = CROPS_DB[b.slice(2)];
       det.append(el('h4', '', `Benih ${c.name}`), el('p', '', b === 'b_apel' ? 'Ditanam di Lahan Pohon: cangkul 5 kotak berbentuk plus dulu.' : `Panen setelah ${c.days} kali disiram.`),
         tombol('🌱 Siapkan untuk ditanam', () => { state.selectedSeed = b.slice(2); currentToolIndex = 1; tutupMenu(); showToast(`Benih ${c.name} siap ditanam.`); }));
     } else {
-      const info = INFO[b] || ['📦', '', 0], naik = b !== 'ikan' && ITEMS[b].dasar && ITEMS[b].price > ITEMS[b].dasar;
+      const info = INFO[b] || ['📦', '', 0], naik = b !== 'ikan' && ITEMS[b].dasar && ITEMS[b].price > ITEMS[b].dasar, kunci = PERKAKAS.terkunci(b);
       det.append(el('h4', '', `${namaBarang(b)} (${n})`), el('p', '', info[1]), el('p', '', `Harga setor: ${rp(harga(b))}${naik ? ' 📈 sedang naik' : ''}`));
       if (setor) {
         const jual = j => { kurangiBarang(b, j); state.shippingBox += harga(b) * j; catat('setor', harga(b) * j); playSfx('coin'); showToast(`${j} ${namaBarang(b)} disetor. Cair besok pagi.`); segarkanMenu(); };
         det.append(tombol(`Setor 1 (+${rp(harga(b))})`, () => jual(1)), tombol(`Setor semua (+${rp(harga(b) * n)})`, () => jual(n), 'coklat'));
       } else {
+        if (PERKAKAS.PERABOT.includes(b)) det.append(tombol('📍 Pasang di depan Raka', () => { tutupMenu(); PERKAKAS.pasang(b); }));
         if (info[2]) det.append(tombol(`😋 Makan (+${info[2]} ⚡)`, () => {
           if (state.stamina >= state.maxStamina) return showToast('Stamina masih penuh.');
           kurangiBarang(b);
@@ -123,8 +148,22 @@
           segarkanMenu();
         }));
       }
+      det.append(tombol(kunci ? '🔓 Boleh dijual lagi' : '🔒 Simpan, jangan dijual', () => { if (kunci) delete PERKAKAS.KUNCI[b]; else PERKAKAS.KUNCI[b] = true; playSfx('pop'); showToast(kunci ? `${namaBarang(b)} ikut terjual lagi.` : `${namaBarang(b)} tidak akan ikut saat jual sekaligus.`); segarkanMenu(); }, 'coklat'));
     }
-    w.appendChild(el('div', 'mu-tas', null, grid, det));
+    const isi = el('div', 'mu-tasluar', null, baris, el('div', 'mu-tas', null, grid, det));
+    if (setor) {
+      // jual sekaligus: satu kelompok, barang yang dikunci dilewati, dan harus ditekan dua kali
+      const dijual = barang.filter(q => !PERKAKAS.terkunci(q) && !(kelompok === 'semua' && (jenisBarang(q) === 'bahan' || PERKAKAS.PERABOT.includes(q)))), total = dijual.reduce((a, q) => a + harga(q) * jumlah(q), 0), nama = kelompok === 'semua' ? 'semua kecuali bahan' : KELOMPOK.find(k => k[0] === kelompok)[2].toLowerCase();
+      isi.appendChild(tombol(!dijual.length ? '🔒 Semua barang di kelompok ini disimpan' : yakin ? `⚠️ Yakin? Tekan sekali lagi untuk menyetor ${dijual.length} jenis barang (+${rp(total)})` : `🧺 Setor sekaligus: ${nama} (+${rp(total)})`, () => {
+        if (!yakin) { yakin = 1; playSfx('pop'); return segarkanMenu(); }
+        yakin = 0;
+        dijual.forEach(q => kurangiBarang(q, jumlah(q)));
+        state.shippingBox += total; catat('setor', total);
+        playSfx('coin'); showToast(`Disetor sekaligus: +${rp(total)}. Cair besok pagi.`);
+        segarkanMenu();
+      }, `mu-sekali ${yakin ? 'merah' : ''}`, !dijual.length));
+    }
+    w.appendChild(isi);
   } };
 
   // ---------- Warga ----------
@@ -171,7 +210,7 @@
   document.querySelector('.hud-right').insertBefore(tas, document.getElementById('hud-location'));
   const pill = el('button', '');
   pill.id = 'misi-pill';
-  pill.onclick = () => bukaMenu('catatan');
+  pill.onclick = () => bukaMenu('tujuan');
   document.getElementById('hud').appendChild(pill);
   window.addEventListener('keydown', e => { if (e.key === 'i' || e.key === 'Escape') { if (layar.classList.contains('hidden')) { if (e.key === 'i') bukaMenu('tas'); } else tutupMenu(); } });
 

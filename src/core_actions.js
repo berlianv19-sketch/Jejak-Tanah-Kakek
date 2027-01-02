@@ -127,9 +127,11 @@ function doJob(id, cost, minutes, pay) {
 }
 
 function fish(x, y) {
-  if (!consumeStamina(10)) return;
+  const joran = PERKAKAS.tingkat('joran');
+  if (!consumeStamina([10, 8, 6][joran])) return;
+  if (joran) PERKAKAS.pegang('joran');
   playSfx('water');
-  const dapat = Math.random() < 0.72;
+  const dapat = Math.random() < [0.72, 0.86, 0.96][joran];
   KERJA.mulai('pancing', 130, dapat ? 1 : 0);
   if (dapat) { state.inventory.fish += 1; catat('ikan'); }
   // hasilnya diumumkan saat joran ditarik
@@ -164,7 +166,7 @@ function openShippingBox(x, y) {
   const inv = state.inventory;
   const o = state.order;
   const rp = n => `Rp ${n.toLocaleString('id-ID')}`;
-  const cropValue = Object.keys(ITEMS).filter(k => !ITEMS[k].masakan).reduce((t, k) => t + inv.crops[k] * ITEMS[k].price, 0);
+  const cropValue = Object.keys(ITEMS).filter(k => !ITEMS[k].masakan && !PERKAKAS.terkunci(k)).reduce((t, k) => t + inv.crops[k] * ITEMS[k].price, 0);
   const have = o.id === 'ikan' ? inv.fish : inv.crops[o.id];
   const orderName = o.id === 'ikan' ? 'Ikan' : ITEMS[o.id].name;
   const list = Object.keys(ITEMS).filter(k => inv.crops[k] > 0).map(k => `${ITEMS[k].name} ${inv.crops[k]}`).join(' | ') || 'Tas kosong';
@@ -182,7 +184,7 @@ function openShippingBox(x, y) {
     [
       { text: '🎒 Pilih barang satu per satu', action: () => { closeModal(); bukaMenu('tas', true); } },
       { text: `🥬 Setor Semua Hasil Kebun & Ternak (+${rp(cropValue)})`, action: () => {
-        deposit(cropValue, () => { for (const k in inv.crops) if (!ITEMS[k].masakan) inv.crops[k] = 0; });
+        deposit(cropValue, () => { for (const k in inv.crops) if (!ITEMS[k].masakan && !PERKAKAS.terkunci(k)) inv.crops[k] = 0; });
         closeModal();
       } },
       { text: `🐟 Setor Semua Ikan (+${rp(inv.fish * FISH_PRICE)})`, action: () => {
@@ -239,6 +241,7 @@ function openShop() {
 // Petak yang kena siram: 1, atau 3 berjajar dengan Gembor Besar
 function wateringTargets(x, y) {
   const keys = [`${x},${y}`];
+  if (PERKAKAS.tingkat('water') > 2) return PERKAKAS.kotak9(x, y).map(k => state.farmPlots[k]).filter(p => p && p.tilled && !p.watered);
   if (state.upgrades.can) {
     const vertical = state.player.dir === 'up' || state.player.dir === 'down';
     keys.push(vertical ? `${x - 1},${y}` : `${x},${y - 1}`, vertical ? `${x + 1},${y}` : `${x},${y + 1}`);
@@ -379,14 +382,16 @@ function performInteract() {
       if (plot && plot.crop) {
         const cropInfo = CROPS_DB[plot.crop];
         if (cropInfo && plot.age >= cropInfo.days) {
-          state.inventory.crops[plot.crop] += 1;
+          if (tool === 'sabit') return PERKAKAS.panenSabit(target.x, target.y); // perkakas.js
+          const banyak = PERKAKAS.hasilPanen(target.x, target.y);
+          state.inventory.crops[plot.crop] += banyak;
           delete state.farmPlots[key];
-          catat('panen');
+          catat('panen', banyak);
           KERJA.mulai('panen', 72, INFO[plot.crop] ? plot.crop : 'bayam');
           playSfx('coin');
           spawnParticles(target.x, target.y, '#fde047', 14);
-          spawnFloatingText(target.x, target.y, `+1 ${cropInfo.name}!`, '#4ade80');
-          showToast(`Panen berhasil! +1 ${cropInfo.name} masuk tas.`);
+          spawnFloatingText(target.x, target.y, `+${banyak} ${cropInfo.name}!`, '#4ade80');
+          showToast(banyak > 1 ? `Panen berlipat! +${banyak} ${cropInfo.name}. Orang-orangan sawahnya manjur!` : `Panen berhasil! +1 ${cropInfo.name} masuk tas.`);
           saveGame();
           updateHUD();
           return;
@@ -398,9 +403,11 @@ function performInteract() {
           showToast('Tanah ini sudah dicangkul gembur.');
           return;
         }
-        if (!consumeStamina(state.upgrades.hoe ? 3 : 6)) return;
-        state.farmPlots[key] = { tilled: true, watered: state.weather === 'hujan', crop: null, age: 0 };
-        KERJA.mulai('cangkul', 46);
+        const level = PERKAKAS.tingkat('hoe');
+        if (!consumeStamina(level > 1 ? 3 : 6)) return;
+        // cangkul pusaka mengolah tiga petak berjajar sekaligus
+        for (const k of level > 2 ? PERKAKAS.baris3(target.x, target.y) : [key]) if (!(state.farmPlots[k] && state.farmPlots[k].tilled)) state.farmPlots[k] = { tilled: true, watered: state.weather === 'hujan', crop: null, age: 0 };
+        KERJA.mulai('cangkul', 46, level);
         advanceTime(15);
         playSfx('hoe');
         spawnParticles(target.x, target.y, '#b45309', 10);
@@ -446,13 +453,13 @@ function performInteract() {
         }
         if (!consumeStamina(4)) return;
         targets.forEach(p => { p.watered = true; });
-        KERJA.mulai('siram', 52);
+        KERJA.mulai('siram', 52, PERKAKAS.tingkat('water'));
         advanceTime(10);
         playSfx('water');
         spawnParticles(target.x, target.y, '#38bdf8', 12);
         showToast('Tanah disiram! Tanaman akan tumbuh besok pagi.');
       } else {
-        showToast('Gunakan Cangkul, Benih, atau Ember Siram untuk mengolah lahan.');
+        showToast(tool === 'sabit' ? 'Belum ada yang siap panen di sini.' : 'Gunakan Cangkul, Benih, atau Siram untuk mengolah lahan.');
       }
 
       saveGame();

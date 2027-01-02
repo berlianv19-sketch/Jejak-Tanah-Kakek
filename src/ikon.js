@@ -68,7 +68,9 @@
       c.width = c.height = 144;
       const g = c.getContext('2d');
       g.scale(3, 3);
-      if (!LUKIS[nama] && window.INFO && INFO[nama]) { g.font = '33px system-ui, "Noto Color Emoji", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(INFO[nama][0], 24, 26); }
+      const foto = window.GAMBAR_IKON && GAMBAR_IKON[nama];
+      if (foto) { const pasang = () => { g.clearRect(0, 0, 48, 48); g.imageSmoothingQuality = 'high'; g.drawImage(foto, 0, 0, 48, 48); }; if (foto.complete && foto.naturalWidth) pasang(); else foto.addEventListener('load', pasang); }
+      else if (!LUKIS[nama] && window.INFO && INFO[nama]) { g.font = '33px system-ui, "Noto Color Emoji", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(INFO[nama][0], 24, 26); }
       else (LUKIS[nama] || LUKIS.tas)(alat(g));
     }
     return simpan[nama];
@@ -77,7 +79,9 @@
   window.ikonEl = nama => {
     const a = ikon(nama), c = document.createElement('canvas');
     c.width = c.height = 144;
-    c.getContext('2d').drawImage(a, 0, 0);
+    const salin = () => c.getContext('2d').drawImage(a, 0, 0), foto = window.GAMBAR_IKON && GAMBAR_IKON[nama];
+    salin();
+    if (foto && !foto.complete) foto.addEventListener('load', salin);
     return c;
   };
 

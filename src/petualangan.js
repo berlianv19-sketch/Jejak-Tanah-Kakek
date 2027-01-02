@@ -65,11 +65,13 @@ window.PETUALANGAN = (function () {
   function ambil(jenis, kunci) {
     if (visualPlayer.actionTimer > 0) return;
     if (jenis === 'batu') {
-      if (!G.beliung) return showToast('Batunya keras. Raka butuh beliung. Sepertinya ada satu di dekat peti kayu.');
+      if (!G.beliung) return showToast('Batunya keras. Raka butuh beliung. Ada satu di dekat peti kayu, atau buat di Meja Kerja.');
       if (!consumeStamina(10)) return;
-      KERJA.mulai('cangkul', 46); playSfx('hoe');
+      const lv = PERKAKAS.tingkat('beliung');
+      PERKAKAS.pegang('beliung');
+      KERJA.mulai('tambang', 46, lv); playSfx('hoe');
       const q = Math.random(), b = q < 0.5 ? 'kuarsa' : q < 0.82 ? 'akik' : q < 0.97 ? 'kecubung' : 'batubulan';
-      setTimeout(() => { beri(b, 1); updateHUD(); }, 600);
+      setTimeout(() => { beri(b, 1); if (Math.random() < 0.3 + lv * 0.15) { state.inventory.crops.besi++; showToast(`Dapat 1 ${ITEMS[b].name} dan 1 Bijih Besi!`); } updateHUD(); saveGame(); }, 600);
     } else {
       if (!consumeStamina(jenis === 'kayu' ? 6 : 4)) return;
       KERJA.mulai('tanam', 40);
@@ -160,7 +162,7 @@ window.PETUALANGAN = (function () {
       if (!consumeStamina(15)) return;
       kurangiBarang('kayu', 4);
       G.jembatan = true;
-      KERJA.mulai('cangkul', 60); playSfx('hoe');
+      KERJA.mulai('cangkul', 60, PERKAKAS.tingkat('hoe')); playSfx('hoe');
       const m = MAPS_REGISTRY.gua_kakek; m.utama = m.hitungUtama();
       advanceTime(30); saveGame();
       showToast('Jembatannya kokoh lagi. Raka bisa menyeberang!');
@@ -218,6 +220,8 @@ window.PETUALANGAN = (function () {
           usai = 99;
           const d = Object.entries(hasil);
           d.forEach(([b, n]) => { state.inventory.crops[b] += n; (state.koleksi = state.koleksi || {})[b] = true; });
+          const besi = 1 + (PERKAKAS.tingkat('beliung') > 1);
+          state.inventory.crops.besi += besi; hasil.besi = besi; d.push(['besi', besi]);
           selesai(d.length ? `Hasil tambang: ${d.map(([b, n]) => `${n} ${ITEMS[b].name}`).join(', ')}.` : 'Kali ini belum beruntung. Besok coba lagi!');
           saveGame();
         }

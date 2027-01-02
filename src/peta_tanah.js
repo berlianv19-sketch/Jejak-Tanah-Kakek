@@ -133,7 +133,7 @@
     } else if (alat === 'water') {
       if (!consumeStamina(4)) return;
       lima(x, y).forEach(([a, b]) => { petakTani(a, b).watered = true; });
-      KERJA.mulai('siram', 52);
+      KERJA.mulai('siram', 52, PERKAKAS.tingkat('water'));
       playSfx('water');
       spawnParticles(x, y, '#38bdf8', 14);
       showToast('Pohon disiram! Kelima kotaknya basah.');

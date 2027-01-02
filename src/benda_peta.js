@@ -34,7 +34,9 @@ window.BENDA_PETA = (function () {
       const px = visualPlayer.x * TILE + 24, py = visualPlayer.y * TILE + 42, [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
       // yang terdekat didahulukan; benda yang berganti tiap hari (biasa) mengalah pada benda penting
       const jarak = b => Math.hypot(Math.max(0, Math.abs(px - b.X) - (b.padat ? b.padat[0] / 2 : 0)), py - b.Y) + (b.biasa ? 12 : 0);
-      const b = hidup(id).filter(b => b.sapa && Math.abs(px - b.X) < (b.padat ? b.padat[0] / 2 : 20) + 34 + (b.jangkau || 0) && Math.abs(py - b.Y + 4) < 62 + (b.jangkau || 0) && ((b.X - px) * fx + (b.Y - 20 - py) * fy > 0 || !tepat)).sort((a, b) => jarak(a) - jarak(b))[0];
+      const depan = getTargetTile();
+      // petak: benda yang dipasang Raka, hanya disapa bila persis di petak depan (perkakas.js)
+      const b = hidup(id).filter(b => b.sapa && (b.petak ? b.petak[0] === depan.x && b.petak[1] === depan.y : true) && Math.abs(px - b.X) < (b.padat ? b.padat[0] / 2 : 20) + 34 + (b.jangkau || 0) && Math.abs(py - b.Y + 4) < 62 + (b.jangkau || 0) && ((b.X - px) * fx + (b.Y - 20 - py) * fy > 0 || !tepat)).sort((a, b) => jarak(a) - jarak(b))[0];
       if (b) { playSfx('pop'); b.sapa(); return true; }
       return sapa ? sapa.call(map, tepat) : false;
     };
@@ -48,6 +50,7 @@ window.BENDA_PETA = (function () {
       return b;
     },
     cahaya: () => (malam() ? hidup(state.currentMap).filter(b => b.lampu).map(b => [b.X + b.lampu[0], b.Y + b.lampu[1], b.lampu[2]]) : []),
+    buang(id, b) { ISI[id] = (ISI[id] || []).filter(q => q !== b); },
     daftar: ISI
   };
 })();

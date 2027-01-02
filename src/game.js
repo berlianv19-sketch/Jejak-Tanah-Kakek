@@ -549,6 +549,7 @@ function draw() {
     tembusPandang(camX, camY, fitScale, scale);
     SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
     if (activeMap && activeMap.tirai) { ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0); activeMap.tirai(ctx, VW, VH, camX, camY, fitScale); }
+    if (window.TUJUAN) TUJUAN.gambar(ctx, VW, VH, camX, camY, fitScale); // tujuan.js
     ADEGAN.tirai(ctx, VW, VH, dt, camX, camY, fitScale);
   } catch (err) {
     ctx.restore();
@@ -659,7 +660,7 @@ window.addEventListener('keydown', e => {
   if (KEY_DIR[e.key]) input.keys.add(KEY_DIR[e.key]);
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pressAction(); }
   if (e.key === 'q') {
-    currentToolIndex = (currentToolIndex + 1) % TOOLS.length;
+    do currentToolIndex = (currentToolIndex + 1) % TOOLS.length; while (!PERKAKAS.punya(TOOLS[currentToolIndex].id));
     updateHUD();
   }
 });

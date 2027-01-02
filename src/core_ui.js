@@ -67,11 +67,14 @@ function updateHUD() {
     slot.classList.toggle('active', i === currentToolIndex);
     const c = slot.querySelector('canvas');
     const g = c.getContext('2d');
-    g.clearRect(0, 0, 16, 16);
-    g.drawImage(SPRITES[c.dataset.sprite], 0, 0);
+    if (c.width !== 96) c.width = c.height = 96;
+    g.clearRect(0, 0, 96, 96);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(window.ikonAlat ? ikonAlat(TOOLS[i].id) : SPRITES[c.dataset.sprite], 0, 0, 96, 96); // perkakas.js
+    if (window.PERKAKAS) slot.style.display = PERKAKAS.punya(TOOLS[i].id) ? '' : 'none';
     slot.querySelector('span').textContent = TOOLS[i].id === 'seed'
       ? `${CROPS_DB[state.selectedSeed].name.split(' ')[0]} ${state.inventory.seeds[state.selectedSeed]}`
-      : ['Cangkul', 'Benih', 'Siram', 'Tangan'][i];
+      : TOOLS[i].label || ['Cangkul', 'Benih', 'Siram', 'Tangan'][i];
   });
 }
 

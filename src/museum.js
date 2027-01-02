@@ -80,7 +80,8 @@ window.MUSEUM = (function () {
 
     const bangun = () => openModal('Lahan Kosong Desa', `"Di sini dulu balai desa lama, Rak," kata Kang Budi. "Sayang kalau cuma jadi tempat kambing tidur. Bagaimana kalau kita jadikan museum? Supaya anak-anak tahu dari mana mereka berasal."\n\n🏛️ Biaya ${rupiah(HARGA)}, selesai besok pagi.`, [{ text: `🔨 Bangun Museum Desa (${rupiah(HARGA)})`, action: () => { closeModal(); buy(HARGA, 'Warga mulai bergotong royong membangun museum!', () => { M.mulai = state.day; }); saveGame(); } }, { text: '↩ Nanti dulu', action: () => closeModal() }], SPRITES.budi);
     const jadi = () => !!M.mulai && state.day > M.mulai, [X, Y] = [9.73,29.85];
-    BENDA_PETA.tambah('desa_kakek', { gb: 'proyek', x: X, y: Y, ada: () => !jadi() && (M.mulai || state.day >= 4), padat: [108, 14], tetap: true, sapa: () => (M.mulai ? showToast('Museum masih dibangun. Selesai besok pagi.') : bangun()) });
+    BENDA_PETA.tambah('desa_kakek', { gb: 'lahan', x: X, y: Y, ada: () => !M.mulai && state.day >= 4, padat: [92, 12], jangkau: 10, tetap: true, sapa: bangun });
+    BENDA_PETA.tambah('desa_kakek', { gb: 'proyek', x: X, y: Y, ada: () => !!M.mulai && !jadi(), padat: [108, 14], tetap: true, sapa: () => showToast('Museum sedang dibangun warga. Selesai besok pagi.') });
     BENDA_PETA.tambah('desa_kakek', { gb: 'museum', x: X, y: Y, s: 0.8, ada: jadi, padat: [150, 26], lampu: [0, -60, 170], sapa: () => { M.buka = true; bukaMenu('museum', false, true); } });
     const stamina = window.hitungStamina;
     window.hitungStamina = () => { stamina(); if (jumlah() >= 12) state.maxStamina += 10; };

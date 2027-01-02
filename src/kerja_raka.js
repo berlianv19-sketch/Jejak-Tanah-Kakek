@@ -49,21 +49,31 @@
     g.fillStyle = KULIT; g.beginPath(); g.arc(...tangan, 4.4, 0, 7); g.fill();
   }
   const ujung = ([x, y], sudut, p) => [x + Math.cos(sudut) * p, y + Math.sin(sudut) * p];
+  // warna mata alat menurut tingkatnya: bawaan, besi, pusaka (perkakas.js)
+  const LOGAM = [null, ['#a08a72', '#d9c8b0'], ['#9aa4ad', '#eef3f6'], ['#e0a028', '#ffe79a']];
+  let kepala = 'cangkul', tingkat = 1;
   function cangkul(g, pegang, sudut, pjg = 74, lebar = 1) {
+    const [gelap, terang] = LOGAM[tingkat] || LOGAM[1];
     const a = ujung(pegang, sudut, -16), b = ujung(pegang, sudut, pjg - 16);
     batang(g, [a, b], 4.5, KAYU2);
     g.save(); g.translate(...b); g.rotate(sudut); g.scale(1, lebar);
-    isi(g, [[-5, -5], [5, -6], [9, 8], [6, 27], [-9, 25], [-6, 8]], '#9aa4ad');
-    isi(g, [[-8, 18], [7, 20], [6, 27], [-9, 25]], '#dfe6ea');
+    if (kepala === 'kapak') { isi(g, [[-9, -4], [6, -5], [12, 6], [17, 24], [-2, 28], [-12, 20], [-7, 8]], gelap); isi(g, [[17, 24], [-2, 28], [-12, 20], [-8, 17], [0, 22], [14, 18]], terang); }
+    else if (kepala === 'beliung') { isi(g, [[-6, -6], [6, -7], [8, 6], [2, 32], [-5, 8]], gelap); isi(g, [[-6, 4], [6, 4], [4, -8], [-3, -32], [-9, -10]], gelap); isi(g, [[5, 17], [2, 32], [-1, 18]], terang); isi(g, [[-4, -18], [-3, -32], [1, -18]], terang); }
+    else if (kepala === 'sabit') { isi(g, [[-4, -2], [5, -3], [16, 8], [20, 24], [13, 38], [-2, 44], [8, 32], [10, 20], [6, 10]], gelap); isi(g, [[16, 8], [20, 24], [13, 38], [-2, 44], [11, 35], [15, 23]], terang); }
+    else {
+      isi(g, [[-5, -5], [5, -6], [9, 8], [6, 27], [-9, 25], [-6, 8]], gelap);
+      isi(g, [[-8, 18], [7, 20], [6, 27], [-9, 25]], terang);
+    }
     g.restore();
   }
+  let catGembor = ['#a9b5bf', '#c9d3da'];
   function gembor(g, x, y, sudut) {
     g.save(); g.translate(x, y); g.rotate(sudut);
     g.strokeStyle = GARIS; g.lineWidth = 6; g.beginPath(); g.arc(-3, -9, 13, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
     g.strokeStyle = '#8f9ba6'; g.lineWidth = 2.6; g.stroke();
-    batang(g, [[12, 8], [32, -8]], 4.5, '#a9b5bf');
-    isi(g, [[29, -15], [39, -8], [35, -2], [27, -9]], '#c9d3da');
-    isi(g, [[-15, -9], [13, -9], [16, 15], [-17, 15]], '#a9b5bf');
+    batang(g, [[12, 8], [32, -8]], 4.5, catGembor[0]);
+    isi(g, [[29, -15], [39, -8], [35, -2], [27, -9]], catGembor[1]);
+    isi(g, [[-15, -9], [13, -9], [16, 15], [-17, 15]], catGembor[0]);
     g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-11, -5, 5, 16);
     g.fillStyle = 'rgba(60,70,90,.35)'; g.fillRect(8, -7, 6, 20);
     g.restore();
@@ -75,8 +85,9 @@
       g.fillRect(a, b, 3, 6);
     }
   };
+  const SERPIH = { cangkul: ['#7a4a22', '#a86b35'], kapak: ['#e0a968', '#9a5b2c'], beliung: ['#8f8b88', '#d6d2cc'], sabit: ['#6fae45', '#a5dc6a'] };
   const tanah = (g, x, y, f) => {
-    for (let i = 0; i < 9; i++) { const s = (i - 4) * 5; g.fillStyle = i % 2 ? '#7a4a22' : '#a86b35'; g.fillRect(x + s * (0.4 + f * 1.3), y - Math.sin(f * 3.1) * (16 + (i * 7) % 15), 4.5, 4.5); }
+    for (let i = 0; i < 9; i++) { const s = (i - 4) * 5; g.fillStyle = SERPIH[kepala][i % 2]; g.fillRect(x + s * (0.4 + f * 1.3), y - Math.sin(f * 3.1) * (16 + (i * 7) % 15), 4.5, 4.5); }
   };
   const kilau = (g, x, y, r) => { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.3 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
   const barang = (g, n, x, y, u) => { if (n && window.ikon) g.drawImage(ikon(n), x - u / 2, y - u / 2, u, u); };
@@ -104,6 +115,7 @@
     if (dir === 'up') { kerja(); tegak(g, dir, turun); } else { tegak(g, dir, turun); kerja(); }
   }
 
+  const pakai = (k, aksi) => (g, dir, t, n) => { kepala = k; tingkat = n || 1; GERAK[aksi](g, dir, t, n); kepala = 'cangkul'; tingkat = 1; };
   const GERAK = {
     cangkul(g, dir, t) {
       const s = antara(t, [[0, -0.5], [0.34, -1.95], [0.42, -1.95], [0.58, 0.42], [0.78, 0.34], [1, -0.1]]);
@@ -120,7 +132,8 @@
         if (t > 0.56 && t < 0.84) tanah(g, x + (bawah ? 4 : 42), bawah ? OY + 138 : OY + 46, (t - 0.56) / 0.28);
       }
     },
-    siram(g, dir, t) {
+    siram(g, dir, t, n) {
+      catGembor = n > 2 ? ['#e8ac33', '#ffe79a'] : n > 1 ? ['#a9b5bf', '#dfe7ec'] : ['#a58c70', '#c8b49a'];
       const miring = antara(t, [[0, 0], [0.22, 0.5], [0.85, 0.5], [1, 0]]), ayun = Math.sin(t * 14) * 2;
       if (dir === 'right') {
         const bahu = samping(g, 0.07 + miring * 0.1, 0), x = OX + 76 + ayun, y = OY + 84;
@@ -185,6 +198,8 @@
     }
   };
 
+  const ayun = GERAK.cangkul;
+  Object.assign(GERAK, { cangkul(g, dir, t, n) { tingkat = n || 1; ayun(g, dir, t); }, tebang: pakai('kapak', 'cangkul'), tambang: pakai('beliung', 'cangkul'), sabit: pakai('sabit', 'cangkul') });
   function bingkai(aksi, dir, t, benda) {
     const i = Math.min(JUMLAH * (aksi === 'pancing' ? 2 : 1) - 1, Math.floor(t * JUMLAH * (aksi === 'pancing' ? 2 : 1))), n = JUMLAH * (aksi === 'pancing' ? 2 : 1), kunci = [aksi, dir, i, benda].join();
     if (simpan[kunci]) return simpan[kunci];

@@ -207,8 +207,8 @@ window.ADEGAN = (function () {
         g.beginPath(); g.roundRect(x - w, y - w * 2, w * 2, w * 2, 6 * z); g.fill(); g.stroke();
         g.beginPath(); g.moveTo(x - 6 * z, y - 1 * z); g.lineTo(x, y + 7 * z); g.lineTo(x + 6 * z, y - 1 * z); g.fill(); g.stroke();
         g.fillRect(x - 5 * z, y - 4 * z, 10 * z, 4 * z);
-        g.imageSmoothingEnabled = false;
-        const sp = SPRITES[TOOLS.find(q => q.id === tugas.alat).sprite];
+        g.imageSmoothingEnabled = true;
+        const sp = ikonAlat(tugas.alat);
         if (sp) g.drawImage(sp, x - w * 0.8, y - w * 1.8, w * 1.6, w * 1.6);
       }
     }

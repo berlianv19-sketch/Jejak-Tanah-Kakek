@@ -31,7 +31,7 @@ window.BANGUN_DESA = (function () {
   }
 
   function bukaKios() {
-    const ada = Object.keys(ITEMS).filter(b => b !== 'boneka' && punyaBarang(b) > 0), harga = b => Math.round(ITEMS[b].price * 1.1 / 100) * 100;
+    const ada = Object.keys(ITEMS).filter(b => b !== 'boneka' && punyaBarang(b) > 0 && !PERKAKAS.terkunci(b)), harga = b => Math.round(ITEMS[b].price * 1.1 / 100) * 100;
     if (!ada.length) return openModal('Kios Tani', '"Lapaknya kosong, Mas Raka. Kalau ada panen, bawa ke sini ya!"', [], GB.potret('kios'));
     const jual = daftar => { const n = daftar.reduce((a, b) => a + harga(b) * punyaBarang(b), 0); daftar.forEach(b => { catat('setor', harga(b) * punyaBarang(b)); kurangiBarang(b, punyaBarang(b)); }); state.money += n; playSfx('coin'); showToast(`Terjual! +${rupiah(n)}, tercatat sebagai setoran koperasi.`); updateHUD(); saveGame(); closeModal(); };
     openModal('Kios Tani', 'Harganya 10% di atas koperasi dan langsung dibayar:', [
@@ -77,6 +77,8 @@ window.BANGUN_DESA = (function () {
     // pagar bambu di tempat yang sedang dikerjakan
     for (const [k, x, y] of [['gapura', 15.1, 2.5], ['lampu', 18.4, 14.9], ['kebun', 27, 4.9], ['taman', 14.9, 27], ['kios', 22.9, 6.9]]) BENDA_PETA.tambah('desa_kakek', { gb: 'proyek', x, y, ada: () => dikerjakan(k), padat: [108, 14], tetap: true });
 
+    // papan lahan kosong: proyek yang sudah boleh dibangun tapi belum dimulai
+    for (const [k, x, y] of [['kebun', 27, 4.9], ['taman', 14.9, 27], ['kios', 22.9, 6.9]]) BENDA_PETA.tambah('desa_kakek', { gb: 'lahan', x, y, ada: () => !D[k] && terbuka(), padat: [92, 12], jangkau: 10, tetap: true, sapa: () => openModal(`Lahan Kosong: ${PROYEK[k].nama}`, `${PROYEK[k].ket}\n\n✨ ${PROYEK[k].guna}\n💰 ${rupiah(PROYEK[k].harga)}, selesai dalam ${PROYEK[k].hari} hari.`, [{ text: `🔨 Bangun ${PROYEK[k].nama}`, action: () => { closeModal(); mulai(k); saveGame(); } }], GB.potret(PROYEK[k].gb)) });
     const tab = TAB_MENU.bangun.isi;
     TAB_MENU.bangun.isi = w => { tab(w); isi(w); };
     const buka = window.openModal;

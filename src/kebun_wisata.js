@@ -11,7 +11,7 @@ window.WISATA = (function () {
   };
   Q.staf = Q.staf || {}; Q.tiket = Q.tiket || 10000; Q.puas = Q.puas == null ? 3 : Q.puas;
   const pohon = () => Object.values(state.farmPlots).filter(p => p.crop === 'apel' && p.age >= CROPS_DB.apel.days).length;
-  const daya = () => 4 + Math.min(10, pohon()) * 0.8 + Math.min(10, (state.hewan || []).length) * 0.6 + (window.BANGUN_DESA ? BANGUN_DESA.jumlah() : 0) * 0.8 + (window.MUSEUM && MUSEUM.jumlah() >= 8 ? 2 : 0);
+  const daya = () => 4 + Math.min(10, pohon()) * 0.8 + Math.min(10, (state.hewan || []).length) * 0.6 + (window.BANGUN_DESA ? BANGUN_DESA.jumlah() : 0) * 0.8 + (window.MUSEUM && MUSEUM.jumlah() >= 8 ? 2 : 0) + Math.min(10, PERKAKAS.hiasan()) * 0.4;
   // perkiraan pengunjung sehari: makin mahal makin sepi, makin puas makin ramai
   const pengunjung = (tiket = Q.tiket) => Math.max(1, Math.round(daya() * (0.55 + Q.puas * 0.16) * (Q.staf.rafly ? 1.35 : 1) * ({ 5000: 1.25, 10000: 1, 15000: 0.66, 20000: 0.4 }[tiket]) * (state.weather === 'hujan' ? 0.35 : 1)));
   const gaji = () => Object.keys(Q.staf).filter(k => Q.staf[k]).reduce((a, k) => a + STAF[k][2], 0);
@@ -19,7 +19,7 @@ window.WISATA = (function () {
   const buka = () => !!Q.buka && state.day > Q.buka, jamBuka = () => buka() && jam() >= 8 && jam() < 16.5;
   const bintang = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
 
-  const kelola = () => openModal('Loket Kebun Apel', `${bintang(Q.puas)} Kepuasan ${Q.puas.toFixed(1)}\n👥 Perkiraan hari ini: ${pengunjung()} pengunjung\n💰 Perkiraan untung: ${rupiah(untung())} per hari\n\nPohon apel dewasa (${pohon()}), hewan (${(state.hewan || []).length}), dan proyek desa membuat kebun makin menarik.`, [
+  const kelola = () => openModal('Loket Kebun Apel', `${bintang(Q.puas)} Kepuasan ${Q.puas.toFixed(1)}\n👥 Perkiraan hari ini: ${pengunjung()} pengunjung\n💰 Perkiraan untung: ${rupiah(untung())} per hari\n\nPohon apel dewasa (${pohon()}), hewan (${(state.hewan || []).length}), hiasan kebun, dan proyek desa membuat kebun makin menarik.`, [
     ...TIKET.map(t => ({ text: `${Q.tiket === t ? '✔' : '🎫'} Tiket ${rupiah(t)} (sekitar ${pengunjung(t)} orang)`, action: () => { Q.tiket = t; playSfx('pop'); saveGame(); kelola(); } })),
     ...Object.keys(STAF).map(k => ({ text: `${Q.staf[k] ? '✔' : STAF[k][0]} ${STAF[k][1]} (${rupiah(STAF[k][2])}/hari) ${STAF[k][3]}`, action: () => {
       if (state.npcs[k] && state.npcs[k].hearts < 3) return showToast(`${state.npcs[k].name} mau membantu kalau sudah 3 hati.`);
@@ -51,7 +51,8 @@ window.WISATA = (function () {
     t('gapkebun', 9.6, 19.7, { s: 1.05, padat: [190, 12], kaki: [[-80, 26, 12], [80, 26, 12]], tetap: true });
     t('loket', 21.2, 20.3, { s: 0.9, padat: [108, 20], sapa: kelola, lampu: [0, -50, 130] });
     t('kedai', 24.4, 20.3, { s: 0.9, padat: [108, 20], lampu: [0, -50, 130], sapa: () => openModal('Kedai Kebun', Q.staf.kanaya ? '"Selamat datang di kedai! Khusus pemilik kebun, gratis satu."' : 'Kedainya sepi. Pekerjakan Kanaya lewat loket supaya kedai ini buka.', Q.staf.kanaya ? [{ text: state.daily.picked.kedai ? '✔ Jatah hari ini sudah diambil' : '🥧 Ambil kudapan (+35 ⚡)', action: () => { closeModal(); if (state.daily.picked.kedai) return; state.daily.picked.kedai = true; state.stamina = Math.min(state.maxStamina, state.stamina + 35); playSfx('pop'); updateHUD(); showToast('Hangat dan manis! +35 ⚡'); } }] : [], GB.potret('kedai')) });
-    BENDA_PETA.tambah('tanah_kakek', { gb: 'proyek', x: 21.2, y: 20.3, ada: () => !buka() && (Q.buka || state.day >= 10) && !ADEGAN.aktif(), padat: [108, 14], tetap: true, sapa: () => (Q.buka ? showToast('Gerbang kebun sedang dibangun. Selesai besok pagi.') : bangun()) });
+    BENDA_PETA.tambah('tanah_kakek', { gb: 'lahan', x: 21.2, y: 20.3, s: 1.15, ada: () => !Q.buka && state.day >= 10 && !ADEGAN.aktif(), padat: [100, 12], jangkau: 10, tetap: true, sapa: bangun });
+    BENDA_PETA.tambah('tanah_kakek', { gb: 'proyek', x: 21.2, y: 20.3, ada: () => !!Q.buka && !buka() && !ADEGAN.aktif(), padat: [108, 14], tetap: true, sapa: () => showToast('Gerbang kebun sedang dibangun. Selesai besok pagi.') });
 
     const tidur = window.sleepNextDay;
     window.sleepNextDay = pingsan => {
