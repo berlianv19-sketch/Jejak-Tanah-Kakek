@@ -480,7 +480,7 @@ function draw() {
     const actors = [];
     for (const id in state.npcs) {
       const npc = state.npcs[id];
-      if ((npc.map || 'desa_kakek') !== state.currentMap) continue;
+      if ((npc.map || 'desa_kakek') !== state.currentMap || ADEGAN.punya(id)) continue;
       const w = walker(id);
       let img = SPRITES[id];
       if (window.ANIM && ANIM[id]) {
@@ -547,7 +547,7 @@ function draw() {
     const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
     tembusPandang(camX, camY, fitScale, scale);
     SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
-    ADEGAN.tirai(ctx, VW, VH, dt);
+    ADEGAN.tirai(ctx, VW, VH, dt, camX, camY, fitScale);
   } catch (err) {
     ctx.restore();
     ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0);

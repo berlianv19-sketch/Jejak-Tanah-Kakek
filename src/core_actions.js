@@ -19,7 +19,7 @@ function titikPadat(map, px, py) {
   if (!map.mask) return (map.solidTiles || []).includes(map.grid[Math.floor(py / TILE)][Math.floor(px / TILE)]);
   const cx = Math.floor(px / SEL), cy = Math.floor(py / SEL);
   if ((parseInt(map.mask[cy][cx >> 2], 16) >> (3 - (cx & 3))) & 1) return true;
-  return !!(map.halangi && map.halangi(px, py));
+  return !!(map.halangi && map.halangi(px, py)) || ADEGAN.padat(px, py);
 }
 
 // Banyaknya titik telapak kaki yang menyentuh benda padat (0 = bebas). x, y dalam petak.

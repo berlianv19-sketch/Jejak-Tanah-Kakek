@@ -36,7 +36,7 @@ window.ADEGAN = (function () {
   wadah.appendChild(layar);
 
   const DAFTAR = {}, BATAL = Symbol('batal');
-  let hiasan = [], tirai = [], aktif = null, kunci = false, tokoh = [], bicara = null, tugas = null, tunggu = [], fokus = null, dekat = 1, kam = null, kini = 0;
+  let lampu = null, halang = null, laguKini = null, tanpaNama = false, hiasan = [], tirai = [], aktif = null, kunci = false, tokoh = [], bicara = null, tugas = null, tunggu = [], fokus = null, dekat = 1, kam = null, kini = 0;
   const raka = { id: 'raka', get x() { return visualPlayer.x; }, get y() { return visualPlayer.y; } };
   const cari = id => (id === 'raka' ? raka : tokoh.find(t => t.id === id));
   const arah = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
@@ -56,6 +56,10 @@ window.ADEGAN = (function () {
     jalanLurus(id, x, y, laju = 6) { const t = cari(id); if (!t) return Promise.resolve(); t.laju = laju; t.path = [[x, y]]; return janji(selesai => { t.sampaiTujuan = selesai; }); },
     benda(f) { hiasan.push(f); }, // f(ctx, camX, camY) -> [{ y, draw }]
     layar(f) { tirai.push(f); },  // f(ctx, lebar, tinggi, detik): digambar di atas segalanya
+    cahaya(f) { lampu = f; },     // f() -> [[x, y, jari]] dalam piksel peta
+    padat(f) { halang = f; },     // f(px, py) -> true bila tidak bisa dilewati
+    lagu(nama) { laguKini = nama; },
+    sembunyi(v) { tanpaNama = v; }, // nama tokoh disembunyikan, misalnya saat berfoto
     keluar(id) { tokoh = tokoh.filter(t => t.id !== id); },
     hadap(id, ke) {
       const t = cari(id), k = typeof ke === 'string' && cari(ke), d = k ? arah(k.x - t.x, k.y - t.y) : ke;
@@ -90,6 +94,7 @@ window.ADEGAN = (function () {
       await janji(selesai => { o.selesai = selesai; });
       tugas = null;
       sorotTombol();
+      if (o.diam) { tugasEl.classList.add('hidden'); return setKunci(true); }
       tugasEl.classList.add('beres');
       tugasEl.innerHTML = '';
       tugasEl.append(el('span', '', '✔'), el('span', '', o.beres || 'Bagus!'));
@@ -121,8 +126,11 @@ window.ADEGAN = (function () {
     for (const t of tokoh) {
       t.moving = false;
       const n = t.path[0];
-      if (!n) continue;
-      const dx = n[0] - t.x, dy = n[1] - t.y, d = Math.hypot(dx, dy), s = Math.min(d, t.laju * dt);
+      if (!n) { if (t.rupa) { t.v = 0; t.a = (t.a || 0) * 0.9; } continue; }
+      const dx = n[0] - t.x, dy = n[1] - t.y, d = Math.hypot(dx, dy), sisa = t.path.slice(1).reduce((j, q, i) => j + Math.hypot(q[0] - t.path[i][0], q[1] - t.path[i][1]), d);
+      // kendaraan menambah laju dan mengerem perlahan
+      if (t.rupa) { const v0 = t.v == null ? t.laju : t.v, v = Math.max(0.25, Math.min(t.laju, v0 + 2.6 * dt, Math.sqrt(2 * 2.6 * sisa))); t.a = (v - v0) / (dt || 1); t.v = v; }
+      const s = Math.min(d, (t.rupa ? t.v : t.laju) * dt);
       if (d > 0.001) { t.x += dx / d * s; t.y += dy / d * s; t.dir = arah(dx, dy); t.dist += s; t.moving = true; }
       if (d - s < 0.01) { t.path.shift(); if (!t.path.length && t.sampaiTujuan) { const f = t.sampaiTujuan; t.sampaiTujuan = null; f(); } }
     }
@@ -132,7 +140,7 @@ window.ADEGAN = (function () {
       bicara.a.textContent = bicara.isi.slice(0, n); bicara.c.textContent = bicara.isi.slice(n);
     }
     if (tugas && !document.querySelector('#modal:not(.hidden), #menu-utama:not(.hidden)')) {
-      if (state.currentMap !== aktif.peta) { tugasEl.innerHTML = ''; tulisanKini = ''; tugasEl.append(el('span', '', '📋'), el('span', '', 'Robin menunggu di lahan. Keluar dan kembali ke Tanah Kakek.')); return sorotTombol(); }
+      if (state.currentMap !== aktif.peta) { tugasEl.innerHTML = ''; tulisanKini = ''; tugasEl.append(el('span', '', '📋'), el('span', '', aktif.id === 'sambut' ? 'Robin menunggu di lahan. Keluar dan kembali ke Tanah Kakek.' : 'Warga menunggu. Kembalilah ke Tanah Kakek.')); return sorotTombol(); }
       if (tugas.cek()) { const f = tugas.selesai; if (f) { tugas.selesai = null; f(); } return; }
       tulisTugas();
       const i = tugas.alat ? TOOLS.findIndex(q => q.id === tugas.alat) : -1, salah = i >= 0 && currentToolIndex !== i;
@@ -160,6 +168,7 @@ window.ADEGAN = (function () {
     return P || animFrame(N, t.dir, t.moving, t.dist);
   }
   function gambarBenda(g, t, camX, camY) {
+    if (t.rupa.jenis) return KENDARAAN.gambar(g, camX + t.x * 48 + 24, camY + t.y * 48 + 46, { jenis: t.rupa.jenis, hx: t.dir === 'left' ? -1 : 1, hy: 0, p: t.dist * 48, v: (t.v || 0) * 48, a: (t.a || 0) * 48, skala: t.rupa.skala, rem: (t.a || 0) < -0.5 || !t.v, no: 1 });
     const im = t.rupa.img, w = t.rupa.lebar, x = camX + t.x * 48 + 24, y = camY + t.y * 48 + 46 + (t.moving ? Math.sin(kini * 24) * 0.9 : 0);
     if (!im || !im.naturalWidth) return;
     const h = w * im.naturalHeight / im.naturalWidth;
@@ -176,7 +185,7 @@ window.ADEGAN = (function () {
     g.save();
     g.textAlign = 'center'; g.lineJoin = 'round';
     for (const t of tokoh) {
-      if (t.rupa) continue;
+      if (t.rupa || tanpaNama) continue;
       const n = (state.npcs[t.id] ? state.npcs[t.id].name : t.id).toUpperCase();
       g.font = `800 ${13 * z}px "Trebuchet MS", system-ui, sans-serif`;
       g.strokeStyle = '#2b160a'; g.lineWidth = 4 * z; g.strokeText(n, px(t), atas(t) - 3 * z); g.fillStyle = '#fff'; g.fillText(n, px(t), atas(t) - 3 * z);
@@ -214,7 +223,7 @@ window.ADEGAN = (function () {
 
   // ---------- Mulai, maju, dan selesai ----------
   function bersih() {
-    aktif = null; bicara = null; tugas = null; tokoh = []; hiasan = []; tirai = []; fokus = null; tulisanKini = '';
+    aktif = null; bicara = null; tugas = null; tokoh = []; hiasan = []; tirai = []; lampu = halang = laguKini = null; tanpaNama = false; fokus = null; tulisanKini = '';
     setKunci(false);
     sorotTombol();
     balon.classList.add('hidden'); tugasEl.classList.add('hidden'); layar.classList.add('hidden');
@@ -255,7 +264,11 @@ window.ADEGAN = (function () {
     DAFTAR, sasaran, sasaranTugas: () => tugas && tugas.sasaran && tugas.sasaran(), mulai, maju, batal, perbarui, gambar, pusat,
     aktif: () => !!aktif, kunci: () => kunci,
     // digambar di layar, di atas peta (kilat, kabut)
-    tirai(g, VW, VH, dt) { if (diPeta()) tirai.forEach(f => f(g, VW, VH, dt)); },
+    tirai(g, ...a) { if (diPeta()) tirai.forEach(f => f(g, ...a)); },
+    cahaya: () => (lampu && diPeta() ? lampu() : []),
+    padat: (px, py) => !!(halang && diPeta() && halang(px, py)),
+    lagu: () => laguKini,
+    punya: id => !!aktif && tokoh.some(t => t.id === id), // warga aslinya disembunyikan dulu
     tokoh: (g, camX, camY) => (diPeta() ? [...hiasan.flatMap(f => f(g, camX, camY)), ...tokoh.map(t => (t.rupa ? { y: t.y, draw: () => gambarBenda(g, t, camX, camY) } : { img: gambarTokoh(t), x: t.x, y: t.y }))] : [])
   };
 })();

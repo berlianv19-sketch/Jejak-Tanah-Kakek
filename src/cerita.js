@@ -118,10 +118,18 @@
   function akhirTerbaik() {
     const susulan = c.tamat === 'b' || c.perpanjang > 0;
     c.tamat = 'a';
-    mainkan([scene(16, susulan), scene(17)], () => openModal('Tanah Kakek Hidup Lagi', 'Resep Campuran ke-7 kini dipakai seluruh desa.\n\n"Kalau suatu hari desa ini menyebut namamu seperti mereka dulu menyebut namaku, tugasku selesai."\n\n🎁 Semua warga kini sangat akrab dengan Raka.\nCeritanya tamat, tapi kebunmu tetap bisa dilanjutkan.', [], ikon('surat')));
+    sceneLalu(16, susulan, 'pesta');
     for (const id in state.npcs) state.npcs[id].hearts = 5;
   }
+  function tamatCerita() {
+    mainkan([scene(17)], () => openModal('Tanah Kakek Hidup Lagi', 'Resep Campuran ke-7 kini dipakai seluruh desa.\n\n"Kalau suatu hari desa ini menyebut namamu seperti mereka dulu menyebut namaku, tugasku selesai."\n\n🎁 Semua warga kini sangat akrab dengan Raka.\nCeritanya tamat, tapi kebunmu tetap bisa dilanjutkan.', [], ikon('surat')));
+  }
   const adegan = (id, opsi = {}) => antre(() => ADEGAN.mulai(id, opsi)); // adegan_cerita.js
+  // gambar cerita, lalu adegan di dalam game. state.adegan dicatat dulu supaya adegannya tidak hilang kalau game ditutup di tengah gambar
+  function sceneLalu(n, isi, id) {
+    state.adegan = id; delete state.adeganOpsi;
+    mainkan([scene(n, isi)], () => ADEGAN.mulai(id, {}));
+  }
   // dipanggil setelah adegan di dalam game selesai atau dilewati
   function lanjut(apa, o = {}) {
     if (apa === 'nilai') return o.n === 1 ? mainkan([scene(9, o.lulus)], () => penilaian(1)) : antre(() => penilaian(o.n));
@@ -129,6 +137,8 @@
       { text: '✋ "Resep ini tidak dijual."', action: () => openModal('Pak Hendra', '"Persis seperti Kakek Anda." Ia menutup koper itu, dan untuk sesaat suaranya terdengar lega.', [], potret('senang')) },
       { text: '🤔 "Beri saya waktu berpikir."', action: () => openModal('Pak Hendra', '"Silakan. Tapi musim tidak menunggu siapa pun." Malamnya Raka membuka lagi surat Kakek, dan ia sudah tahu jawabannya.', [], potret('licik')) }
     ], potret('licik')));
+    if (apa === 'racik') return antre(() => openModal('Campuran ke-7 berhasil!', '🌱 Mulai sekarang, tanaman yang rajin disiram mendapat tambahan satu hari tumbuh setiap dua hari.', [], ikon('pupuk')));
+    if (apa === 'pesta') return tamatCerita();
     if (apa === 'badai') {
       hati('robin', 'rafly', 'budi');
       const rusak = (o.rusak || []).length;
@@ -138,7 +148,7 @@
   }
   const PERISTIWA = [
     { id: 'n1', hari: 29, main: () => adegan('kunjungan', { n: 1, lulus: total() >= TARGET[0] }) },
-    { id: 'badai', hari: 36, main: () => mainkan([scene(10)], () => ADEGAN.mulai('badai', {})) },
+    { id: 'badai', hari: 36, main: () => sceneLalu(10, undefined, 'badai') },
     { id: 'gudang', hari: 43, main() { c.buku = true; mainkan([scene(11)], () => openModal('Buku catatan Kakek', `Sekarang Raka punya petunjuk untuk semua potongan resep.\n\n📜 Terkumpul ${jumlah()} dari 7. Buka Menu, tab Kontrak, untuk membaca petunjuknya.`, [], ikon('surat'))); } },
     { id: 'n2', hari: 57, main: () => adegan('kunjungan', { n: 2, lulus: total() >= TARGET[1] }) },
     { id: 'koper', hari: 64, main: () => adegan('koper') },
@@ -157,7 +167,7 @@
     if (p) { c[`p_${p.id}`] = true; p.main(); return; }
     if (jumlah() === 7 && !c.racik) {
       c.racik = true;
-      return mainkan([scene(15)], () => openModal('Campuran ke-7 berhasil!', '🌱 Mulai sekarang, tanaman yang rajin disiram mendapat tambahan satu hari tumbuh setiap dua hari.', [], ikon('pupuk')));
+      return sceneLalu(15, undefined, 'racik');
     }
     if (hari() > BATAS && c.tamat !== 'a') {
       if (total() >= TARGET[3]) {
@@ -195,6 +205,9 @@
       w.appendChild(elemen('h4', '', '🎬 Tonton lagi'));
       const d = elemen('div', 'mu-dua');
       lihat.forEach(n => d.appendChild(tombolMenu(NASKAH[n].nama, () => PEMBUKA.putar(null, [scene(n, c.lihat[n] === 1 ? false : c.lihat[n])]), 'coklat')));
+      // adegan penutup bisa dimainkan lagi
+      for (const [id, nama, ada] of [['racik', '🫙 Meracik bersama', c.racik], ['pesta', '🎉 Pesta warga', c.tamat === 'a']])
+        if (ada && !ADEGAN.aktif()) d.appendChild(tombolMenu(nama, () => { tutupMenu(); ADEGAN.mulai(id, { ulang: true }); }));
       w.appendChild(d);
     }
   }

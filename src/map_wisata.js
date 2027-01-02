@@ -382,8 +382,8 @@
   const LUAS = s([[0, 1225], [690, 940], [1350, 655], [1750, 478], [1760, 440], [1480, 260], [1200, 60], [1260, 40], [1850, 395], [2000, 400], [2000, 490], [1350, 750], [840, 975], [590, 1085], [960, 1345], [1180, 1500], [930, 1500], [640, 1290], [560, 1190], [430, 1170], [0, 1350]]);
   pasangKeramaian('jatim_park_bns', {
     warga: ['turis', 'satpam', 'cilok', 'bocah', 'bocah', 'bocah', 'remaja', 'remaja', 'pelajar', 'pelajar', 'ibu', 'pengamen', 'dlh', 'kakek', 'backpacker', 'buah', 'turis', 'turis', 'ibu', 'remaja', 'pelajar', 'bocah'],
-    aspal: LUAS, miring: true, skala: 1,
+    aspal: LUAS, skala: 0.78,
     rute: [s(timur(-18)), s(timur(26)), s([...atas, [1740, 560], ...timur(-18).slice(2)]), s([...timur(26).slice(0, 5), [650, 1090], [700, 1262], [860, 1370], [1010, 1470], [1180, 1590]])],
-    kendaraan: [['bus', [0, 1]], ['angkot', [0, 2, 3]], ['motor', [0, 1, 3]], ['mpv', [1, 2, 3]], ['patroli', [1, 2]], ['van', [0, 1]], ['motor', [2, 3]]]
+    kendaraan: [['bus', [0, 1]], ['angkot', [0, 2, 3]], ['motor', [0, 1, 3]], ['mpv', [1, 2, 3]], ['patroli', [1, 2]], ['pikap', [0, 1]], ['motor', [2, 3]]]
   });
 })();

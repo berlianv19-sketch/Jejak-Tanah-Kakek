@@ -10,6 +10,7 @@
     desa: { dasar: 262, ketuk: 0.46, a: [2, 'x', 3, 4, 3, 'x', 1, 'x', 0, 1, 2, 'x', 1, 'x', 'x', 'x'], b: [4, 'x', 5, 'x', 4, 3, 2, 'x', 3, 2, 1, 'x', 0, 'x', 'x', 'x'] },
     rumah: { dasar: 220, ketuk: 0.62, a: [0, 'x', 2, 'x', 3, 'x', 2, 'x', 1, 'x', 2, 'x', 0, 'x', 'x', 'x'], b: [3, 'x', 4, 'x', 2, 'x', 3, 'x', 1, 'x', 0, 'x', 0, 'x', 'x', 'x'] },
     kota: { dasar: 294, ketuk: 0.25, kendang: true, a: [0, 2, 3, 2, 4, 'x', 3, 2, 5, 4, 3, 'x', 2, 3, 'x', 'x'], b: [5, 'x', 5, 4, 3, 4, 5, 'x', 4, 3, 2, 1, 0, 'x', 2, 'x'] },
+    pesta: { dasar: 262, ketuk: 0.21, kendang: true, a: [4, 'x', 4, 3, 2, 'x', 3, 4, 5, 'x', 4, 3, 2, 3, 'x', 'x'], b: [2, 2, 3, 'x', 4, 4, 5, 'x', 4, 3, 2, 1, 0, 'x', 0, 'x'] },
     sendu: { dasar: 196, ketuk: 0.72, a: [2, 'x', 'x', 1, 'x', 'x', 0, 'x', 'x', 'x', 1, 'x', -1, 'x', 'x', 'x'], b: [3, 'x', 'x', 2, 'x', 'x', 1, 'x', 0, 'x', 'x', 'x', -2, 'x', 'x', 'x'] },
     gunung: { dasar: 247, ketuk: 0.52, a: [4, 'x', 'x', 5, 'x', 3, 'x', 'x', 2, 'x', 3, 'x', 'x', 'x', 'x', 'x'], b: [1, 'x', 2, 'x', 4, 'x', 'x', 5, 'x', 'x', 4, 'x', 2, 'x', 'x', 'x'] }
   };
@@ -62,17 +63,17 @@
 
   function jadwal() {
     if (!ac || ac.state !== 'running') return;
-    const nama = (window.suasanaCerita && suasanaCerita.lagu) || TEMPAT[state.currentMap] || (/^(rumah|kantor)_/.test(state.currentMap) ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
+    const nama = (window.suasanaCerita && suasanaCerita.lagu) || ADEGAN.lagu() || TEMPAT[state.currentMap] || (/^(rumah|kantor)_/.test(state.currentMap) ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
     if (lagu !== nama) { lagu = nama; langkah = 0; berikut = Math.max(berikut, ac.currentTime + 0.6); }
     if (berikut < ac.currentTime) berikut = ac.currentTime + 0.05;
-    const ketuk = L.ketuk * (m && nama !== 'kota' ? 1.25 : 1);
+    const ketuk = L.ketuk * (m && !L.kendang ? 1.25 : 1);
     while (berikut < ac.currentTime + 0.6) {
       const bagian = Math.floor(langkah / 16) % 8, i = langkah % 16, baris = [L.a, L.a, L.b, L.a][bagian % 4], n = baris[i];
       if (i === 0 && bagian % 2 === 0) gong(L.dasar / 4, berikut);
       // setiap putaran kedua lebih sepi supaya tidak membosankan
       const sepi = bagian >= 4 && bagian < 6;
       if (n !== 'x' && !sepi) saron(nada(L.dasar, n), berikut, m ? 0.075 : 0.1);
-      if (i % 4 === 2 && !(m && nama !== 'kota')) bunyi(nada(L.dasar * 2, baris.slice(0, i + 1).filter(q => q !== 'x').pop() || 0), berikut, 0.7, 0.03, 'triangle');
+      if (i % 4 === 2 && !(m && !L.kendang)) bunyi(nada(L.dasar * 2, baris.slice(0, i + 1).filter(q => q !== 'x').pop() || 0), berikut, 0.7, 0.03, 'triangle');
       if (i % 8 === 0) bunyi(nada(L.dasar / 2, [0, 3, 2, 0][bagian % 4]), berikut, 1.8, 0.07, 'triangle');
       if (L.kendang && !sepi) { if (i % 8 === 0 || i % 8 === 5) kendang(berikut, 0.16, 120); if (i % 4 === 2) kendang(berikut, 0.07, 260); }
       langkah++;

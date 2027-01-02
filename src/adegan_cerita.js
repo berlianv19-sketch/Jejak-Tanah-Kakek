@@ -98,7 +98,7 @@
   };
 
   // ---------- Mobil sedan Pak Hendra ----------
-  const mobil = { lebar: 205, get img() { return window.MOBIL_HENDRA; } };
+  const mobil = { jenis: 'sedan', skala: 1.02 }; // kendaraan.js
   async function mobilDatang(A) {
     A.masukBenda('mobil', 59, 17, mobil);
     A.lihat('mobil', 1.15);
