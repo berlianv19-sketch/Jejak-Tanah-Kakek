@@ -104,7 +104,7 @@ function openModal(title, text, choices = [], portraitImg = null, hearts = null)
 
   drawPortrait('modal-raka-portrait', SPRITES.raka_portrait);
   const npcTag = document.getElementById('modal-npc-tag');
-  if (npcTag) npcTag.textContent = (title || 'WARGA').split(' ')[0].toUpperCase();
+  if (npcTag) npcTag.textContent = (title || 'WARGA').replace(/^(Neng|Kang|Pak) /, '').split(' ')[0].toUpperCase();
   drawPortrait('modal-portrait', portraitImg || SPRITES.budi);
 
   const actionsBox = document.getElementById('modal-actions');

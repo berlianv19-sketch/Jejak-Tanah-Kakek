@@ -11,10 +11,13 @@
     sari: { nama: 'Rumah Sari & Budi', warga: ['sari', 'budi'], isi: 'r3', dinding: [250, 214, 176], depan: [19, 23], ucap: 'Ayo makan dulu, Nak Raka. Jangan sungkan.' },
     rafly: { nama: 'Rumah Rafly', warga: ['rafly'], isi: 'r2', dinding: [240, 222, 150], depan: [26, 23], ucap: 'Santai saja, Rak. Kambingnya sudah tidur semua.' },
     indah: { nama: 'Rumah Indah', warga: ['indah'], isi: 'r3', dinding: [176, 226, 212], depan: [1, 23], ucap: 'Selamat datang. Dari sini suara sungainya terdengar, lho.' },
+    hendra: { nama: 'Kediaman Pak Hendra', warga: ['hendra'], isi: 'r4', dinding: [240, 228, 200], depan: [25, 29], ucap: 'Lepas sepatunya. Lantai ini marmer Italia.' },
     angel: { nama: 'Penginapan Angel & Zahra', warga: ['angel', 'zahra'], isi: 'r4', dinding: [248, 206, 208], depan: [3, 30], ucap: 'Asyik, ada tamu! Lihat foto-foto liburan kami, yuk.' }
   };
   // rumah yang punya ruangan sendiri (rumah_khas.js): kegiatan pemilik, tempat tidurnya, dan kata-kata perabotnya
   const KHAS = {
+    hendra: { tidur: 'tangga', kerja: [['perapian', '🔥 Memandangi foto lama', 'left'], ['sofa', '☕ Minum kopi'], ['piano', '🎹 Bermain piano'], ['meja', '🍎 Mengupas apel']],
+      kata: { perapian: 'Di atas perapian ada foto kecil: seorang anak dengan tas sekolah. Bingkainya sengaja dimiringkan ke dinding.', tangga: 'Tangga marmer menuju kamar atas. Tidak sopan kalau naik tanpa izin.', piano: 'Piano besar yang mengilap. Raka menekan satu tuts. Ting!', bangku: 'Bangku piano berlapis beludru merah.', tanaman: 'Pohon palem hias dalam pot marmer.' } },
     robin: { tidur: 'bangku', kerja: [['mejakerja', '🪚 Menghaluskan kayu', 'up'], ['perapian', '🔥 Menghangatkan badan', 'right'], ['meja', '📐 Menggambar denah'], ['papan', '🪵 Memilih papan', 'left']],
       kata: { papan: 'Papan kayu pinus, sudah diserut halus.', mejakerja: 'Meja kerja Robin. Tang, palu, dan serutan berjajar rapi.', bangku: 'Bangku panjang buatan Robin sendiri. Kokoh!', perapian: 'Tungku besi. Hangat sekali untuk malam di Batu.', tumpukan: 'Sisa kayu untuk bahan mainan anak-anak desa.' } },
     rafly: { tidur: 'jerami', kerja: [['kaleng', '🥛 Menakar susu', 'left'], ['jerami', '🌾 Merapikan jerami', 'up'], ['rak', '🧴 Menata obat ternak', 'right'], ['meja', '🍵 Minum teh']],

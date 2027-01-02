@@ -54,7 +54,8 @@ const input = { x: 0, y: 0, keys: new Set() };
 const gait = { dist: 0, moving: false };
 
 function uiOpen() {
-  return ['modal', 'intro-screen', 'worldmap', 'menu-utama', 'mini'].some(id => {
+  if (window.ADEGAN && ADEGAN.kunci()) return true; // tokoh sedang berbicara
+  return ['modal', 'intro-screen', 'worldmap', 'menu-utama', 'mini', 'cerita'].some(id => {
     const el = document.getElementById(id);
     return el && !el.classList.contains('hidden');
   });
@@ -388,6 +389,7 @@ function tepiBawah(map, camX, tepi, tinggiPeta, vw, vh, isNight, tick) {
   window.TANPA_TANDA = true;
   try { map.render(ctx, camX, tepi - tinggiPeta, state.farmPlots, isNight, tick); } finally { window.TANPA_TANDA = false; }
   ctx.restore();
+  if (map.tepiTambah) map.tepiTambah(ctx, camX, tepi);
   const g = ctx.createLinearGradient(0, tepi, 0, tepi + 110);
   g.addColorStop(0, 'rgba(24,44,22,0)'); g.addColorStop(1, 'rgba(24,44,22,.9)');
   ctx.fillStyle = g; ctx.fillRect(0, tepi, vw, vh - tepi);
@@ -424,15 +426,17 @@ function draw() {
     const dt = frameStep / 60;
     updatePlayer(dt);
     updateWalkers(dt);
+    ADEGAN.perbarui(dt);
+    const kamera = ADEGAN.pusat() || { x: visualPlayer.x, y: visualPlayer.y, z: 1 };
 
     // jarak kamera: sekitar 9 petak dari atas ke bawah, sama di semua ukuran layar
     // ruangan: hampir seluruh kamar terlihat; peta luar: kamera mengikuti Raka
-    const fitScale = activeMap && activeMap.ruang ? VH / worldPxH * 1.3 : Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))) * ((activeMap && activeMap.zoom) || 1), VW / worldPxW, VH / worldPxH);
+    const fitScale = activeMap && activeMap.ruang ? VH / worldPxH * 1.3 : Math.max(Math.min(2.4, Math.max(0.8, VH / (9 * tileSz))) * ((activeMap && activeMap.zoom) || 1), VW / worldPxW, VH / worldPxH) * kamera.z;
     const viewW = VW / fitScale;
     const viewH = VH / fitScale;
 
-    const rawCamX = viewW / 2 - visualPlayer.x * tileSz - tileSz / 2;
-    const rawCamY = viewH / 2 - visualPlayer.y * tileSz - tileSz / 2;
+    const rawCamX = viewW / 2 - kamera.x * tileSz - tileSz / 2;
+    const rawCamY = viewH / 2 - kamera.y * tileSz - tileSz / 2;
     const minCamX = Math.min(0, viewW - worldPxW), sisaX = Math.max(0, viewW - worldPxW) / 2, sisaY = Math.max(0, viewH - worldPxH) / 2;
     // kamera boleh turun melewati tepi bawah peta setinggi bar alat, supaya Raka tidak tertutup
     const ruangBawah = tinggiBar() / fitScale;
@@ -488,6 +492,7 @@ function draw() {
       const ayun = w.moving && !(window.ANIM && ANIM[id]) ? Math.abs(Math.sin(w.dist * 6)) * 0.08 : 0;
       actors.push({ npc, w, img, ayun, x: w.x, y: w.y });
     }
+    actors.push(...ADEGAN.tokoh(ctx, camX, camY));
     actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     // hewan & pohon milik peta ikut diurutkan supaya tumpang tindihnya benar
     if (activeMap && activeMap.actors) actors.push(...activeMap.actors(camX, camY, uiOpen()));
@@ -513,6 +518,8 @@ function draw() {
     }
 
     if (window.SUASANA) SUASANA.atas(ctx, activeMap, state.currentMap, camX, camY, viewW, viewH);
+
+    ADEGAN.gambar(ctx, camX, camY, fitScale, scale);
 
     // Partikel & Teks Melayang
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -540,6 +547,7 @@ function draw() {
     const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
     tembusPandang(camX, camY, fitScale, scale);
     SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
+    ADEGAN.tirai(ctx, VW, VH, dt);
   } catch (err) {
     ctx.restore();
     ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0);
@@ -595,6 +603,7 @@ document.addEventListener('visibilitychange', releaseStick);
 
 // Aksi: warga di depan Raka bisa disapa walau posisinya tidak pas satu petak
 function pressAction() {
+  if (ADEGAN.maju()) return;
   if (['menu-utama', 'mini'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); })) return;
   if (KERJA.sibuk()) return; // selesaikan dulu gerakan sebelumnya
   if (!uiOpen()) {

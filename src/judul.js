@@ -103,7 +103,8 @@
     saveGame();
     layar.classList.add('pergi');
     setTimeout(() => { layar.classList.add('hidden'); layar.classList.remove('pergi'); }, 450);
-    showToast(baru ? 'Selamat datang kembali di kampung halaman, Raka!' : 'Selamat datang kembali, Raka!');
+    if (baru || state.adegan) return void ADEGAN.mulai(state.adegan || 'sambut'); // adegan.js
+    showToast('Selamat datang kembali, Raka!');
   }
   window.masukGame = () => { state.seenIntro = true; layar.classList.add('hidden'); };
   window.keLayarJudul = () => { saveGame(); tutupMenu(); closeModal(); adaSimpanan = true; utama(); layar.classList.remove('hidden'); };
@@ -120,6 +121,7 @@
   const kelihatan = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
   window.tombolKembali = () => {
     if (kelihatan('cerita')) return PEMBUKA.lewati();
+    if (ADEGAN.kunci()) return ADEGAN.batal();
     if (kelihatan('menu-utama')) return tutupMenu();
     if (kelihatan('intro-screen')) return daftar.length === 2 || daftar.length === 1 ? utama() : keluar();
     if (kelihatan('worldmap')) return document.getElementById('worldmap-close').click();
@@ -186,6 +188,7 @@
   document.addEventListener('DOMContentLoaded', () => { TAB_MENU.album = { emoji: '🏆', nama: 'Album', isi(w) {
     const grid = (judul, anak) => { const g = buat('div', 'al-grid', null, ...anak.map(a => foto(...a))); w.append(buat('h4', '', `${judul} (${anak.filter(a => a[2]).length}/${anak.length})`), g); };
     if (window.PEMBUKA && PEMBUKA.ada()) { const b = buat('button', 'choice-btn', '🎬 Tonton cerita pembuka'); b.onclick = () => PEMBUKA.putar(); w.appendChild(b); }
+    if (layar.classList.contains('hidden') && !ADEGAN.aktif()) { const b = buat('button', 'choice-btn', '🧑‍🌾 Ulangi pelajaran Robin'); b.onclick = () => { tutupMenu(); ADEGAN.mulai('sambut', { ulang: true }); }; w.appendChild(b); }
     w.appendChild(buat('h4', '', `Prestasi (${PRESTASI.filter(p => keadaan(p).jadi).length}/${PRESTASI.length})`));
     const dua = buat('div', 'mu-dua');
     for (const p of PRESTASI) {
@@ -202,6 +205,7 @@
   setInterval(() => {
     if (document.hidden) return;
     const p = state.pernah = state.pernah || {};
+    if (!window.punyaBarang) return; // file lain belum selesai dimuat
     for (const b of ['ikan', ...Object.keys(ITEMS)]) if (!p[b] && punyaBarang(b) > 0) p[b] = true;
     const k = state.kenal = state.kenal || {};
     for (const id in state.npcs) if (!k[id] && (state.npcs[id].talkedToday || state.npcs[id].hearts >= 2)) k[id] = true;

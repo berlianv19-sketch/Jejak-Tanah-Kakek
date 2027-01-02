@@ -84,6 +84,8 @@ function amankanPosisi() {
 
 // Petak yang akan dikenai tombol AKSI: lahan persis di depan, atau benda terdekat di arah hadap
 function petakAksi() {
+  const tugas = window.ADEGAN && ADEGAN.sasaran();
+  if (tugas) return { ...tugas, aktif: true };
   const map = getActiveMap(), depan = getTargetTile();
   const kode = (x, y) => (map.grid[y] || [])[x];
   const jenis = map.interaksi || [];

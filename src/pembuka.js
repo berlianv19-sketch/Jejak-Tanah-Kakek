@@ -1,6 +1,7 @@
 // ==========================================
 // CERITA PEMBUKA: memutar scene1.js, scene2.js, dan seterusnya secara berurutan.
-// Tiap scene punya file sendiri; scene yang filenya belum ada dilewati.
+// Tiap scene punya file sendiri; scene pembuka yang filenya belum ada dilewati.
+// Scene cerita berikutnya (cerita.js) memakai gambar pengganti sampai filenya ada.
 // ==========================================
 window.SCENE = window.SCENE || {};
 (function () {
@@ -56,7 +57,7 @@ window.SCENE = window.SCENE || {};
     const w = Math.round(Math.min(1600, layar.clientWidth * (window.devicePixelRatio || 1))), h = Math.round(w * layar.clientHeight / Math.max(1, layar.clientWidth));
     if (papan.width !== w || papan.height !== h) { papan.width = w; papan.height = h; }
     const g = papan.getContext('2d'), s = scene, im = s.img, t = (kini - mulaiScene) / 1000;
-    if (!im.naturalWidth || !w) return;
+    if (!im || !im.naturalWidth || !w) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); return; }
     // kamera: [titik tengah x, y, perbesaran] dalam satuan gambar, bergerak pelan dari awal ke akhir
     const p = halus(Math.min(1, t / (s.lama || 14))), [x, y, z] = s.kamera[0].map((v, i) => v + (s.kamera[1][i] - v) * p);
     const k = Math.max(w / s.u, h / s.v) * z, lw = w / k, lh = h / k;
@@ -65,13 +66,36 @@ window.SCENE = window.SCENE || {};
     g.imageSmoothingQuality = 'high';
     g.drawImage(im, 0, 0, s.u, s.v);
     if (s.hidup) { g.save(); s.hidup(g, t); g.restore(); }
+    if (s.gelap || s.rintik) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (s.gelap) { g.fillStyle = s.gelap; g.fillRect(0, 0, w, h); }
+      if (s.rintik) {
+        g.strokeStyle = 'rgba(190,212,240,.42)'; g.lineWidth = Math.max(1.5, h / 400);
+        g.beginPath();
+        for (let i = 0; i < 170; i++) { const a = (i * 0.618) % 1, b = (i * 0.377) % 1, ry = ((b + t * (1.1 + a * 0.7)) % 1.15 - 0.1) * h, rx = a * w * 1.3 - ry * 0.35; g.moveTo(rx, ry); g.lineTo(rx - h * 0.024, ry + h * 0.07); }
+        g.stroke();
+        const q = t % 5.2;
+        if (q < 0.45) { g.fillStyle = `rgba(215,228,255,${Math.max(0, Math.sin(q * 26)) * (0.45 - q)})`; g.fillRect(0, 0, w, h); }
+      }
+    }
   }
 
+  // menggabungkan gambar (sceneN.js) dengan naskahnya (cerita.js)
+  function rakit({ scene: n, isi }) {
+    const naskah = (window.NASKAH && NASKAH[n]) || {}, asli = SCENE[n], dasar = asli || SCENE[naskah.dari];
+    if (dasar && !dasar.img) { dasar.img = new Image(); dasar.img.src = dasar.gambar; }
+    const s = Object.assign({ kamera: [[0, 0, 1], [0, 0, 1]], u: 16, v: 9 }, dasar);
+    if (!asli) Object.assign(s, { gelap: naskah.gelap, rintik: naskah.rintik }, naskah.hujan != null && { hujan: naskah.hujan }, naskah.lagu && { lagu: naskah.lagu });
+    s.teks = (asli && asli.teks) || (naskah.teks ? naskah.teks(isi) : ['...']);
+    return s;
+  }
+  const lepas = () => { for (const n in SCENE) SCENE[n].img = null; };
+  const AWAL = [1, 2, 8, 3, 4, 5, 6, 7]; // urutan cerita pembuka
+
   function bukaScene() {
-    scene = SCENE[urutan[ke]];
-    if (!scene.img) { scene.img = new Image(); scene.img.src = scene.gambar; }
-    const berikut = SCENE[urutan[ke + 1]];
-    if (berikut && !berikut.img) { berikut.img = new Image(); berikut.img.src = berikut.gambar; }
+    lepas(); // gambar scene yang sudah lewat dilepas supaya memori HP tidak penuh
+    scene = rakit(urutan[ke]);
+    if (urutan[ke + 1]) rakit(urutan[ke + 1]); // gambar berikutnya dimuat lebih awal
     baris = 0;
     mulaiScene = performance.now();
     window.suasanaCerita = { lagu: scene.lagu, hujan: scene.hujan || 0 };
@@ -93,7 +117,7 @@ window.SCENE = window.SCENE || {};
     selesai = null;
     if (f) f();
     layar.classList.add('usai'); // layar hitam memudar ke permainan
-    jeda = setTimeout(() => layar.classList.add('hidden'), 620);
+    jeda = setTimeout(() => { layar.classList.add('hidden'); lepas(); }, 620);
     sibuk = true;
   }
   function maju() {
@@ -110,9 +134,10 @@ window.SCENE = window.SCENE || {};
   }
 
   window.PEMBUKA = {
-    ada: () => Object.keys(SCENE).length > 0,
-    putar(f) {
-      urutan = Object.keys(SCENE).map(Number).sort((a, b) => a - b);
+    ada: () => AWAL.some(n => SCENE[n]),
+    // tanpa daftar: cerita pembuka; daftar: [{ scene: nomor, isi }]
+    putar(f, daftar) {
+      urutan = daftar || AWAL.filter(n => SCENE[n]).map(n => ({ scene: n }));
       if (!urutan.length) return f && f();
       selesai = f; ke = 0; sibuk = false;
       clearTimeout(jeda);

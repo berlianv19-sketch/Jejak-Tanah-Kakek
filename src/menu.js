@@ -54,7 +54,7 @@
   function gambar() {
     layar.innerHTML = '';
     const isi = el('div', 'mu-isi'), tabs = el('div', 'mu-tabs');
-    for (const id of ['tas', 'warga', 'catatan', 'bangun', 'album', 'kalender', 'atur']) {
+    for (const id of ['tas', 'warga', 'catatan', 'kontrak', 'bangun', 'album', 'kalender', 'atur']) {
       if (layar.classList.contains('judul') && id !== kini) continue; // dibuka dari layar judul
       if (!TAB[id] || (setor && id !== 'tas')) continue;
       const b = el('button', id === kini ? 'aktif' : '', `${TAB[id].emoji} ${setor ? 'Pilih barang untuk disetor' : TAB[id].nama}`);
@@ -178,5 +178,5 @@
   // antrean pesan penting: muncul satu per satu saat layar sedang kosong
   const antrean = [];
   window.antre = buka => antrean.push(buka);
-  setInterval(() => { if (antrean.length && !uiOpen()) antrean.shift()(); }, 400);
+  setInterval(() => { if (antrean.length && !uiOpen() && !(window.ADEGAN && ADEGAN.aktif())) antrean.shift()(); }, 400);
 })();

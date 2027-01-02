@@ -62,7 +62,7 @@
 
   function jadwal() {
     if (!ac || ac.state !== 'running') return;
-    const nama = (window.suasanaCerita && suasanaCerita.lagu) || TEMPAT[state.currentMap] || (state.currentMap.startsWith('rumah_') ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
+    const nama = (window.suasanaCerita && suasanaCerita.lagu) || TEMPAT[state.currentMap] || (/^(rumah|kantor)_/.test(state.currentMap) ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
     if (lagu !== nama) { lagu = nama; langkah = 0; berikut = Math.max(berikut, ac.currentTime + 0.6); }
     if (berikut < ac.currentTime) berikut = ac.currentTime + 0.05;
     const ketuk = L.ketuk * (m && nama !== 'kota' ? 1.25 : 1);

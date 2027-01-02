@@ -101,7 +101,7 @@
   };
   // kesukaan warga: dua barang favorit dan satu yang tidak disukai
   window.SUKA = {
-    sari: [['jagung', 'pai'], 'pupuk'], budi: [['ikanbakar', 'cabai'], 'wol'], inara: [['apel', 'bakwan'], 'pupuk'],
+    sari: [['jagung', 'pai'], 'pupuk'], budi: [['ikanbakar', 'cabai'], 'wol'], hendra: [['kopi', 'apel'], 'pupuk'], inara: [['apel', 'bakwan'], 'pupuk'],
     indah: [['susu', 'sop', 'wortel'], 'cabai'], kanaya: [['wol', 'pecel', 'tomat'], 'pupuk'],
     angel: [['apel', 'keripik', 'ketan'], 'pupuk'], zahra: [['ketan', 'stroberi'], 'cabai'], rafly: [['susu', 'pisgor'], 'ikan'], robin: [['kopi', 'pisgor'], 'bit']
   };

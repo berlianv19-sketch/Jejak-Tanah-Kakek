@@ -370,6 +370,7 @@
         const p = state.farmPlots[k];
         if (!p.crop) continue;
         const [x, y] = k.split(',').map(Number);
+        if (p.crop !== 'apel' && window.DI_BAWAH_TERPAL && DI_BAWAH_TERPAL(x, y)) continue;
         if (p.crop !== 'apel') daftar.push({ y: y - 0.12, draw: () => gambarTanaman(c, p.crop, camX + x * TILE + 24, camY + y * TILE + 41, p.age || 0, CROPS_DB[p.crop].days, Math.floor(kini / 320)) });
         else daftar.push({ y, draw: () => gambarPohon(c, x, y, camX, camY) });
       }
