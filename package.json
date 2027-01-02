@@ -1,6 +1,6 @@
 {
   "name": "jejak-tanah-kakek",
-  "version": "1.8.0",
+  "version": "1.4.0",
   "description": "Kisah Raka merawat lahan warisan kakek dan bertahan hidup di kota",
   "dependencies": {
     "@capacitor/android": "^6.0.0",
