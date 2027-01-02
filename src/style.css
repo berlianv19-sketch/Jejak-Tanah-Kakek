@@ -548,11 +548,15 @@ canvas {
 .slot.active { background: #fde68a; border-color: #16a34a; box-shadow: inset 0 0 0 2px #16a34a; }
 .action-pad .act-btn { width: 70px; height: 70px; border-radius: 50%; }
 #worldmap { position: absolute; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(15,10,5,.68); }
-.map-box { width: min(94vw, 156vh); background: var(--wood-bg); border: 4px solid var(--wood-border); border-radius: 10px; padding: 6px; color: var(--wood-dark); }
-.map-title { display: flex; justify-content: center; position: relative; font-weight: 900; font-size: 14px; padding: 2px 0 6px; }
-.map-title button { position: absolute; right: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: #dc2626; color: #fff; border: 2px solid #fff; font-weight: 900; }
-#worldmap-canvas { width: 100%; height: auto; border: 3px solid var(--wood-border); }
-.map-note { font-size: 10px; font-weight: 700; text-align: center; }
+.map-box { position: relative; width: min(100vw, 177.77vh); line-height: 0; }
+#worldmap-canvas { width: 100%; height: auto; display: block; }
+#worldmap-close { position: absolute; right: 8px; top: 8px; width: 42px; height: 42px; border-radius: 50%; background: #dc2626; color: #fff; border: 2px solid #fff; font-weight: 900; font-size: 16px; line-height: 1; z-index: 2; }
+#worldmap-info { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: 94%; padding: 6px 10px; line-height: 1.3; background: #fff3d6; color: #3b1d0a; border: 3px solid #6b3f1d; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+#worldmap-info.hidden { display: none; }
+#worldmap-info canvas { width: 46px; height: 46px; border-radius: 8px; border: 2px solid #6b3f1d; background: #bfe3f2; flex: none; }
+#worldmap-info .wm-teks { display: flex; flex-direction: column; font-size: 12px; white-space: nowrap; }
+#worldmap-info .wm-teks b { font-size: 14px; }
+#worldmap-info button { min-height: 42px; padding: 0 14px; border-radius: 10px; background: #16a34a; color: #fff; border: 2px solid #0f5f2d; font-weight: 800; font-size: 13px; white-space: nowrap; }
 
 .dpad-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #42210b; background: #fde68a; }
 /* tombol yang sedang menutupi Raka */

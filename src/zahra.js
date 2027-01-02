@@ -58,8 +58,8 @@
       { at: [21, 16], dir: 'up', teks: '🍓 Makan stroberi', pose: 'stroberi' }
     ],
     jatim_park_bns: [
-      { at: [17, 8], dir: 'down', teks: '🗺️ Memilih jalan', pose: 'tunjuk' },
-      { at: [12, 14], dir: 'down', teks: '🍓 Makan stroberi', pose: 'stroberi' }
+      { at: [23, 9], dir: 'down', teks: '🗺️ Memilih jalan', pose: 'tunjuk' },
+      { at: [26, 23], dir: 'down', teks: '🍓 Makan stroberi', pose: 'stroberi' }
     ]
   };
 

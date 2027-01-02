@@ -141,7 +141,7 @@
         } else {
           // bangunan hanya digambar ulang bila ada yang berdiri di belakangnya
           let y = -1;
-          for (const t of tokoh) { const x = (t.x * 48 + 24) / P.sx, yy = (t.y * 48 + 42) / P.sy; if (x > b.x0 && x < b.x1 && yy > b.y0 - 4 && yy < depan(b.f, x) - 3) y = Math.max(y, t.y); }
+          for (const t of tokoh) for (const geser of t.sisi ? [0, -t.sisi, t.sisi] : [0]) { const x = (t.x * 48 + 24 + geser) / P.sx, yy = (t.y * 48 + 42) / P.sy; if (x > b.x0 && x < b.x1 && yy > b.y0 - 4 && yy < depan(b.f, x) - 3) y = Math.max(y, t.y); }
           const s = y >= 0 && potong(id, b);
           if (!s) continue;
           const pudar = tutup(rx, ry, depan(b.f, rx)) ? 0.62 : 1;

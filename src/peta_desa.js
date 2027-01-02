@@ -54,7 +54,7 @@
     tanah: ['tanah_kakek', 57, 17, 'Menuju Tanah Kakek.'],
     selecta: ['selecta_coban', 29, 27, 'Tiba di Lembah Selecta & Air Terjun Coban Rais!'],
     alun: ['alun_alun_batu', 2, 9, 'Tiba di Alun-Alun Kota Wisata Batu!'],
-    jatim: ['jatim_park_bns', 16, 2, 'Tiba di Kawasan Jatim Park & BNS!']
+    jatim: ['jatim_park_bns', 1, 23, 'Tiba di Kawasan Jatim Park & BNS!']
   };
   // susunan bedengan versi sebelumnya (dipakai untuk memindahkan simpanan lama)
   const PLOTS = [];
