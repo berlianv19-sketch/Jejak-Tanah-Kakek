@@ -92,7 +92,11 @@
     try { localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('jtk_langsung', '1'); } catch (e) {}
     location.reload();
   }
+  // permainan baru dibuka dengan cerita (pembuka.js)
   function masuk(baru) {
+    if (baru && window.PEMBUKA && PEMBUKA.ada()) { enterFullScreen(); PEMBUKA.putar(() => { mulaiMain(true); layar.classList.add('hidden'); }); } else mulaiMain(baru);
+  }
+  function mulaiMain(baru) {
     state.seenIntro = true;
     adaSimpanan = true;
     enterFullScreen();
@@ -115,6 +119,7 @@
   }
   const kelihatan = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
   window.tombolKembali = () => {
+    if (kelihatan('cerita')) return PEMBUKA.lewati();
     if (kelihatan('menu-utama')) return tutupMenu();
     if (kelihatan('intro-screen')) return daftar.length === 2 || daftar.length === 1 ? utama() : keluar();
     if (kelihatan('worldmap')) return document.getElementById('worldmap-close').click();
@@ -125,7 +130,7 @@
   try { if (App() && App().addListener) App().addListener('backButton', () => tombolKembali()); } catch (e) {}
 
   window.addEventListener('keydown', e => {
-    if (!kelihatan('intro-screen') || kelihatan('menu-utama')) return;
+    if (kelihatan('cerita') || !kelihatan('intro-screen') || kelihatan('menu-utama')) return;
     e.stopImmediatePropagation();
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sorot((pilih + (e.key === 'ArrowDown' ? 1 : daftar.length - 1)) % daftar.length); playSfx('pop'); }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); daftar[pilih].click(); }
@@ -180,6 +185,7 @@
   };
   document.addEventListener('DOMContentLoaded', () => { TAB_MENU.album = { emoji: '🏆', nama: 'Album', isi(w) {
     const grid = (judul, anak) => { const g = buat('div', 'al-grid', null, ...anak.map(a => foto(...a))); w.append(buat('h4', '', `${judul} (${anak.filter(a => a[2]).length}/${anak.length})`), g); };
+    if (window.PEMBUKA && PEMBUKA.ada()) { const b = buat('button', 'choice-btn', '🎬 Tonton cerita pembuka'); b.onclick = () => PEMBUKA.putar(); w.appendChild(b); }
     w.appendChild(buat('h4', '', `Prestasi (${PRESTASI.filter(p => keadaan(p).jadi).length}/${PRESTASI.length})`));
     const dua = buat('div', 'mu-dua');
     for (const p of PRESTASI) {

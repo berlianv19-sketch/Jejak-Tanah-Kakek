@@ -10,6 +10,7 @@
     desa: { dasar: 262, ketuk: 0.46, a: [2, 'x', 3, 4, 3, 'x', 1, 'x', 0, 1, 2, 'x', 1, 'x', 'x', 'x'], b: [4, 'x', 5, 'x', 4, 3, 2, 'x', 3, 2, 1, 'x', 0, 'x', 'x', 'x'] },
     rumah: { dasar: 220, ketuk: 0.62, a: [0, 'x', 2, 'x', 3, 'x', 2, 'x', 1, 'x', 2, 'x', 0, 'x', 'x', 'x'], b: [3, 'x', 4, 'x', 2, 'x', 3, 'x', 1, 'x', 0, 'x', 0, 'x', 'x', 'x'] },
     kota: { dasar: 294, ketuk: 0.25, kendang: true, a: [0, 2, 3, 2, 4, 'x', 3, 2, 5, 4, 3, 'x', 2, 3, 'x', 'x'], b: [5, 'x', 5, 4, 3, 4, 5, 'x', 4, 3, 2, 1, 0, 'x', 2, 'x'] },
+    sendu: { dasar: 196, ketuk: 0.72, a: [2, 'x', 'x', 1, 'x', 'x', 0, 'x', 'x', 'x', 1, 'x', -1, 'x', 'x', 'x'], b: [3, 'x', 'x', 2, 'x', 'x', 1, 'x', 0, 'x', 'x', 'x', -2, 'x', 'x', 'x'] },
     gunung: { dasar: 247, ketuk: 0.52, a: [4, 'x', 'x', 5, 'x', 3, 'x', 'x', 2, 'x', 3, 'x', 'x', 'x', 'x', 'x'], b: [1, 'x', 2, 'x', 4, 'x', 'x', 5, 'x', 'x', 4, 'x', 2, 'x', 'x', 'x'] }
   };
   const TEMPAT = { desa_kakek: 'desa', tanah_kakek: 'desa', interior_kakek: 'rumah', dalam_ayam: 'desa', dalam_kambing: 'desa', dalam_sapi: 'desa', dalam_domba: 'desa', dalam_kuda: 'desa', alun_alun_batu: 'kota', jatim_park_bns: 'kota', selecta_coban: 'gunung' };
@@ -61,7 +62,7 @@
 
   function jadwal() {
     if (!ac || ac.state !== 'running') return;
-    const nama = TEMPAT[state.currentMap] || (state.currentMap.startsWith('rumah_') ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
+    const nama = (window.suasanaCerita && suasanaCerita.lagu) || TEMPAT[state.currentMap] || (state.currentMap.startsWith('rumah_') ? 'rumah' : 'desa'), L = LAGU[nama], m = malam();
     if (lagu !== nama) { lagu = nama; langkah = 0; berikut = Math.max(berikut, ac.currentTime + 0.6); }
     if (berikut < ac.currentTime) berikut = ac.currentTime + 0.05;
     const ketuk = L.ketuk * (m && nama !== 'kota' ? 1.25 : 1);
@@ -82,6 +83,11 @@
   function suaraAlam() {
     if (!ac || ac.state !== 'running') return;
     const t = ac.currentTime, peta = state.currentMap, dalam = !!getActiveMap().dalam, kota = TEMPAT[peta] === 'kota', m = malam();
+    if (window.suasanaCerita) { // cerita pembuka punya suara sendiri
+      alam.hujan.gain.setTargetAtTime(suasanaCerita.hujan, t, 0.6);
+      alam.air.gain.setTargetAtTime(0, t, 0.3); alam.ramai.gain.setTargetAtTime(0, t, 0.3);
+      return;
+    }
     const jauh = peta === 'selecta_coban' ? Math.hypot(visualPlayer.x - 8, visualPlayer.y - 19) : 99;
     alam.hujan.gain.setTargetAtTime(state.weather === 'hujan' ? (dalam ? 0.02 : 0.07) : 0, t, 0.8);
     alam.air.gain.setTargetAtTime(peta === 'selecta_coban' ? Math.max(0.02, 0.3 - jauh * 0.018) : 0, t, 0.5);
