@@ -39,27 +39,6 @@ function enterFullScreen() {
 }
 enterFullScreen();
 
-const introScreen = document.getElementById('intro-screen');
-if (introScreen && state.seenIntro) introScreen.classList.add('hidden');
-if (typeof drawIntroPreview === 'function') drawIntroPreview();
-if (typeof SPRITES !== 'undefined' && SPRITES.raka_photo) {
-  SPRITES.raka_photo.onload = () => {
-    if (typeof drawIntroPreview === 'function') drawIntroPreview();
-  };
-}
-
-const btnStart = document.getElementById('btn-start-game');
-if (btnStart) {
-  btnStart.onclick = () => {
-    state.seenIntro = true;
-    if (introScreen) introScreen.classList.add('hidden');
-    enterFullScreen();
-    playSfx('pop');
-    saveGame();
-    showToast('Selamat datang kembali di kampung halaman, Raka!');
-  };
-}
-
 const btnModalClose = document.getElementById('modal-close');
 if (btnModalClose) {
   btnModalClose.onclick = () => {
@@ -349,6 +328,7 @@ function drawActor(img, x, y, scale = 1) {
   ctx.imageSmoothingEnabled = false;
 }
 
+const layarJudul = document.getElementById('intro-screen');
 let lastFrame = performance.now();
 let frameStep = 1; // 1 = satu frame pada 60 fps
 
@@ -365,6 +345,8 @@ function draw() {
   const now = performance.now();
   frameStep = Math.min(3, (now - lastFrame) / 16.67);
   lastFrame = now;
+  // layar judul menutupi peta: tidak perlu menggambar, hemat baterai
+  if (!layarJudul.classList.contains('hidden') && !layarJudul.classList.contains('pergi')) return void requestAnimationFrame(draw);
   try {
     const activeMap = typeof getActiveMap === 'function' ? getActiveMap() : null;
     const mapW = activeMap ? activeMap.width : (typeof MAP_W !== 'undefined' ? MAP_W : 24);

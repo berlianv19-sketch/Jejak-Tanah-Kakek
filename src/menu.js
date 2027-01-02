@@ -54,7 +54,8 @@
   function gambar() {
     layar.innerHTML = '';
     const isi = el('div', 'mu-isi'), tabs = el('div', 'mu-tabs');
-    for (const id of ['tas', 'warga', 'catatan', 'bangun', 'kalender', 'atur']) {
+    for (const id of ['tas', 'warga', 'catatan', 'bangun', 'album', 'kalender', 'atur']) {
+      if (layar.classList.contains('judul') && id !== kini) continue; // dibuka dari layar judul
       if (!TAB[id] || (setor && id !== 'tas')) continue;
       const b = el('button', id === kini ? 'aktif' : '', `${TAB[id].emoji} ${setor ? 'Pilih barang untuk disetor' : TAB[id].nama}`);
       b.onclick = () => { kini = id; playSfx('pop'); gambar(); };
@@ -67,15 +68,15 @@
     layar.appendChild(el('div', 'mu-box', null, tabs, isi));
   }
   window.segarkanMenu = () => { if (!layar.classList.contains('hidden')) { const a = layar.querySelector('.mu-isi'), t = a.scrollTop; gambar(); layar.querySelector('.mu-isi').scrollTop = t; } };
-  window.bukaMenu = (tab = 'tas', modeSetor = false) => {
-    if (uiOpen()) return;
+  window.bukaMenu = (tab = 'tas', modeSetor = false, paksa = false) => {
+    if (uiOpen() && !paksa) return;
     kini = tab;
     setor = modeSetor;
     gambar();
     layar.classList.remove('hidden');
     document.getElementById('btn-tas').classList.remove('baru');
   };
-  window.tutupMenu = () => { layar.classList.add('hidden'); setor = false; saveGame(); updateHUD(); };
+  window.tutupMenu = () => { layar.classList.add('hidden'); layar.classList.remove('judul'); setor = false; saveGame(); updateHUD(); };
 
   // ---------- Tas ----------
   const harga = b => (b === 'ikan' ? FISH_PRICE : ITEMS[b].price);
@@ -152,6 +153,7 @@
     const saklar = (nama, kunci) => el('div', 'mu-atur', null, el('span', '', nama), tombol(atur[kunci] ? 'NYALA' : 'MATI', () => { atur[kunci] = !atur[kunci]; segarkanMenu(); }, atur[kunci] ? '' : 'coklat'));
     w.append(el('div', 'mu-atur', null, el('span', '', '🎵 Musik & suara alam'), geser), saklar('🔔 Suara efek', 'efek'), saklar('🍃 Efek suasana (matikan bila HP terasa berat)', 'suasana'), saklar('⏰ Waktu berjalan sendiri', 'waktu'),
       el('div', 'mu-atur', null, el('span', '', '💾 Permainan tersimpan otomatis'), tombol('Simpan', () => showToast('Permainan tersimpan.'))),
+      ...(layar.classList.contains('judul') ? [] : [el('div', 'mu-atur', null, el('span', '', '🏠 Layar judul'), tombol('Ke judul', () => setTimeout(keLayarJudul, 0), 'coklat')),
       el('div', 'mu-atur', null, el('span', '', '🗑️ Mulai dari awal (simpanan dihapus)'), tombol('Mulai ulang', () => setTimeout(() => {
         tutupMenu();
         openModal('Mulai ulang?', 'Semua uang, tanaman, dan keakraban akan hilang dan tidak bisa dikembalikan.', [{ text: '🗑️ Ya, hapus dan mulai dari awal', action: () => {
@@ -159,7 +161,7 @@
           try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
           location.reload();
         } }], ikon('surat'));
-      }, 0), 'merah')));
+      }, 0), 'merah'))]));
   } };
 
   // tombol tas di layar & penanda misi

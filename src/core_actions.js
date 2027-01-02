@@ -129,7 +129,7 @@ function fish(x, y) {
   playSfx('water');
   const dapat = Math.random() < 0.72;
   KERJA.mulai('pancing', 130, dapat ? 1 : 0);
-  if (dapat) state.inventory.fish += 1;
+  if (dapat) { state.inventory.fish += 1; catat('ikan'); }
   // hasilnya diumumkan saat joran ditarik
   setTimeout(() => {
     if (dapat) {
