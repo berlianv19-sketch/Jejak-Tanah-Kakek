@@ -68,7 +68,8 @@
       c.width = c.height = 144;
       const g = c.getContext('2d');
       g.scale(3, 3);
-      (LUKIS[nama] || LUKIS.tas)(alat(g));
+      if (!LUKIS[nama] && window.INFO && INFO[nama]) { g.font = '33px system-ui, "Noto Color Emoji", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(INFO[nama][0], 24, 26); }
+      else (LUKIS[nama] || LUKIS.tas)(alat(g));
     }
     return simpan[nama];
   };

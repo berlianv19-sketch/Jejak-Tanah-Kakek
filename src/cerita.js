@@ -4,7 +4,9 @@
 // ==========================================
 (function () {
   const MUSIM = 28, BATAS = MUSIM * 4;
-  const TARGET = [300000, 1000000, 2200000, 4000000]; // total setoran koperasi sampai akhir musim 1, 2, 3, 4
+  // total setoran koperasi sampai akhir musim 1, 2, 3, 4
+  const TINGKAT = { santai: ['Santai', 300000, 1000000, 2200000, 4000000], seimbang: ['Seimbang', 450000, 1900000, 4800000, 9000000], menantang: ['Menantang', 600000, 3000000, 8000000, 16000000] };
+  const TARGET = [0, 0, 0, 0];
   const BAB = ['Tanah yang Tidur', 'Hujan dan Tetangga', 'Utang Kakek', 'Campuran ke-7'];
   const H = 'PAK HENDRA';
 
@@ -16,6 +18,11 @@
     state.cerita = { mulai: baru || !t ? state.day : state.day + MUSIM - t, setorAwal: null, resep: {}, lihat: {}, perpanjang: 0 };
   }
   const c = state.cerita;
+  // kontrak yang sudah berjalan tetap memakai target lama; permainan baru memakai target seimbang. Bisa diganti di Menu, tab Atur
+  c.tingkat = c.tingkat || (baru ? 'seimbang' : 'santai');
+  const pasangTarget = () => TARGET.splice(0, 4, ...TINGKAT[c.tingkat].slice(1));
+  pasangTarget();
+  window.TINGKAT_KONTRAK = { nama: () => TINGKAT[c.tingkat][0], akhir: () => TARGET[3], ganti() { const k = Object.keys(TINGKAT); c.tingkat = k[(k.indexOf(c.tingkat) + 1) % k.length]; pasangTarget(); } };
   const setor = () => (state.stat && state.stat.setor) || 0;
   const hari = () => state.day - c.mulai + 1; // hari ke berapa sejak kontrak berlaku
   const bab = () => Math.max(1, Math.min(4, Math.floor((hari() - 1) / MUSIM) + 1));

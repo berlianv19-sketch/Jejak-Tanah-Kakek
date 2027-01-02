@@ -545,9 +545,10 @@ function draw() {
 
     ctx.restore();
 
-    const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
+    const langit = activeMap && activeMap.tanpaLangit ? null : warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
     tembusPandang(camX, camY, fitScale, scale);
     SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
+    if (activeMap && activeMap.tirai) { ctx.setTransform(RASIO, 0, 0, RASIO, 0, 0); activeMap.tirai(ctx, VW, VH, camX, camY, fitScale); }
     ADEGAN.tirai(ctx, VW, VH, dt, camX, camY, fitScale);
   } catch (err) {
     ctx.restore();

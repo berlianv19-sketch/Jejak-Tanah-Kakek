@@ -15,7 +15,7 @@
     { id: 'jatim_park_bns', nama: 'Jatim Park & BNS', turun: [12, 18], papan: [1170, 650, 1367, 703], kotak: [820, 645, 1970, 1095], tempat: [[1268, 795], [1118, 795], [1418, 795], [1568, 795], [1718, 795], [1418, 935], [1268, 935], [1568, 935], [1118, 935], [1718, 935]] },
     { id: 'selecta_coban', nama: 'Selecta & Coban Rais', turun: [29, 27], papan: [446, 167, 550, 202], kotak: [30, 150, 1010, 600], tempat: [[500, 290], [630, 290], [370, 290], [750, 390], [560, 430], [430, 430], [690, 520], [240, 430], [300, 190], [870, 300]] }
   ];
-  const wilayah = map => (TEMPAT.some(t => t.id === map) ? map : map.startsWith('kantor_') ? 'alun_alun_batu' : /^(interior_|dalam_|tanah_|kebun_)/.test(map) ? 'tanah_kakek' : 'desa_kakek');
+  const wilayah = map => (TEMPAT.some(t => t.id === map) ? map : /^(coban_rais|gua_kakek|sumber_wangi)$/.test(map) ? 'selecta_coban' : map.startsWith('kantor_') ? 'alun_alun_batu' : /^(interior_|dalam_|tanah_|kebun_)/.test(map) ? 'tanah_kakek' : 'desa_kakek');
 
   const layar = document.getElementById('worldmap');
   layar.innerHTML = '<div class="map-box"><canvas id="worldmap-canvas" width="1600" height="900"></canvas><div id="worldmap-info" class="hidden"></div></div><button id="worldmap-close">✕</button>';

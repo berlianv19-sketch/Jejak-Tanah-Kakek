@@ -19,7 +19,7 @@ window.BENDA_PETA = (function () {
       const d = aktor ? aktor.call(map, camX, camY, jeda) : [], c = document.getElementById('gameCanvas').getContext('2d');
       for (const b of hidup(id)) d.push({ y: b.Y / TILE - 42 / 48, draw() {
         const g = GB[b.gb], x = camX + b.X, y = camY + b.Y;
-        if (g && (x + g.w < 0 || x - g.w > c.canvas.width || y < 0)) return;
+        if (g && (x + g.w < 0 || x - g.w > c.canvas.width / c.getTransform().a || y < 0)) return;
         // Raka di belakang bangunan: bangunannya dibuat tembus pandang
         const rx = visualPlayer.x * TILE + 24, ry = visualPlayer.y * TILE + 42, s = b.s || 1, tutup = g && g.h > 80 && !b.tetap && ry < b.Y - 6 && ry > b.Y - g.h * s + 26 && Math.abs(rx - b.X) < g.w * s / 2 - 8;
         b.buram = (b.buram == null ? 1 : b.buram) + ((tutup ? 0.5 : 1) - (b.buram == null ? 1 : b.buram)) * 0.15;
@@ -32,7 +32,9 @@ window.BENDA_PETA = (function () {
     };
     map.sapa = tepat => {
       const px = visualPlayer.x * TILE + 24, py = visualPlayer.y * TILE + 42, [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.player.dir];
-      const b = hidup(id).find(b => b.sapa && Math.abs(px - b.X) < (b.padat ? b.padat[0] / 2 : 20) + 34 && Math.abs(py - b.Y + 4) < 62 && ((b.X - px) * fx + (b.Y - 20 - py) * fy > 0 || !tepat));
+      // yang terdekat didahulukan; benda yang berganti tiap hari (biasa) mengalah pada benda penting
+      const jarak = b => Math.hypot(Math.max(0, Math.abs(px - b.X) - (b.padat ? b.padat[0] / 2 : 0)), py - b.Y) + (b.biasa ? 12 : 0);
+      const b = hidup(id).filter(b => b.sapa && Math.abs(px - b.X) < (b.padat ? b.padat[0] / 2 : 20) + 34 + (b.jangkau || 0) && Math.abs(py - b.Y + 4) < 62 + (b.jangkau || 0) && ((b.X - px) * fx + (b.Y - 20 - py) * fy > 0 || !tepat)).sort((a, b) => jarak(a) - jarak(b))[0];
       if (b) { playSfx('pop'); b.sapa(); return true; }
       return sapa ? sapa.call(map, tepat) : false;
     };

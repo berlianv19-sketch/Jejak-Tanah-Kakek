@@ -14,7 +14,7 @@
     sendu: { dasar: 196, ketuk: 0.72, a: [2, 'x', 'x', 1, 'x', 'x', 0, 'x', 'x', 'x', 1, 'x', -1, 'x', 'x', 'x'], b: [3, 'x', 'x', 2, 'x', 'x', 1, 'x', 0, 'x', 'x', 'x', -2, 'x', 'x', 'x'] },
     gunung: { dasar: 247, ketuk: 0.52, a: [4, 'x', 'x', 5, 'x', 3, 'x', 'x', 2, 'x', 3, 'x', 'x', 'x', 'x', 'x'], b: [1, 'x', 2, 'x', 4, 'x', 'x', 5, 'x', 'x', 4, 'x', 2, 'x', 'x', 'x'] }
   };
-  const TEMPAT = { desa_kakek: 'desa', tanah_kakek: 'desa', interior_kakek: 'rumah', dalam_ayam: 'desa', dalam_kambing: 'desa', dalam_sapi: 'desa', dalam_domba: 'desa', dalam_kuda: 'desa', alun_alun_batu: 'kota', jatim_park_bns: 'kota', selecta_coban: 'gunung' };
+  const TEMPAT = { coban_rais: 'gunung', gua_kakek: 'sendu', sumber_wangi: 'gunung', desa_kakek: 'desa', tanah_kakek: 'desa', interior_kakek: 'rumah', dalam_ayam: 'desa', dalam_kambing: 'desa', dalam_sapi: 'desa', dalam_domba: 'desa', dalam_kuda: 'desa', alun_alun_batu: 'kota', jatim_park_bns: 'kota', selecta_coban: 'gunung' };
 
   let ac = null, induk, musik, alam = {}, langkah = 0, berikut = 0, lagu = null, kicau = 0;
   const malam = () => state.minutes >= 18.5 * 60 || state.minutes < 5 * 60;

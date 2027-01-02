@@ -282,5 +282,5 @@
       saveGame(); updateHUD();
     };
   });
-  window.KISAH_WARGA = { KISAH, terbuka, mulai };
+  window.KISAH_WARGA = { KISAH, terbuka, mulai, jalankan };
 })();
