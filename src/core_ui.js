@@ -71,7 +71,14 @@ function updateHUD() {
     g.clearRect(0, 0, 96, 96);
     g.imageSmoothingQuality = 'high';
     g.drawImage(window.ikonAlat ? ikonAlat(TOOLS[i].id) : SPRITES[c.dataset.sprite], 0, 0, 96, 96); // perkakas.js
-    if (window.PERKAKAS) slot.style.display = PERKAKAS.punya(TOOLS[i].id) ? '' : 'none';
+    if (window.PERKAKAS) {
+      const id = TOOLS[i].id, tahan = PERKAKAS.ALAT[id] && PERKAKAS.punya(id);
+      slot.style.display = PERKAKAS.punya(id) ? '' : 'none';
+      // garis daya tahan di bawah ikon alat
+      let m = slot.querySelector('.pk-mini');
+      if (tahan && !m) { m = document.createElement('div'); m.className = 'pk-mini'; m.appendChild(document.createElement('i')); slot.appendChild(m); }
+      if (m) { m.style.display = tahan ? '' : 'none'; if (tahan) { m.firstChild.style.width = `${Math.max(4, PERKAKAS.sisa(id) / PERKAKAS.maks(id) * 100)}%`; m.firstChild.style.background = PERKAKAS.warnaTahan(id); } }
+    }
     slot.querySelector('span').textContent = TOOLS[i].id === 'seed'
       ? `${CROPS_DB[state.selectedSeed].name.split(' ')[0]} ${state.inventory.seeds[state.selectedSeed]}`
       : TOOLS[i].label || ['Cangkul', 'Benih', 'Siram', 'Tangan'][i];

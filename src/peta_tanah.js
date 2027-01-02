@@ -131,7 +131,8 @@
     } else if (p.watered) {
       showToast(`Sudah disiram. Berbuah setelah ${CROPS_DB.apel.days - p.age} malam lagi.`);
     } else if (alat === 'water') {
-      if (!consumeStamina(4)) return;
+      if (!consumeStamina(PERKAKAS.ALAT.water.tenaga[PERKAKAS.tingkat('water')])) return;
+      PERKAKAS.pakai('water');
       lima(x, y).forEach(([a, b]) => { petakTani(a, b).watered = true; });
       KERJA.mulai('siram', 52, PERKAKAS.tingkat('water'));
       playSfx('water');

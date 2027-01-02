@@ -83,10 +83,11 @@
   const KELOMPOK = [
     ['semua', '🎒', 'Semua'], ['alat', '🔧', 'Alat'], ['panen', '🥬', 'Panen'], ['ternak', '🐟', 'Ternak & ikan'], ['bahan', '🪵', 'Bahan'], ['permata', '💎', 'Batu mulia'],
     ['masakan', '🍳', 'Masakan'], ['kerajinan', '🎁', 'Kerajinan'], ['benih', '🌱', 'Benih']];
-  const JENIS_BARANG = { telur: 'ternak', susu: 'ternak', susukambing: 'ternak', wol: 'ternak', ikan: 'ternak', pupuk: 'bahan', stroberi: 'panen', apel: 'panen', kayu: 'bahan', batu: 'bahan', besi: 'bahan', serat: 'bahan', jamur: 'bahan', madu: 'bahan', anggrek: 'bahan', airsumber: 'bahan', kuarsa: 'permata', akik: 'permata', kecubung: 'permata', batubulan: 'permata', boneka: 'kerajinan', ukiran: 'kerajinan', gelang: 'kerajinan', kalung: 'kerajinan', penyiram: 'kerajinan', orangsawah: 'kerajinan', potbunga: 'kerajinan', lampukebun: 'kerajinan', bangkukebun: 'kerajinan' };
+  const JENIS_BARANG = { telur: 'ternak', susu: 'ternak', susukambing: 'ternak', wol: 'ternak', ikan: 'ternak', pupuk: 'bahan', stroberi: 'panen', apel: 'panen', kayu: 'bahan', batu: 'bahan', besi: 'bahan', bijihemas: 'bahan', arang: 'bahan', batangbesi: 'bahan', baja: 'bahan', emas: 'bahan', serat: 'bahan', jamur: 'bahan', madu: 'bahan', anggrek: 'bahan', airsumber: 'bahan', kuarsa: 'permata', akik: 'permata', kecubung: 'permata', batubulan: 'permata', boneka: 'kerajinan', ukiran: 'kerajinan', gelang: 'kerajinan', kalung: 'kerajinan', penyiram: 'kerajinan', orangsawah: 'kerajinan', potbunga: 'kerajinan', lampukebun: 'kerajinan', bangkukebun: 'kerajinan' };
   const jenisBarang = b => (b.startsWith('b_') ? 'benih' : b.startsWith('alat_') ? 'alat' : JENIS_BARANG[b] || (CROPS_DB[b] ? 'panen' : 'masakan'));
   const gayaTas = el('style');
   gayaTas.textContent = '.mu-tasluar { display:flex; flex-direction:column; height:100%; gap:5px; } .mu-tasluar .mu-tas { flex:1; min-height:0; } .mu-kel { display:flex; gap:4px; overflow-x:auto; flex:none; padding-bottom:2px; } .mu-kel button { flex:none; height:30px; padding:0 9px; border:2px solid #b5834c; border-radius:15px; background:#fff8eb; color:#3b1d0a; font-size:10px; font-weight:900; white-space:nowrap; } .mu-kel button.aktif { background:#16a34a; border-color:#0f5f2d; color:#fff; } .mu-brg em { position:absolute; left:2px; top:0; font-style:normal; font-size:12px; } .mu-sekali { flex:none; margin:0; }';
+  gayaTas.textContent += ' .mu-brg .pk-tahan { position:absolute; left:3px; right:3px; bottom:3px; margin:0; height:8px; } .mu-brg .pk-tahan em { display:none; }';
   document.head.appendChild(gayaTas);
   let kelompok = 'semua', yakin = 0;
   TAB.tas = { emoji: '🎒', nama: 'Tas', isi(w) {
@@ -108,7 +109,7 @@
     const gbr = b => (b.startsWith('alat_') ? `${b.slice(5)}${PERKAKAS.tingkat(b.slice(5))}` : b);
     const jumlah = b => (b.startsWith('alat_') ? 1 : b.startsWith('b_') ? state.inventory.seeds[b.slice(2)] : punyaBarang(b));
     for (const b of barang) {
-      const k = el('button', `mu-brg ${b === pilihan ? 'pilih' : ''}`, null, ikonEl(gbr(b)), PERKAKAS.terkunci(b) && el('em', '', '🔒'), !b.startsWith('alat_') && el('b', '', `x${jumlah(b)}`));
+      const k = el('button', `mu-brg ${b === pilihan ? 'pilih' : ''}`, null, ikonEl(gbr(b)), PERKAKAS.terkunci(b) && el('em', '', '🔒'), b.startsWith('alat_') && PERKAKAS.bilah(b.slice(5)), !b.startsWith('alat_') && el('b', '', `x${jumlah(b)}`));
       k.onclick = () => { pilihan = b; yakin = 0; segarkanMenu(); };
       grid.appendChild(k);
     }
@@ -116,8 +117,7 @@
     det.appendChild(ikonEl(gbr(b)));
     if (b.startsWith('alat_')) {
       const k = b.slice(5), t = PERKAKAS.tingkat(k), d = PERKAKAS.ALAT[k];
-      det.append(el('h4', '', d.nama[t]), el('p', '', `${'⭐'.repeat(t)} Tingkat ${t} dari ${d.nama.length - 1}`), el('p', '', d.ket[t]), tombol('✋ Pegang', () => { PERKAKAS.pegang(k); tutupMenu(); }));
-      if (t < d.nama.length - 1) det.append(el('p', '', `Bisa ditingkatkan jadi ${d.nama[t + 1]} di Meja Kerja, Tanah Kakek.`));
+      det.append(el('h4', '', PERKAKAS.nama(k)), PERKAKAS.bilah(k), el('p', '', `${'⭐'.repeat(t)} Bahan: ${PERKAKAS.BAHAN_ALAT[t]}${PERKAKAS.D[k].kuat ? `, diperkuat ${PERKAKAS.D[k].kuat}x` : ''}`), el('p', '', d.ket[t]), el('p', '', 'Kalau daya tahannya habis, alat ini patah. Perbaiki atau perkuat di Meja Kerja.'), tombol('✋ Pegang', () => { PERKAKAS.pegang(k); tutupMenu(); }));
     } else if (b.startsWith('b_')) {
       const c = CROPS_DB[b.slice(2)];
       det.append(el('h4', '', `Benih ${c.name}`), el('p', '', b === 'b_apel' ? 'Ditanam di Lahan Pohon: cangkul 5 kotak berbentuk plus dulu.' : `Panen setelah ${c.days} kali disiram.`),

@@ -65,13 +65,14 @@ window.PETUALANGAN = (function () {
   function ambil(jenis, kunci) {
     if (visualPlayer.actionTimer > 0) return;
     if (jenis === 'batu') {
-      if (!G.beliung) return showToast('Batunya keras. Raka butuh beliung. Ada satu di dekat peti kayu, atau buat di Meja Kerja.');
+      if (!PERKAKAS.punya('beliung')) return showToast(G.beliung ? 'Batunya keras. Raka butuh beliung. Buat di Meja Kerja, Tanah Kakek.' : 'Batunya keras. Raka butuh beliung. Ada satu di dekat peti kayu, atau buat di Meja Kerja.');
       if (!consumeStamina(10)) return;
       const lv = PERKAKAS.tingkat('beliung');
       PERKAKAS.pegang('beliung');
+      PERKAKAS.pakai('beliung');
       KERJA.mulai('tambang', 46, lv); playSfx('hoe');
       const q = Math.random(), b = q < 0.5 ? 'kuarsa' : q < 0.82 ? 'akik' : q < 0.97 ? 'kecubung' : 'batubulan';
-      setTimeout(() => { beri(b, 1); if (Math.random() < 0.3 + lv * 0.15) { state.inventory.crops.besi++; showToast(`Dapat 1 ${ITEMS[b].name} dan 1 Bijih Besi!`); } updateHUD(); saveGame(); }, 600);
+      setTimeout(() => { beri(b, 1); const e = Math.random() < 0.04 + lv * 0.04 ? 'bijihemas' : Math.random() < 0.3 + lv * 0.15 ? 'besi' : null; if (e) { state.inventory.crops[e]++; showToast(`Dapat 1 ${ITEMS[b].name} dan 1 ${ITEMS[e].name}!`); } updateHUD(); saveGame(); }, 600);
     } else {
       if (!consumeStamina(jenis === 'kayu' ? 6 : 4)) return;
       KERJA.mulai('tanam', 40);
@@ -176,16 +177,19 @@ window.PETUALANGAN = (function () {
 
   // ---------- Tambang tua: menambang mengikuti irama ----------
   const tambang = () => {
-    if (!G.beliung) return showToast('Terowongan tambang tua. Raka butuh beliung untuk menambang.');
+    if (!PERKAKAS.punya('beliung')) return showToast('Terowongan tambang tua. Raka butuh beliung untuk menambang.');
     openModal('Tambang Tua', 'Terowongan lama peninggalan zaman Belanda. Dindingnya masih menyimpan batu mulia.', [{ text: '⛏️ Mulai menambang (-20 ⚡, 1 jam)', action: () => {
       closeModal();
       if (state.daily.picked.tambang) return showToast('Lengan Raka masih pegal. Besok lagi.');
       if (!consumeStamina(20)) return;
       state.daily.picked.tambang = true;
+      bekal = PERKAKAS.tingkat('beliung');
+      PERKAKAS.pegang('beliung'); PERKAKAS.pakai('beliung', 3);
       advanceTime(60);
       main();
     } }], ikon('kecubung'));
   };
+  let bekal = 1; // tingkat beliung saat mulai menambang
   const main = () => permainanMini('Tambang Tua', 'Tekan PUKUL saat cahaya melewati batu berkilau. Lima ayunan!', '⛏️ PUKUL!', (g, selesai, pesan) => {
     const B = ['kuarsa', 'akik', 'kuarsa', 'kecubung', 'akik', 'batubulan', 'kuarsa'].map((b, i) => ({ b, x: 130 + i * 157, ada: true })), W = { kuarsa: ['#dfe7f2', '#fff'], akik: ['#f08a32', '#ffd39a'], kecubung: ['#9a5bd6', '#e0c2ff'], batubulan: ['#6fc3ff', '#eaffff'] };
     for (let i = B.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [B[i].b, B[j].b] = [B[j].b, B[i].b]; }
@@ -220,8 +224,9 @@ window.PETUALANGAN = (function () {
           usai = 99;
           const d = Object.entries(hasil);
           d.forEach(([b, n]) => { state.inventory.crops[b] += n; (state.koleksi = state.koleksi || {})[b] = true; });
-          const besi = 1 + (PERKAKAS.tingkat('beliung') > 1);
-          state.inventory.crops.besi += besi; hasil.besi = besi; d.push(['besi', besi]);
+          const besi = 1 + bekal, emas = Math.random() < 0.25 + bekal * 0.15 ? 1 : 0;
+          state.inventory.crops.besi += besi; d.push(['besi', besi]);
+          if (emas) { state.inventory.crops.bijihemas++; d.push(['bijihemas', 1]); }
           selesai(d.length ? `Hasil tambang: ${d.map(([b, n]) => `${n} ${ITEMS[b].name}`).join(', ')}.` : 'Kali ini belum beruntung. Besok coba lagi!');
           saveGame();
         }
@@ -240,7 +245,7 @@ window.PETUALANGAN = (function () {
     t('gua_kakek', 15, 8.7, tanpa, () => nyalakan('jingga'), { jangkau: 18 });
     t('gua_kakek', 18.1, 14.5, tanpa, () => nyalakan('biru'), { jangkau: 18 });
     t('gua_kakek', 26.8, 14.2, tanpa, () => nyalakan('kristal'), { jangkau: 18 });
-    t('gua_kakek', 12.8, 9.1, tanpa, () => { G.beliung = true; playSfx('coin'); saveGame(); showToast('⛏️ Beliung tua ini masih tajam. Sekarang Raka bisa memecah batu!'); }, { jangkau: 12, ada: () => !G.beliung });
+    t('gua_kakek', 12.8, 9.1, tanpa, () => { G.beliung = true; playSfx('coin'); if (!PERKAKAS.punya('beliung')) { PERKAKAS.beri('beliung', 1); showToast('⛏️ Beliung tua ini masih tajam. Sekarang Raka bisa memecah batu!'); } else { state.inventory.crops.batangbesi++; showToast('Raka sudah punya beliung. Besi dari beliung tua ini dibawa pulang: +1 Batang Besi.'); } saveGame(); }, { jangkau: 12, ada: () => !G.beliung });
     t('gua_kakek', 18.9, 8, (c, x, y) => { if (G.terbuka && !G.peti) RUPA.catatan(c, x + 8, y - 30); }, bukaPeti, { jangkau: 14 });
     t('gua_kakek', 27.2, 11.3, tanpa, tambang);
     t('gua_kakek', 10.2, 13.4, tanpa, jembatan, { ada: () => !G.jembatan });

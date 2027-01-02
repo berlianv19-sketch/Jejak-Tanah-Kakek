@@ -61,13 +61,24 @@ window.TUJUAN = (function () {
     // ---------- Bisa dicoba ----------
     const P = PERKAKAS, G = PETUALANGAN.G;
     if (hari >= 2) {
-      const belum = ['sabit', 'kapak', 'beliung', 'joran'].find(k => !P.punya(k)), naik = Object.keys(P.ALAT).find(k => P.tingkat(k) < P.ALAT[k].nama.length - 1 && P.cukup(P.ALAT[k].bahan[P.tingkat(k) + 1])), meja = di('tanah_kakek', 19, 12.5);
+      const meja = di('tanah_kakek', 19, 12.5), tungku = di('tanah_kakek', 20.7, 9.6);
+      // tempat memungut bahan: sumber yang sedang ada di Tanah Kakek, kalau habis ke hutan
+      const sumber = bahan => () => {
+        const b = Object.entries(bahan).find(([b, n]) => punyaBarang(b) < n), j = { kayu: 'ranting', batu: 'kerikil', serat: 'rumputliar', besi: 'bongkah' }[b && b[0]];
+        const q = P.LETAK.tanah_kakek.find(l => l[0] === j && BENDA_PETA.daftar.tanah_kakek.some(e => e.x === l[1] && e.y === l[2] && !e.gb && e.ada()));
+        return q ? ['tanah_kakek', q[1], q[2]] : ['coban_rais', 20, 13];
+      };
+      const butuh = b => `Butuh ${Object.entries(b).map(([b, n]) => `${n} ${namaBarang(b).toLowerCase()} (punya ${punyaBarang(b)})`).join(' dan ')}.`;
+      const patah = ['hoe', 'water', ...(state.patah || [])].find(k => !P.punya(k));
+      if (patah) { const b = P.ALAT[patah].bahan[1]; t(1, 'patah', '🔨', `Buat ${P.ALAT[patah].nama[1]}`, P.cukup(b) ? 'Alat lamanya patah. Bahannya sudah cukup, datangi Meja Kerja.' : `Alat lamanya patah. ${butuh(b)}`, P.cukup(b) ? meja : sumber(b)); }
+      const retak = Object.keys(P.ALAT).find(k => P.punya(k) && P.sisa(k) <= P.maks(k) * 0.2 && P.D[k].asah < 3);
+      if (retak) t(1, 'retak', '🛡️', `Perbaiki ${P.nama(retak)}`, `Tinggal ${P.sisa(retak)} kali pakai sebelum patah.`, meja);
+      if (TUNGKU.jadi().length) t(1, 'tungku', '🔥', 'Ambil hasil tungku', `${TUNGKU.jadi().length} peleburan sudah jadi.`, tungku);
+      else if (!state.tungku && punyaBarang('besi') >= 2) t(3, 'tungku', '🔥', 'Bangun Tungku Pengrajin', butuh(TUNGKU.BAHAN), P.cukup(TUNGKU.BAHAN) ? meja : sumber(TUNGKU.BAHAN));
+      else if (state.tungku && !TUNGKU.antrean().length && P.cukup(TUNGKU.LEBUR.batangbesi.dari)) t(3, 'tungku', '🔥', 'Lebur bijih besi', `Punya ${punyaBarang('besi')} bijih besi.`, tungku);
+      const belum = ['sabit', 'kapak', 'beliung', 'joran'].find(k => !P.punya(k) && k !== patah), naik = Object.keys(P.ALAT).find(k => k !== patah && P.tingkat(k) < P.ALAT[k].nama.length - 1 && P.cukup(P.ALAT[k].bahan[P.tingkat(k) + 1]));
       if (naik) t(3, 'meja', '🔨', `Buat ${P.ALAT[naik].nama[P.tingkat(naik) + 1]}`, 'Bahannya sudah cukup. Datangi Meja Kerja.', meja);
-      else if (belum) t(3, 'bahan', '🪵', `Kumpulkan bahan untuk ${P.ALAT[belum].nama[1]}`, `Butuh ${Object.entries(P.ALAT[belum].bahan[1]).map(([b, n]) => `${n} ${namaBarang(b).toLowerCase()} (punya ${punyaBarang(b)})`).join(' dan ')}.`, () => {
-        const b = Object.entries(P.ALAT[belum].bahan[1]).find(([b, n]) => punyaBarang(b) < n), j = { kayu: 'ranting', batu: 'kerikil', serat: 'rumputliar' }[b && b[0]];
-        const q = P.LETAK.tanah_kakek.map((l, i) => [l, i]).find(([l, i]) => l[0] === j && BENDA_PETA.daftar.tanah_kakek.some(e => e.x === l[1] && e.y === l[2] && e.ada()));
-        return q ? ['tanah_kakek', q[0][1], q[0][2]] : ['coban_rais', 20, 13];
-      });
+      else if (belum) t(3, 'bahan', '🪵', `Kumpulkan bahan untuk ${P.ALAT[belum].nama[1]}`, butuh(P.ALAT[belum].bahan[1]), sumber(P.ALAT[belum].bahan[1]));
     }
     if (I && H('inara') >= 5 && !I.married && !K.lamar) t(3, 'lamar', '💍', 'Melamar Inara', G.cincin ? 'Cincin Nenek sudah ada di saku.' : 'Butuh cincin: beli, atau temukan peti Kakek di gua.', npc('inara'));
     if (K.anak && !(K.anak.hari === hari && (K.anak.sudah || {}).main) && !K.anak.ikut) t(3, 'anak', '👶', `Bermain dengan ${K.anak.nama}`, 'Kasih sayangnya bertambah tiap hari.', () => (KELUARGA.tahap() === 'kecil' && jam >= 7 && jam < 17.5 && state.weather !== 'hujan' ? ['tanah_kakek', ...(KELUARGA.a.map === 'tanah_kakek' ? [KELUARGA.a.x, KELUARGA.a.y] : [17, 13])] : ['interior_kakek', ...(KELUARGA.a.map === 'interior_kakek' ? [KELUARGA.a.x, KELUARGA.a.y] : [0, 0])]));

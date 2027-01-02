@@ -50,7 +50,7 @@
   }
   const ujung = ([x, y], sudut, p) => [x + Math.cos(sudut) * p, y + Math.sin(sudut) * p];
   // warna mata alat menurut tingkatnya: bawaan, besi, pusaka (perkakas.js)
-  const LOGAM = [null, ['#a08a72', '#d9c8b0'], ['#9aa4ad', '#eef3f6'], ['#e0a028', '#ffe79a']];
+  const LOGAM = [null, ['#8d8176', '#cfc4b4'], ['#9aa4ad', '#eef3f6'], ['#4f759f', '#b9d3ee'], ['#e0a028', '#ffe79a']];
   let kepala = 'cangkul', tingkat = 1;
   function cangkul(g, pegang, sudut, pjg = 74, lebar = 1) {
     const [gelap, terang] = LOGAM[tingkat] || LOGAM[1];
@@ -133,7 +133,7 @@
       }
     },
     siram(g, dir, t, n) {
-      catGembor = n > 2 ? ['#e8ac33', '#ffe79a'] : n > 1 ? ['#a9b5bf', '#dfe7ec'] : ['#a58c70', '#c8b49a'];
+      catGembor = n > 3 ? ['#e8ac33', '#ffe79a'] : n > 2 ? ['#5f86b0', '#b9d3ee'] : n > 1 ? ['#a9b5bf', '#dfe7ec'] : ['#a58c70', '#c8b49a'];
       const miring = antara(t, [[0, 0], [0.22, 0.5], [0.85, 0.5], [1, 0]]), ayun = Math.sin(t * 14) * 2;
       if (dir === 'right') {
         const bahu = samping(g, 0.07 + miring * 0.1, 0), x = OX + 76 + ayun, y = OY + 84;
