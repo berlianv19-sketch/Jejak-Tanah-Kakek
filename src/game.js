@@ -341,6 +341,44 @@ function warnaLangit(menit, kuat) {
   return c[4] * kuat < 0.01 ? null : `rgba(${c[1] | 0}, ${c[2] | 0}, ${c[3] | 0}, ${c[4] * kuat})`;
 }
 
+// ---------- Tombol tidak menutupi Raka ----------
+const barAlat = document.getElementById('hotbar');
+let tinggiBarKini = 0, cekBar = 0;
+function tinggiBar() {
+  if (performance.now() > cekBar) {
+    cekBar = performance.now() + 500;
+    const r = barAlat.getBoundingClientRect();
+    tinggiBarKini = r.height ? Math.max(0, VH - r.top + 6) : 0;
+  }
+  return tinggiBarKini;
+}
+// bagian di bawah tepi peta diisi pantulan peta yang makin gelap
+function tepiBawah(map, camX, tepi, tinggiPeta, vw, vh, isNight, tick) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, tepi, vw, vh - tepi); ctx.clip();
+  ctx.translate(0, 2 * tepi); ctx.scale(1, -1);
+  window.TANPA_TANDA = true;
+  try { map.render(ctx, camX, tepi - tinggiPeta, state.farmPlots, isNight, tick); } finally { window.TANPA_TANDA = false; }
+  ctx.restore();
+  const g = ctx.createLinearGradient(0, tepi, 0, tepi + 110);
+  g.addColorStop(0, 'rgba(24,44,22,0)'); g.addColorStop(1, 'rgba(24,44,22,.9)');
+  ctx.fillStyle = g; ctx.fillRect(0, tepi, vw, vh - tepi);
+}
+// tombol atau papan yang menutupi Raka menjadi tembus pandang (tetap bisa ditekan)
+const PENUTUP_LAYAR = ['#hotbar', '.dpad', '#btn-interact', '.stat-panel', '#misi-pill', '.hud-right', '.hud-col > .sub-pill'];
+let cekTembus = 0;
+function tembusPandang(camX, camY, fit, skala) {
+  if (performance.now() < cekTembus) return;
+  cekTembus = performance.now() + 90;
+  const x = (camX + visualPlayer.x * 48 + 24) * fit, y = (camY + visualPlayer.y * 48 + 44) * fit, l = 15 * skala * fit, t = 58 * skala * fit;
+  for (const s of PENUTUP_LAYAR) {
+    const e = document.querySelector(s);
+    if (!e) continue;
+    const r = e.getBoundingClientRect();
+    e.classList.toggle('tembus', x + l > r.left && x - l < r.right && y > r.top && y - t < r.bottom);
+  }
+}
+
 function draw() {
   const now = performance.now();
   frameStep = Math.min(3, (now - lastFrame) / 16.67);
@@ -368,10 +406,12 @@ function draw() {
     const rawCamX = viewW / 2 - visualPlayer.x * tileSz - tileSz / 2;
     const rawCamY = viewH / 2 - visualPlayer.y * tileSz - tileSz / 2;
     const minCamX = Math.min(0, viewW - worldPxW), sisaX = Math.max(0, viewW - worldPxW) / 2, sisaY = Math.max(0, viewH - worldPxH) / 2;
-    const minCamY = Math.min(0, viewH - worldPxH);
+    // kamera boleh turun melewati tepi bawah peta setinggi bar alat, supaya Raka tidak tertutup
+    const ruangBawah = tinggiBar() / fitScale;
+    const minCamY = Math.min(0, viewH - ruangBawah - worldPxH);
     const halus = v => Math.round(v * fitScale * RASIO) / (fitScale * RASIO);
     const camX = halus(sisaX || Math.max(minCamX, Math.min(0, rawCamX)));
-    const camY = halus(sisaY || Math.max(minCamY, Math.min(0, rawCamY)));
+    const camY = halus(sisaY > ruangBawah / 2 ? sisaY - ruangBawah / 2 : Math.max(minCamY, Math.min(0, rawCamY)));
 
     const hrNum = Math.floor(state.minutes / 60);
     const isNight = hrNum >= 18 || hrNum < 5;
@@ -386,6 +426,7 @@ function draw() {
 
     if (activeMap && typeof activeMap.render === 'function') {
       activeMap.render(ctx, camX, camY, state.farmPlots, isNight, waveTick);
+      if (!activeMap.ruang && camY + worldPxH < viewH) tepiBawah(activeMap, camX, camY + worldPxH, worldPxH, viewW, viewH, isNight, waveTick);
     } else if (typeof renderWorld === 'function') {
       renderWorld(ctx, camX, camY, state.farmPlots, isNight, waveTick);
     }
@@ -469,6 +510,7 @@ function draw() {
     ctx.restore();
 
     const langit = warnaLangit(state.minutes, activeMap && activeMap.dalam ? 0.4 : 1);
+    tembusPandang(camX, camY, fitScale, scale);
     SUASANA.langit(ctx, activeMap, state.currentMap, langit, camX, camY, fitScale, VW, VH);
   } catch (err) {
     ctx.restore();

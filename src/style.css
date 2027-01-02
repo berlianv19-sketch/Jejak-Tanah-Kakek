@@ -555,3 +555,6 @@ canvas {
 .map-note { font-size: 10px; font-weight: 700; text-align: center; }
 
 .dpad-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #42210b; background: #fde68a; }
+/* tombol yang sedang menutupi Raka */
+#hotbar, .dpad, #btn-interact, .stat-panel, #misi-pill, .hud-right, .sub-pill { transition: opacity .2s; }
+.tembus { opacity: .3 !important; }

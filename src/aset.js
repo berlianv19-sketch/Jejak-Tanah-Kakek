@@ -165,6 +165,7 @@
   }
 
   window.tandaArah = (ctx, x, y, teks) => {
+    if (window.TANPA_TANDA) return;
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     const w = ctx.measureText(teks).width + 14;

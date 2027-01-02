@@ -85,7 +85,7 @@
     const d = g.getImageData(0, 0, w, h), a = d.data;
     for (let i = 0; i < a.length; i += 4) {
       const r = a[i], gr = a[i + 1], b = a[i + 2];
-      if (gr > r * 1.02 && b < gr * 0.86) { const t = gr / 150; a[i] = Math.min(255, 224 * t + 18); a[i + 1] = 138 * t + 8; a[i + 2] = 46 * t + 10; }
+      if (gr > r * 0.85 && b < gr * 0.86) { const t = gr / 150; a[i] = Math.min(255, 224 * t + 18); a[i + 1] = 138 * t + 8; a[i + 2] = 46 * t + 10; }
     }
     g.putImageData(d, 0, 0);
   }

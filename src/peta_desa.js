@@ -224,6 +224,7 @@
       ctx.drawImage(window.SUASANA ? SUASANA.latar('desa_kakek') : bg, camX, camY, W * TILE, H * TILE);
       ctx.imageSmoothingEnabled = false;
       const tanda = (tx, ty, teks) => {
+        if (window.TANPA_TANDA) return;
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'center';
         const w = ctx.measureText(teks).width + 12;
