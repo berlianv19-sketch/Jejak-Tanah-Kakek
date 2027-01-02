@@ -351,7 +351,7 @@
     g.drawImage(k.img, 78 - k.w * s / 2, 78 - k.h * s / 2, k.w * s, k.h * s);
     return c;
   }
-  const TUJUAN = [['desa_kakek', 'Desa Kakek', 20, 16], ['alun_alun_batu', 'Alun-Alun Batu', 20, 26], ['selecta_coban', 'Selecta', 12, 20], ['jatim_park_bns', 'Jatim Park', 16, 3]];
+  const TUJUAN = [['desa_kakek', 'Desa Kakek', 20, 16], ['alun_alun_batu', 'Alun-Alun Batu', 20, 26], ['selecta_coban', 'Selecta', 29, 27], ['jatim_park_bns', 'Jatim Park', 16, 3]];
   const MENU_KEND = {
     angkot: () => openModal('Angkot Batu', '"Ayo naik, Mas! Mau diantar ke mana?"', TUJUAN.filter(t => t[0] !== state.currentMap).map(([id, nama, x, y]) => ({
       text: `🚐 Ke ${nama} (Rp 4.000, 20 menit)`, action: () => {

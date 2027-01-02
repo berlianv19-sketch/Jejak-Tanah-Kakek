@@ -143,7 +143,7 @@
   // ---------- Peta dunia & perjalanan cepat ----------
   const FARE = 5000;
   const PLACES = [
-    { id: 'selecta_coban', name: 'Selecta & Coban Rais', x: 70, y: 40, spawn: [12, 21] },
+    { id: 'selecta_coban', name: 'Selecta & Coban Rais', x: 70, y: 40, spawn: [29, 27] },
     { id: 'desa_kakek', name: 'Desa Kakek', x: 150, y: 90, spawn: [20, 16] },
     { id: 'alun_alun_batu', name: 'Alun-Alun Batu', x: 265, y: 62, spawn: [20, 26] },
     { id: 'jatim_park_bns', name: 'Jatim Park & BNS', x: 210, y: 135, spawn: [16, 3] }

@@ -154,10 +154,10 @@ const KEGIATAN = {
   },
   selecta_coban: {
     indah: [
-      { at: [11, 8], dir: 'down', teks: '📝 Menulis catatan' },
-      { at: [16, 10], dir: 'down', teks: '🌷 Merawat bunga', gerak: true },
-      { at: [9, 7], dir: 'left', teks: '⛰️ Menikmati air terjun' },
-      { at: [22, 15], dir: 'right', teks: '🪷 Duduk di tepi kolam' }
+      { at: [20, 9], dir: 'down', teks: '📝 Menulis catatan' },
+      { at: [19, 9], dir: 'right', teks: '🌷 Merawat bunga', gerak: true },
+      { at: [13, 13], dir: 'left', teks: '⛰️ Menikmati air terjun' },
+      { at: [27, 13], dir: 'right', teks: '🪷 Duduk di tepi kolam' }
     ]
   },
   // kegiatan di dalam rumah mengikuti perabot tiap tahap (rumah.js)
@@ -175,9 +175,36 @@ function walker(id) {
   return w;
 }
 
+// Peta dengan jalan miring (Selecta): rute dicari per seperempat petak dan boleh serong
+function ruteHalus(map, x, y, tx, ty) {
+  const ada = (a, b) => map.lega.has(`${a},${b}`);
+  let mulai = null, jarak = Infinity;
+  for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const d = Math.hypot(a, b), p = Math.round(x * 4) + a, q = Math.round(y * 4) + b; if (d < jarak && ada(p, q)) { jarak = d; mulai = [p, q]; } }
+  if (!mulai) return [];
+  const asal = new Map([[mulai.join(), null]]), antre = [mulai];
+  let best = mulai;
+  jarak = Infinity;
+  for (let i = 0; i < antre.length; i++) {
+    const [a, b] = antre[i], d = Math.hypot(tx * 4 - a, ty * 4 - b);
+    if (d < jarak) { jarak = d; best = antre[i]; }
+    if (d < 2) break;
+    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const n = [a + ox, b + oy], k = n.join();
+      if (asal.has(k) || n[1] >= (map.height - 1) * 4 || !ada(...n) || (ox && oy && (!ada(a + ox, b) || !ada(a, b + oy)))) continue;
+      asal.set(k, antre[i]);
+      antre.push(n);
+    }
+  }
+  const rute = [];
+  for (let c = best; asal.get(c.join()); c = asal.get(c.join())) rute.unshift([c[0] / 4, c[1] / 4]);
+  // titik-titik yang segaris digabung
+  return rute.filter((p, i) => !i || i === rute.length - 1 || p[0] * 2 !== rute[i - 1][0] + rute[i + 1][0] || p[1] * 2 !== rute[i - 1][1] + rute[i + 1][1]);
+}
+
 // Cari rute ke petak yang paling dekat dengan tujuan
 function cariRute(x, y, tx, ty) {
   const map = getActiveMap();
+  if (map.lega) return ruteHalus(map, x, y, tx, ty);
   const exit = (cx, cy) => cx <= 0 || cy <= 0 || cx >= map.width - 1 || cy >= map.height - 1;
   const asal = new Map([[`${x},${y}`, null]]);
   const antre = [[x, y]];
@@ -354,6 +381,7 @@ function tinggiBar() {
 }
 // bagian di bawah tepi peta diisi pantulan peta yang makin gelap
 function tepiBawah(map, camX, tepi, tinggiPeta, vw, vh, isNight, tick) {
+  if (map.tepiBawah) return map.tepiBawah(ctx, camX, tepi, vw, vh);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, tepi, vw, vh - tepi); ctx.clip();
   ctx.translate(0, 2 * tepi); ctx.scale(1, -1);

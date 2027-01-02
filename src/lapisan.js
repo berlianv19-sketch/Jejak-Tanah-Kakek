@@ -55,7 +55,7 @@
   window.LATAR = window.LATAR || {};              // gambar dasar tiap peta, diisi peta_desa.js & peta_tanah.js
   window.GANTI_LATAR = () => { versi++; };         // dipanggil suasana.js saat warna musim berganti
 
-  for (const id in DATA) {
+  function siapkan(id) {
     const P = DATA[id];
     P.sx = P.W * 48 / P.u; P.sy = P.H * 48 / P.v;
     P.benda.forEach((b, i) => {
@@ -79,6 +79,7 @@
     };
     im.src = P.air;
   }
+  for (const id in DATA) siapkan(id);
 
   // tajuk sebagian pohon menjadi jingga saat puncak kemarau
   function gugurkan(g, w, h) {
@@ -115,6 +116,7 @@
 
   window.LAPISAN = {
     data: DATA,
+    tambah(id, data) { DATA[id] = data; siapkan(id); }, // dipakai map_utara.js
     // tokoh: semua karakter & hewan yang akan digambar; dipakai untuk tahu siapa yang sedang di belakang bangunan
     actors(id, tokoh, camX, camY, vw, vh) {
       const P = DATA[id], hasil = [];

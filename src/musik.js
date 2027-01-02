@@ -82,7 +82,7 @@
   function suaraAlam() {
     if (!ac || ac.state !== 'running') return;
     const t = ac.currentTime, peta = state.currentMap, dalam = !!getActiveMap().dalam, kota = TEMPAT[peta] === 'kota', m = malam();
-    const jauh = peta === 'selecta_coban' ? Math.hypot(visualPlayer.x - 5, visualPlayer.y - 6) : 99;
+    const jauh = peta === 'selecta_coban' ? Math.hypot(visualPlayer.x - 8, visualPlayer.y - 19) : 99;
     alam.hujan.gain.setTargetAtTime(state.weather === 'hujan' ? (dalam ? 0.02 : 0.07) : 0, t, 0.8);
     alam.air.gain.setTargetAtTime(peta === 'selecta_coban' ? Math.max(0.02, 0.3 - jauh * 0.018) : 0, t, 0.5);
     alam.ramai.gain.setTargetAtTime(kota && state.weather !== 'hujan' ? (state.minutes > 21 * 60 || state.minutes < 300 ? 0.02 : 0.07) : 0, t, 1);

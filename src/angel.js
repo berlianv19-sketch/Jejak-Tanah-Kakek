@@ -42,7 +42,7 @@
   const { foto, pose } = pasangKarakter('angel', DATA);
 
   // Angel dan Zahra berkeliling Batu: tiap hari pindah tempat
-  const TEMPAT = [['alun_alun_batu', 16, 18], ['alun_alun_batu', 16, 18], ['selecta_coban', 13, 14], ['desa_kakek', 18, 16], ['jatim_park_bns', 16, 8]];
+  const TEMPAT = [['alun_alun_batu', 16, 18], ['alun_alun_batu', 16, 18], ['selecta_coban', 24, 12], ['desa_kakek', 18, 16], ['jatim_park_bns', 16, 8]];
   window.tempatWisata = (hari = state.day) => TEMPAT[(hari - 1) % TEMPAT.length];
   const pindah = (npc, geser) => { const [m, x, y] = tempatWisata(); Object.assign(npc, { map: m, x: x + geser, y }); };
   window.pindahWisata = pindah;
@@ -56,9 +56,9 @@
       { at: [21, 7], dir: 'up', teks: '🍢 Mencari jajanan' }
     ],
     selecta_coban: [
-      { at: [16, 7], dir: 'down', teks: '📸 Memotret bunga', pose: 'potret' },
-      { at: [9, 8], dir: 'left', teks: '⛲ Melihat air terjun', berdua: 'zahra' },
-      { at: [22, 9], dir: 'down', teks: '🍎 Makan apel Batu', pose: 'apel' }
+      { at: [18, 9], dir: 'down', teks: '📸 Memotret bunga', pose: 'potret' },
+      { at: [26, 11], dir: 'up', teks: '⛲ Melihat air mancur', berdua: 'zahra' },
+      { at: [29, 7], dir: 'down', teks: '🍎 Makan apel Batu', pose: 'apel' }
     ],
     desa_kakek: [
       { at: [18, 15], dir: 'up', teks: '🛍️ Melihat warung', berdua: 'zahra' },

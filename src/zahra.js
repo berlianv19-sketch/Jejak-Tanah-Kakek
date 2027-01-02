@@ -48,9 +48,9 @@
       { at: [10, 21], dir: 'down', teks: '🍓 Makan stroberi', pose: 'stroberi' }
     ],
     selecta_coban: [
-      { at: [18, 10], dir: 'down', teks: '🌷 Mengagumi bunga', pose: 'senyum' },
-      { at: [23, 15], dir: 'right', teks: '🪷 Melihat kolam' },
-      { at: [10, 7], dir: 'left', teks: '⛰️ Ada air terjun!', pose: 'tunjuk' }
+      { at: [23, 13], dir: 'up', teks: '🌷 Mengagumi bunga', pose: 'senyum' },
+      { at: [27, 14], dir: 'right', teks: '🪷 Melihat danau' },
+      { at: [13, 11], dir: 'left', teks: '⛰️ Ada air terjun!', pose: 'tunjuk' }
     ],
     desa_kakek: [
       { at: [16, 8], dir: 'down', teks: '🌾 Menikmati udara desa', pose: 'senyum' },
