@@ -281,7 +281,7 @@
     const P = window.LAPISAN && LAPISAN.data[id], sx = P ? P.sx : 1, sy = P ? P.sy : 1, L = [];
     for (const [x, y, r, k] of (P && ambil(LAMPU, id)) || []) { const a = adaOrang(k); if (a) L.push([(camX + x * sx) * skala, (camY + y * sy) * skala, r * 48 * skala, a]); }
     for (const [x, y] of (map && map.lampu) || []) L.push([(camX + x) * skala, (camY + y) * skala, 125 * skala, 1]);
-    for (const [x, y, r] of ADEGAN.cahaya()) L.push([(camX + x) * skala, (camY + y) * skala, r * skala, 1]);
+    for (const [x, y, r] of [...ADEGAN.cahaya(), ...BENDA_PETA.cahaya()]) L.push([(camX + x) * skala, (camY + y) * skala, r * skala, 1]);
     if (dalam && map.ruang) L.push([VW / 2, VH * 0.42, Math.max(VW, VH) * 0.5, 0.9]);
     const rx = (camX + visualPlayer.x * 48 + 24) * skala, ry = (camY + visualPlayer.y * 48 + 16) * skala;
     // lembar gelap dilubangi cahaya

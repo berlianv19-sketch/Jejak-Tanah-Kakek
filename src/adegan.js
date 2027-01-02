@@ -164,7 +164,7 @@ window.ADEGAN = (function () {
     return (kam = { x: dulu.x + (tuju.x - dulu.x) * k, y: dulu.y + (tuju.y - dulu.y) * k, z: dulu.z + (tuju.z - dulu.z) * k });
   };
   function gambarTokoh(t) {
-    const N = ANIM[t.id], P = t.pose && performance.now() < t.sampai && !t.moving && (N.pose || {})[t.pose];
+    const N = ANIM[t.id], P = t.pose && performance.now() < t.sampai && !t.moving && ((N.pose || {})[t.pose] || (t.pose === 'wave' && N.wave));
     return P || animFrame(N, t.dir, t.moving, t.dist);
   }
   function gambarBenda(g, t, camX, camY) {

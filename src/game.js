@@ -14,7 +14,7 @@ function resizeCanvas() {
   const vv = window.visualViewport;
   VW = Math.round(vv ? vv.width : window.innerWidth);
   VH = Math.round(vv ? vv.height : window.innerHeight);
-  RASIO = Math.min(2, window.devicePixelRatio || 1);
+  RASIO = Math.min(2, window.devicePixelRatio || 1) * (window.HEMAT || 1); // HEMAT diatur ringan.js bila HP terasa berat
   canvas.width = Math.round(VW * RASIO);
   canvas.height = Math.round(VH * RASIO);
   ctx.imageSmoothingEnabled = false;
@@ -90,7 +90,7 @@ function updatePlayer(dt) {
   if (Math.abs(ix) > Math.abs(iy) * (horizontal ? 0.8 : 1.25)) state.player.dir = ix > 0 ? 'right' : 'left';
   else state.player.dir = iy > 0 ? 'down' : 'up';
 
-  const step = WALK_SPEED * (state.bangun && state.bangun.sepatu ? 1.3 : 1) * (getActiveMap().laju || 1) * dt;
+  const step = WALK_SPEED * (NAIK.aktif() ? NAIK.laju(dt) : state.bangun && state.bangun.sepatu ? 1.3 : 1) * (window.BANGUN_DESA ? BANGUN_DESA.laju() : 1) * (getActiveMap().laju || 1) * dt;
   const ox = visualPlayer.x, oy = visualPlayer.y;
   if (ix && canStand(visualPlayer.x + ix * step, visualPlayer.y)) visualPlayer.x += ix * step;
   if (iy && canStand(visualPlayer.x, visualPlayer.y + iy * step)) visualPlayer.y += iy * step;
@@ -493,7 +493,8 @@ function draw() {
       actors.push({ npc, w, img, ayun, x: w.x, y: w.y });
     }
     actors.push(...ADEGAN.tokoh(ctx, camX, camY));
-    actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
+    if (NAIK.aktif()) actors.push({ x: visualPlayer.x, y: visualPlayer.y, draw: () => NAIK.gambar(ctx, camX, camY, dt) }); // naik.js
+    else actors.push({ img: getRakaSprite(), x: visualPlayer.x, y: visualPlayer.y, moving: gait.moving, dist: gait.dist });
     // hewan & pohon milik peta ikut diurutkan supaya tumpang tindihnya benar
     if (activeMap && activeMap.actors) actors.push(...activeMap.actors(camX, camY, uiOpen()));
     if (window.LAPISAN) actors.push(...LAPISAN.actors(state.currentMap, actors, camX, camY, viewW, viewH));

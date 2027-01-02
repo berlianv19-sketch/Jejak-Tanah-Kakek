@@ -181,6 +181,22 @@
     const hadir = (q, i) => (malam() ? !!q.j.malam : state.weather === 'hujan' ? i % 3 === 0 : true);
 
     function gerakOrang(q, dt) {
+      if (q.seberang) { // menyeberang di zebra cross
+        const t = q.seberang[0], jalur = o.seberang[q.zebra], tunggu = q.seberang.length === 1 && Math.abs(q.y - jalur.atas) < 12 | Math.abs(q.y - jalur.bawah) < 12 && q.seberang.length === 1;
+        if (tunggu && !q.berangkat) {
+          q.jalan = false; q.arah = t[1] > q.y ? 'bawah' : 'atas';
+          q.sabar = (q.sabar || 0) + dt;
+          if (q.sabar > 40) { q.seberang = null; return; }
+          // berangkat hanya kalau lampu kendaraan merah dan waktunya masih cukup
+          if (sinyal('A') === 'merah' && sisaMerah() > 5 && !mobil.some(k => k.sembunyi <= 0 && Math.abs(k.z.x - jalur.x) < 90 && Math.abs(k.z.y - (jalur.atas + jalur.bawah) / 2) < 60 && k.v > 12)) q.berangkat = true;
+          return;
+        }
+        const dx = t[0] - q.x, dy = t[1] - q.y, d = Math.hypot(dx, dy), l = (q.berangkat ? 52 : q.j.laju) * dt;
+        q.jalan = true; q.dist += l;
+        if (d <= l) { q.x = t[0]; q.y = t[1]; q.seberang.shift(); if (!q.seberang.length) { q.seberang = null; q.jalan = false; q.ax = q.x; q.ay = q.y; q.sisa = 0.5; } }
+        else { q.x += dx / d * l; q.y += dy / d * l; q.arah = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'kanan' : 'kiri') : dy > 0 ? 'bawah' : 'atas'; }
+        return;
+      }
       q.lama -= dt;
       q.nyanyi -= dt;
       const dx0 = rx() - q.x, dy0 = ry() - q.y;
@@ -265,6 +281,19 @@
       const hijau = fase === 'A' ? 9 : 8.5;
       return t < hijau ? 'hijau' : t < hijau + 1.5 ? 'kuning' : 'merah';
     }
+    const sisaMerah = () => 23 - (waktu % 23); // detik sampai jalan utama hijau lagi
+    let ajak = 3;
+    function ajakMenyeberang(dt) {
+      if (!o.seberang || (ajak -= dt) > 0) return;
+      ajak = acak(4, 9);
+      const z = Math.floor(Math.random() * o.seberang.length), J = o.seberang[z];
+      if (orang.filter(q => q.seberang).length > 4) return;
+      // orang yang sedang santai di dekat ujung zebra cross
+      const q = orang.find((q, i) => hadir(q, i) && !q.seberang && q.lama <= 0 && q.nyanyi <= 0 && q.jenis !== 'cilok' && q.jenis !== 'pengamen' && [J.atas, J.bawah].some(y => Math.hypot(q.x - J.x, q.y - y) < 330 && lurus(q.x, q.y, J.x, y)));
+      if (!q) return;
+      const atas = Math.abs(q.y - J.atas) < Math.abs(q.y - J.bawah), g = acak(-14, 14);
+      Object.assign(q, { zebra: z, sabar: 0, berangkat: false, seberang: [[J.x + g, atas ? J.atas : J.bawah], [J.x + g, atas ? J.bawah : J.atas]] });
+    }
     function gambarLampu(ctx, camX, camY) {
       for (const l of o.lampu) {
         const s = sinyal(l.fase), W = { merah: '255,52,40', kuning: '255,196,40', hijau: '60,235,110' };
@@ -322,6 +351,7 @@
       for (let d = k.lp + 3; d < jangkau && k.p + d < R.total; d += 13) {
         const z = R.di(k.p + d), g = d > k.lp + 28 ? k.gTuju == null ? k.g : k.gTuju : k.g, x = z.x - z.dy * g, y = z.y + z.dx * g;
         if (Math.hypot(rx() - x, (ry() - y) * 1.15) < J.lebar / 2 * skala + 15) { celah = d - k.lp - 12; vDepan = 0; sebab = 'raka'; break; }
+        if (orang.some(q => q.berangkat && q.seberang && Math.hypot(q.x - x, q.y - y) < J.lebar / 2 * skala + 12)) { celah = d - k.lp - 10; sebab = 'warga'; break; }
         if (o.ramah && orang.some((q, i) => hadir(q, i) && Math.hypot(q.x - x, q.y - y) < 17)) { celah = d - k.lp - 8; sebab = 'warga'; break; }
         if (k.terobos > 0) continue;
         const q = mobil.find(q => q !== k && q.sembunyi <= 0 && kena(q, x, y, J.lebar));
@@ -337,7 +367,7 @@
         if (s < -14 || s > 40 + k.v * 2.4 || s > celah) continue;
         let stop = false;
         if (h.fase) { const w = sinyal(h.fase); stop = s > -6 && (w === 'merah' || (w === 'kuning' && s > k.v * k.v / 260)); }
-        if (h.zebra && dalam(h.zebra, rx(), ry(), 6) && s > -6) stop = true;
+        if (h.zebra && s > -6 && (dalam(h.zebra, rx(), ry(), 6) || orang.some(q => q.berangkat && q.seberang && dalam(h.zebra, q.x, q.y, 4)))) stop = true;
         if (h.ngalah && mobil.some(q => q !== k && q.sembunyi <= 0 && dalam(h.ngalah, q.z.x, q.z.y) && q.z.dx * h.dx + q.z.dy * h.dy < 0.5) && k.terobos <= 0) stop = true;
         if (h.angkot) { stop = k.jenis === 'angkot' && k.lewat !== h && s > -12; if (stop && s < 16 && k.v < 5) { k.ngetem += dt; if (k.ngetem > 3.6) { k.lewat = h; k.ngetem = 0; stop = false; } } if (stop) { celah = Math.max(1, s + 9); vDepan = 0; sebab = 'halte'; } continue; }
         if (stop) { celah = Math.max(1, s); vDepan = 0; sebab = 'lampu'; }
@@ -474,6 +504,7 @@
         ctx.restore();
       } });
       waktu += dt;
+      ajakMenyeberang(dt);
       for (const k of mobil) {
         gerakMobil(k, dt);
         if (k.sembunyi <= 0) daftar.push({ x: k.z.x / TILE - 0.5, sisi: ukur(k).w * 0.42, y: urut(k.z.y), draw: () => gambarMobil(ctx, k, camX, camY) });

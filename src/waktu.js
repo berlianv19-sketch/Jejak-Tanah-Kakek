@@ -12,10 +12,11 @@
   window.peluangHujan = () => musim().hujan;
 
   const ACARA = {
-    7: { emoji: '🎡', nama: 'Pasar Malam', ket: 'Alun-Alun, mulai jam 17.00. Ada lempar gelang berhadiah!', peta: 'alun_alun_batu', jam: [17, 24], x: 690, y: 850, warna: ['#6d3fb0', '#f5c52c'], tenda: 'LEMPAR GELANG' },
-    14: { emoji: '🌾', nama: 'Panen Raya', ket: 'Semua harga setoran koperasi naik 50% hari ini.' },
+    7: { emoji: '🎡', nama: 'Pasar Malam', ket: 'Alun-Alun, mulai jam 17.00. Lempar gelang, lempar balon, pancing bebek, dan tukar kupon!', peta: 'alun_alun_batu', jam: [17, 24], x: 690, y: 850, warna: ['#6d3fb0', '#f5c52c'], tenda: 'LEMPAR GELANG' },
+    11: { emoji: '🎣', nama: 'Lomba Mancing', ket: 'Dekat jembatan Desa Kakek, jam 07.00 sampai 17.00.' },
+    14: { emoji: '🌾', nama: 'Panen Raya', ket: 'Harga setoran naik 50%, dan ada Lomba Panen di Desa Kakek sampai jam 18.00.' },
     17: { emoji: '🏁', nama: 'Lomba Agustusan', ket: 'Balap karung di Desa Kakek, jam 07.00 sampai 17.00.', peta: 'desa_kakek', jam: [7, 17], x: 1240, y: 838, warna: ['#e5483b', '#ffffff'], tenda: 'BALAP KARUNG' },
-    21: { emoji: '🍎', nama: 'Festival Petik Apel', ket: 'Di Selecta hari ini boleh memetik 15 apel.' },
+    21: { emoji: '🍎', nama: 'Festival Petik Apel', ket: 'Lomba petik apel di Selecta sampai jam 18.00. Hari ini boleh memetik 15 apel.' },
     28: { emoji: '🍛', nama: 'Kenduri Desa', ket: 'Makan bersama di Desa Kakek, jam 15.00 sampai 21.00.', peta: 'desa_kakek', jam: [15, 21], x: 1240, y: 838, warna: ['#2f9e57', '#fff3d6'], tenda: 'KENDURI' }
   };
   window.acaraHariIni = () => ACARA[tanggal()];
@@ -72,6 +73,7 @@
     })();
   }
 
+  window.permainanMini = mini;
   const tanah = (g, warna) => { g.fillStyle = warna; g.fillRect(0, 0, 1200, 400); };
   window.balapKarung = () => mini('Balap Karung', 'Ketuk LOMPAT secepat mungkin sampai garis akhir!', '🦘 LOMPAT!', (g, selesai) => {
     const P = [['raka', 0, 0], ['budi', 0, 1 / (8.6 + Math.random() * 1.6)], ['kanaya', 0, 1 / (8.2 + Math.random() * 2.2)]];

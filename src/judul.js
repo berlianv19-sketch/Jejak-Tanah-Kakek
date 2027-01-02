@@ -148,7 +148,7 @@
   // ---------- Prestasi ----------
   const st = k => (state.stat && state.stat[k]) || 0, warga = () => Object.values(state.npcs);
   const TEMPAT = { alun_alun_batu: 'Alun-Alun Batu', selecta_coban: 'Selecta & Coban Rais', jatim_park_bns: 'Jatim Park & BNS' };
-  const PRESTASI = [
+  const PRESTASI = window.PRESTASI = [
     ['🌱', 'Tangan Hijau', 'Tanam 25 benih', 25, () => st('tanam')],
     ['🧺', 'Juragan Sayur', 'Panen 50 hasil kebun', 50, () => st('panen')],
     ['🍎', 'Kebun Apel Kakek', 'Tanam 5 pohon apel', 5, () => st('pohon')],
@@ -163,6 +163,10 @@
     ['🏠', 'Rumah Impian', 'Renovasi rumah Kakek sampai tahap 4', 4, () => state.rumah || 1],
     ['💰', 'Sejuta Pertama', 'Hasilkan total Rp 1.000.000', 1000000, () => st('uang')],
     ['📅', 'Setahun di Desa', 'Tinggal di desa selama 56 hari', 56, () => state.day],
+    ['🏅', 'Bintang Festival', 'Juara 1 di 3 lomba festival', 3, () => st('juara')],
+    ['🎂', 'Tidak Pernah Lupa', 'Beri hadiah ulang tahun kepada 5 warga', 5, () => st('ultah')],
+    ['🏗️', 'Pembangun Desa', 'Selesaikan semua proyek Bangun Desa', () => Object.keys(BANGUN_DESA.PROYEK).length, () => BANGUN_DESA.jumlah()],
+    ['💛', 'Pendengar Setia', 'Selesaikan 10 kisah warga', 10, () => Object.values(state.kisah || {}).reduce((a, b) => a + b, 0)],
     ['📜', 'Jejak Tanah Kakek', 'Selesaikan semua surat Kakek', () => MISI.length, () => state.misi || 0]
   ];
   const keadaan = p => { const maks = typeof p[3] === 'function' ? p[3]() : p[3], k = Math.min(maks, p[4]()); return { maks, k, jadi: k >= maks }; };
